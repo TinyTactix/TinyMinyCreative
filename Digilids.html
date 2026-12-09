@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiIds — Digital Identity, QR Studio & Resume Suite</title>
+
+  <!-- Google Fonts: Inter, Plus Jakarta Sans, JetBrains Mono, Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRious for reliable Canvas/DataURL QR Code generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+  <!-- html2canvas for exporting Digital ID Cards to High-Res PNG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+
+    /* 3D Flip Card Mechanics for Digital ID */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* A4 Resume Sheet Styling */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.18);
+      transform-origin: top center;
+    }
+
+    /* Clean Print Styles for Resume & ID */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      body.print-resume #resume-print-area,
+      body.print-resume #resume-print-area * {
+        visibility: visible;
+      }
+      body.print-resume #resume-print-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        z-index: 99999;
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+      <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-950/60 flex items-center justify-center">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-bold text-slate-900 dark:text-white">Confirm Action</h3>
+      </div>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-400 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">Delete Item</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth / Account Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+          <i data-lucide="fingerprint" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-display font-bold tracking-tight">DigiIds Account</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Sync your QR codes, IDs & resumes</p>
+        </div>
+      </div>
+
+      <!-- Signed-In Profile View -->
+      <div id="auth-profile-view" class="hidden space-y-5">
+        <div class="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <img id="profile-modal-avatar" src="https://placehold.co/80x80/4f46e5/ffffff?text=DI" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-brand-500" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h3 id="profile-modal-name" class="font-bold text-base truncate">Guest Creator</h3>
+              <span id="profile-modal-badge" class="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300">Cloud Sync</span>
+            </div>
+            <p id="profile-modal-email" class="text-xs text-slate-500 dark:text-slate-400 truncate">guest@digiids.app</p>
+            <p id="profile-modal-uid" class="text-[10px] font-mono text-slate-400 mt-1 truncate">ID: ...</p>
+          </div>
+        </div>
+
+        <form onsubmit="handleUpdateProfile(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Display Name</label>
+            <input id="profile-edit-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Avatar URL (optional)</label>
+            <input id="profile-edit-avatar" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button type="button" onclick="handleSignOut()" class="px-4 py-2 rounded-xl text-sm font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+            </button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Login / Sign Up Form View -->
+      <div id="auth-form-view" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition">Sign In</button>
+          <button type="button" id="tab-signup-btn" onclick="switchAuthTab('signup')" class="py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition">Create Account</button>
+        </div>
+
+        <form id="auth-credentials-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div id="auth-name-field" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+            <input id="auth-input-name" type="text" placeholder="Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+            <input id="auth-input-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+            <input id="auth-input-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+          </div>
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-500/20 transition">
+            Sign In to DigiIds
+          </button>
+        </form>
+
+        <div class="relative py-1">
+          <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-800"></div></div>
+          <div class="relative flex justify-center text-xs"><span class="px-2 bg-white dark:bg-slate-900 text-slate-400">or continue instantly</span></div>
+        </div>
+
+        <button type="button" onclick="continueAsGuest()" class="w-full py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-brand-500"></i> Continue with Instant Demo / Guest Workspace
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Item Preview Modal (From Vault) -->
+  <div id="vault-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span id="preview-modal-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300">ITEM</span>
+          <h3 id="preview-modal-title" class="text-lg font-bold mt-1">Item Preview</h3>
+        </div>
+        <button onclick="closeVaultPreview()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="vault-preview-body" class="py-6 overflow-y-auto flex-1 flex flex-col items-center justify-center">
+        <!-- Dynamic preview content -->
+      </div>
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3">
+        <button onclick="closeVaultPreview()" class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Close</button>
+        <button id="preview-modal-edit-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white flex items-center gap-2">
+          <i data-lucide="edit-3" class="w-4 h-4"></i> Open in Studio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileSidebar()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white">
+            <i data-lucide="fingerprint" class="w-5 h-5"></i>
+          </div>
+          <span class="font-display font-extrabold text-lg tracking-tight">DigiIds</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Toggle Theme">
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+        </button>
+        <button onclick="openAuthModal()" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+          <img id="mobile-header-avatar" src="https://placehold.co/40x40/4f46e5/ffffff?text=DI" alt="User" class="w-6 h-6 rounded-full object-cover" />
+          <span id="mobile-header-name" class="max-w-[80px] truncate">Account</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-68 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      <div class="p-5">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between mb-8">
+          <div onclick="navigateTo('dashboard')" class="flex items-center gap-3 cursor-pointer group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform">
+              <i data-lucide="fingerprint" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span class="font-display font-extrabold text-xl tracking-tight block leading-none">DigiIds</span>
+              <span class="text-[11px] font-medium text-slate-400">Identity & Studio Suite</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5">
+          <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Workspace</p>
+
+          <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+
+          <button data-nav="qr-studio" onclick="navigateTo('qr-studio')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>QR Code Studio</span>
+          </button>
+
+          <button data-nav="id-maker" onclick="navigateTo('id-maker')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="id-card" class="w-4 h-4"></i>
+            <span>Digital ID Maker</span>
+          </button>
+
+          <button data-nav="resume-builder" onclick="navigateTo('resume-builder')" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Resume Builder</span>
+          </button>
+
+          <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80">
+            <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Storage</p>
+            <button data-nav="vault" onclick="navigateTo('vault')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+              <span class="flex items-center gap-3">
+                <i data-lucide="folder-lock" class="w-4 h-4"></i>
+                <span>My Vault</span>
+              </span>
+              <span id="sidebar-vault-count" class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Account & Theme Card -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between px-2">
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Appearance</span>
+          <button onclick="toggleTheme()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:inline text-amber-400"></i>
+            <i data-lucide="moon" class="w-3.5 h-3.5 inline dark:hidden text-indigo-500"></i>
+            <span class="dark:hidden">Dark</span>
+            <span class="hidden dark:inline">Light</span>
+          </button>
+        </div>
+
+        <div onclick="openAuthModal()" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer transition flex items-center gap-3">
+          <img id="sidebar-user-avatar" src="https://placehold.co/80x80/4f46e5/ffffff?text=DI" alt="User" class="w-10 h-10 rounded-full object-cover border border-brand-500/40 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p id="sidebar-user-name" class="text-sm font-bold truncate">Connecting...</p>
+            <p id="sidebar-user-status" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium truncate flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Account Synced
+            </p>
+          </div>
+          <i data-lucide="settings" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 min-w-0 overflow-x-hidden">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: DASHBOARD OVERVIEW                                -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="app-view p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-8">
+        <!-- Welcome Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-brand-900 text-white p-6 sm:p-10 shadow-xl">
+          <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-brand-500/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-20 left-1/3 w-80 h-80 rounded-full bg-purple-500/20 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-brand-200">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Welcome to DigiIds Cloud Suite
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-display font-extrabold tracking-tight">
+                Hello, <span id="dash-greeting-name" class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-200 to-cyan-200">Creator</span>!
+              </h1>
+              <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                Design custom scannable QR codes, verifiable 3D Digital ID cards, and ATS-ready professional resumes—all saved securely in your DigiIds account.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-3 shrink-0">
+              <button onclick="navigateTo('qr-studio')" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-slate-100 font-semibold text-sm shadow-lg transition flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4 text-brand-600"></i> New QR Code
+              </button>
+              <button onclick="openAuthModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm backdrop-blur-md transition flex items-center gap-2">
+                <i data-lucide="user-check" class="w-4 h-4"></i> Manage Account
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Saved Items</p>
+              <p id="stat-total-count" class="text-3xl font-display font-extrabold mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+              <i data-lucide="layers" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">QR Codes</p>
+              <p id="stat-qr-count" class="text-3xl font-display font-extrabold mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <i data-lucide="qr-code" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Digital IDs</p>
+              <p id="stat-id-count" class="text-3xl font-display font-extrabold mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="id-card" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Resumes</p>
+              <p id="stat-resume-count" class="text-3xl font-display font-extrabold mt-1">0</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+              <i data-lucide="file-text" class="w-6 h-6"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Create Studios -->
+        <div>
+          <h2 class="text-lg font-display font-bold mb-4">Launch a Creation Studio</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- QR Card -->
+            <div onclick="startNewQR()" class="group cursor-pointer p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 shadow-xs hover:shadow-xl transition-all">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <i data-lucide="qr-code" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">QR Code Studio</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Generate URL, Wi-Fi, vCard, UPI & SMS QR codes with custom colors, badges & PNG/SVG exports.</p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400">
+                Create QR Code <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+              </span>
+            </div>
+
+            <!-- Digital ID Card -->
+            <div onclick="startNewID()" class="group cursor-pointer p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 shadow-xs hover:shadow-xl transition-all">
+              <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <i data-lucide="id-card" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">Digital ID Maker</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Craft interactive 3D front & back Corporate, Student, VIP Event, or Medical ID badges with embedded QR.</p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400">
+                Design ID Badge <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+              </span>
+            </div>
+
+            <!-- Resume Builder Card -->
+            <div onclick="startNewResume()" class="group cursor-pointer p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500 dark:hover:border-brand-500 shadow-xs hover:shadow-xl transition-all">
+              <div class="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <i data-lucide="file-text" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">Resume / CV Builder</h3>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Build sleek A4 resumes with 4 executive templates, live split-screen preview, QR links & clean PDF print.</p>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-600 dark:text-brand-400">
+                Build Resume <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Items Preview -->
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-display font-bold">Recent Creations in Your Vault</h2>
+            <button onclick="navigateTo('vault')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+              View All Vault Items <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="dashboard-recent-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: QR CODE GENERATOR STUDIO                          -->
+      <!-- ========================================================= -->
+      <section id="view-qr-studio" class="app-view hidden p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-display font-extrabold tracking-tight">QR Code Studio</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Configure payload, customize colors & frame badges, and export in high resolution.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="startNewQR()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Reset New
+            </button>
+            <button onclick="saveCurrentQR()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-500/20 transition flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i> Save to Vault
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Controls Panel -->
+          <div class="lg:col-span-7 space-y-5 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Select QR Category</label>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="qr-type-selector">
+                <button type="button" data-qrtype="url" onclick="setQRType('url')" class="qr-type-btn p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                  <i data-lucide="globe" class="w-4 h-4"></i> Website
+                </button>
+                <button type="button" data-qrtype="text" onclick="setQRType('text')" class="qr-type-btn p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                  <i data-lucide="align-left" class="w-4 h-4"></i> Text
+                </button>
+                <button type="button" data-qrtype="wifi" onclick="setQRType('wifi')" class="qr-type-btn p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                  <i data-lucide="wifi" class="w-4 h-4"></i> Wi-Fi
+                </button>
+                <button type="button" data-qrtype="vcard" onclick="setQRType('vcard')" class="qr-type-btn p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                  <i data-lucide="contact" class="w-4 h-4"></i> vCard
+                </button>
+                <button type="button" data-qrtype="upi" onclick="setQRType('upi')" class="qr-type-btn p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                  <i data-lucide="indian-rupee" class="w-4 h-4"></i> UPI Pay
+                </button>
+                <button type="button" data-qrtype="email" onclick="setQRType('email')" class="qr-type-btn p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-1.5 transition">
+                  <i data-lucide="mail" class="w-4 h-4"></i> Email/SMS
+                </button>
+              </div>
+            </div>
+
+            <!-- Title for Vault -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">QR Label / Title (for your Vault)</label>
+              <input id="qr-title-input" type="text" value="My Portfolio QR" oninput="updateQRPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+
+            <!-- Dynamic Payload Inputs -->
+            <div id="qr-payload-fields" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-3">
+              <!-- Populated by JS based on QR Type -->
+            </div>
+
+            <!-- Visual Styling -->
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-4">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">2. Styling & Customization</label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Foreground Color</label>
+                  <div class="flex items-center gap-2">
+                    <input id="qr-fg-color" type="color" value="#1e1b4b" oninput="updateQRPreview()" class="w-10 h-10 rounded-lg border-0 cursor-pointer bg-transparent" />
+                    <input id="qr-fg-hex" type="text" value="#1e1b4b" oninput="syncColorHex('qr-fg')" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono uppercase" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Background Color</label>
+                  <div class="flex items-center gap-2">
+                    <input id="qr-bg-color" type="color" value="#ffffff" oninput="updateQRPreview()" class="w-10 h-10 rounded-lg border-0 cursor-pointer bg-transparent" />
+                    <input id="qr-bg-hex" type="text" value="#ffffff" oninput="syncColorHex('qr-bg')" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono uppercase" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Error Correction</label>
+                  <select id="qr-ecc" onchange="updateQRPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium">
+                    <option value="L">Low (7%)</option>
+                    <option value="M">Medium (15%)</option>
+                    <option value="Q">Quartile (25%)</option>
+                    <option value="H" selected>High (30% - Best for Logo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Export Size</label>
+                  <select id="qr-size" onchange="updateQRPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium">
+                    <option value="256">256 × 256 px</option>
+                    <option value="512" selected>512 × 512 px (HD)</option>
+                    <option value="1024">1024 × 1024 px (Print)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Center Badge</label>
+                  <select id="qr-badge" onchange="updateQRPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium">
+                    <option value="none">None (Pure QR)</option>
+                    <option value="digiids" selected>DigiIds Shield</option>
+                    <option value="scan">SCAN Badge</option>
+                    <option value="wifi">Wi-Fi Icon</option>
+                    <option value="pay">UPI / Pay</option>
+                    <option value="user">Profile Badge</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Bottom Frame Callout Text (optional)</label>
+                <input id="qr-frame-text" type="text" value="SCAN ME" maxlength="24" placeholder="e.g. SCAN TO CONNECT" oninput="updateQRPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sticky Live Preview -->
+          <div class="lg:col-span-5 lg:sticky lg:top-8 space-y-4">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col items-center">
+              <div class="w-full flex items-center justify-between mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Scannable Preview</span>
+                <span id="qr-live-type-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300 uppercase">URL</span>
+              </div>
+
+              <!-- Canvas Container with Checkerboard Subtle Backdrop -->
+              <div class="p-6 rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center w-full">
+                <canvas id="qr-preview-canvas" class="max-w-[260px] w-full h-auto rounded-xl shadow-md"></canvas>
+              </div>
+
+              <p id="qr-encoded-summary" class="mt-3 text-[11px] font-mono text-slate-400 truncate max-w-full px-2">https://digiids.app</p>
+
+              <!-- Download & Copy Actions -->
+              <div class="grid grid-cols-3 gap-2.5 w-full mt-5">
+                <button onclick="downloadQR('png')" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> PNG
+                </button>
+                <button onclick="downloadQR('svg')" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="file-code" class="w-3.5 h-3.5"></i> SVG
+                </button>
+                <button onclick="copyQRData()" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: DIGITAL ID CARD MAKER                             -->
+      <!-- ========================================================= -->
+      <section id="view-id-maker" class="app-view hidden p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-display font-extrabold tracking-tight">Digital ID Card Maker</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Create verifiable 3D flip ID cards with live embedded QR codes and high-res export.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="startNewID()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Reset New
+            </button>
+            <button onclick="saveCurrentID()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-500/20 transition flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i> Save ID to Vault
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Editor Form -->
+          <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-5">
+            <!-- Template Selector -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Choose Card Theme</label>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="id-theme-selector">
+                <button type="button" data-idtheme="corporate" onclick="setIDTheme('corporate')" class="id-theme-btn p-2.5 rounded-xl border text-xs font-semibold text-center transition">Corporate</button>
+                <button type="button" data-idtheme="student" onclick="setIDTheme('student')" class="id-theme-btn p-2.5 rounded-xl border text-xs font-semibold text-center transition">Student ID</button>
+                <button type="button" data-idtheme="vip" onclick="setIDTheme('vip')" class="id-theme-btn p-2.5 rounded-xl border text-xs font-semibold text-center transition">Event VIP</button>
+                <button type="button" data-idtheme="medical" onclick="setIDTheme('medical')" class="id-theme-btn p-2.5 rounded-xl border text-xs font-semibold text-center transition">Medical ID</button>
+                <button type="button" data-idtheme="creator" onclick="setIDTheme('creator')" class="id-theme-btn p-2.5 rounded-xl border text-xs font-semibold text-center transition">Creator</button>
+              </div>
+            </div>
+
+            <!-- Organization & Accent -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Organization / Institution Name</label>
+                <input id="id-org" type="text" value="NEXUS GLOBAL TECH" oninput="updateIDPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Accent Color</label>
+                <div class="flex items-center gap-2">
+                  <input id="id-accent" type="color" value="#4f46e5" oninput="updateIDPreview()" class="w-10 h-9 rounded-lg cursor-pointer bg-transparent border-0" />
+                  <span class="text-xs font-mono text-slate-400">Badge Hue</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Holder Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+                <input id="id-fullname" type="text" value="Rohan Deshmukh" oninput="updateIDPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Role / Designation / Course</label>
+                <input id="id-role" type="text" value="Lead Systems Architect" oninput="updateIDPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Department / Division</label>
+                <input id="id-dept" type="text" value="Cloud Infrastructure" oninput="updateIDPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ID Number</label>
+                <div class="flex gap-1.5">
+                  <input id="id-number" type="text" value="DIGI-8842-IN" oninput="updateIDPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono" />
+                  <button type="button" onclick="generateRandomIDNum()" title="Auto Generate ID" class="px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Photo Upload & Contact -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Profile Photo (Upload or URL)</label>
+                <div class="flex items-center gap-2">
+                  <label class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 text-xs font-semibold cursor-pointer hover:bg-brand-100 transition shrink-0 flex items-center gap-1.5">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload
+                    <input type="file" accept="image/*" onchange="handleIDPhotoUpload(event)" class="hidden" />
+                  </label>
+                  <input id="id-photo-url" type="text" placeholder="Or paste image URL..." oninput="updateIDPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email / Verification Handle</label>
+                <input id="id-email" type="email" value="rohan.d@nexusglobal.io" oninput="updateIDPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+            </div>
+
+            <!-- Back Card Metadata -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Blood Group</label>
+                <select id="id-blood" onchange="updateIDPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+" selected>B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Emergency Phone</label>
+                <input id="id-emergency" type="text" value="+91 98765 43210" oninput="updateIDPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valid Thru / Expiry</label>
+                <input id="id-expiry" type="text" value="12 / 2029" oninput="updateIDPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Back Card Terms / Tagline</label>
+              <input id="id-terms" type="text" value="This digital credential is verified by DigiIds. If found, please return to issuing authority." oninput="updateIDPreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            </div>
+          </div>
+
+          <!-- Right 3D Flip Preview Stage -->
+          <div class="lg:col-span-5 lg:sticky lg:top-8 space-y-4">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col items-center">
+              <div class="w-full flex items-center justify-between mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Interactive 3D Badge</span>
+                <button type="button" onclick="flipIDCard()" class="px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-300 text-xs font-bold flex items-center gap-1.5 hover:bg-brand-100 transition">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Flip Card (<span id="id-side-label">Front</span>)
+                </button>
+              </div>
+
+              <!-- 3D Flip Container (CR80 Vertical Badge Ratio ~ 320x500) -->
+              <div class="perspective-1000 w-[310px] h-[490px] my-2 cursor-pointer" onclick="flipIDCard()">
+                <div id="id-card-3d-inner" class="relative w-full h-full transition-transform duration-700 transform-style-3d">
+
+                  <!-- FRONT SIDE OF ID CARD -->
+                  <div id="id-card-front-capture" class="absolute inset-0 w-full h-full backface-hidden rounded-3xl overflow-hidden shadow-2xl border border-slate-200/60 flex flex-col justify-between bg-white text-slate-900">
+                    <!-- Dynamic Top Header -->
+                    <div id="id-front-header" class="p-5 pb-12 text-white relative" style="background: linear-gradient(135deg, #4f46e5, #1e1b4b);">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <div class="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-white"></i>
+                          </div>
+                          <span id="preview-id-org" class="font-display font-extrabold text-xs tracking-wider uppercase truncate max-w-[175px]">NEXUS GLOBAL TECH</span>
+                        </div>
+                        <span id="preview-id-badge-tag" class="px-2 py-0.5 rounded-md bg-white/20 text-[9px] font-bold uppercase tracking-widest">STAFF</span>
+                      </div>
+                    </div>
+
+                    <!-- Overlapping Profile Photo -->
+                    <div class="relative -mt-12 flex flex-col items-center px-5 text-center">
+                      <div class="w-24 h-24 rounded-2xl p-1 bg-white shadow-lg">
+                        <img id="preview-id-photo" src="https://placehold.co/200x200/4f46e5/ffffff?text=RD" alt="ID Photo" class="w-full h-full object-cover rounded-xl" />
+                      </div>
+                      <h2 id="preview-id-name" class="mt-3 font-display font-extrabold text-xl text-slate-900 leading-tight">Rohan Deshmukh</h2>
+                      <p id="preview-id-role" class="text-xs font-semibold text-indigo-600 mt-0.5">Lead Systems Architect</p>
+                      <span id="preview-id-dept" class="mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">Cloud Infrastructure</span>
+                    </div>
+
+                    <!-- Metadata Grid + Live QR -->
+                    <div class="px-5 pb-5 pt-3 space-y-3">
+                      <div class="grid grid-cols-2 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-left">
+                        <div>
+                          <span class="block text-[9px] uppercase font-bold text-slate-400">Credential ID</span>
+                          <span id="preview-id-num" class="text-xs font-mono font-bold text-slate-800">DIGI-8842-IN</span>
+                        </div>
+                        <div>
+                          <span class="block text-[9px] uppercase font-bold text-slate-400">Valid Thru</span>
+                          <span id="preview-id-expiry" class="text-xs font-mono font-bold text-slate-800">12 / 2029</span>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between pt-1">
+                        <div class="text-left">
+                          <span class="block text-[9px] font-bold uppercase text-slate-400">Verified By</span>
+                          <span class="font-display font-extrabold text-xs text-slate-800 flex items-center gap-1">
+                            <i data-lucide="fingerprint" class="w-3.5 h-3.5 text-indigo-600"></i> DigiIds Pass
+                          </span>
+                          <span id="preview-id-email-short" class="block text-[10px] text-slate-500 truncate max-w-[165px] mt-0.5">rohan.d@nexusglobal.io</span>
+                        </div>
+                        <div class="p-1.5 rounded-xl border border-slate-200 bg-white shadow-xs">
+                          <img id="preview-id-qr-img" src="" alt="ID QR" class="w-16 h-16 block" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- BACK SIDE OF ID CARD -->
+                  <div id="id-card-back-capture" class="absolute inset-0 w-full h-full backface-hidden rotate-y-180 rounded-3xl overflow-hidden shadow-2xl border border-slate-200/60 flex flex-col justify-between bg-slate-900 text-white p-6">
+                    <div>
+                      <!-- Magnetic Stripe Aesthetic -->
+                      <div class="-mx-6 -mt-6 mb-5 h-11 bg-slate-950 border-b border-slate-800 flex items-center px-6 justify-between">
+                        <span class="text-[9px] font-mono tracking-widest text-slate-500">DIGITAL CREDENTIAL // ISO-7810</span>
+                        <span id="preview-id-back-blood" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">BLOOD: B+</span>
+                      </div>
+
+                      <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-300 mb-3">Emergency & Verification</h3>
+                      <div class="space-y-2.5 text-xs bg-white/5 p-3.5 rounded-2xl border border-white/10">
+                        <div class="flex justify-between">
+                          <span class="text-slate-400">Holder:</span>
+                          <span id="preview-id-back-name" class="font-semibold">Rohan Deshmukh</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-400">Emergency:</span>
+                          <span id="preview-id-back-emergency" class="font-mono font-semibold text-emerald-400">+91 98765 43210</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-400">Email:</span>
+                          <span id="preview-id-back-email" class="font-medium truncate max-w-[160px]">rohan.d@nexusglobal.io</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center my-2">
+                      <div class="p-2.5 rounded-2xl bg-white shadow-lg">
+                        <img id="preview-id-back-qr-img" src="" alt="Back QR" class="w-24 h-24 block" />
+                      </div>
+                      <span class="text-[10px] font-mono text-slate-400 mt-2">Scan to import vCard & verify</span>
+                    </div>
+
+                    <div class="border-t border-white/10 pt-3 text-center">
+                      <p id="preview-id-back-terms" class="text-[10px] text-slate-400 leading-relaxed">
+                        This digital credential is verified by DigiIds. If found, please return to issuing authority.
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Export Actions -->
+              <div class="grid grid-cols-2 gap-3 w-full mt-4">
+                <button onclick="downloadIDCardPNG('front')" class="py-2.5 px-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i> Download Front PNG
+                </button>
+                <button onclick="downloadIDCardPNG('back')" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="image" class="w-3.5 h-3.5"></i> Download Back PNG
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: RESUME / CV BUILDER                               -->
+      <!-- ========================================================= -->
+      <section id="view-resume-builder" class="app-view hidden p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="text-2xl font-display font-extrabold tracking-tight">Resume / CV Builder</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Live split-screen A4 document editor with 4 executive templates, QR linking & crisp PDF print.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="startNewResume()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Reset Template
+            </button>
+            <button onclick="printResumePDF()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
+            </button>
+            <button onclick="saveCurrentResume()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-500/20 transition flex items-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i> Save Resume
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Left Form Controls (5 cols on XL) -->
+          <div class="xl:col-span-5 space-y-4 max-h-[calc(100vh-150px)] overflow-y-auto pr-1">
+
+            <!-- Template & Styling Card -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Template & Aesthetics</h3>
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input id="res-show-qr" type="checkbox" checked onchange="renderResumePreview()" class="rounded text-brand-600 focus:ring-brand-500" />
+                  Embed Portfolio QR
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-restpl="executive" onclick="setResumeTemplate('executive')" class="res-tpl-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">Executive</button>
+                <button type="button" data-restpl="minimal" onclick="setResumeTemplate('minimal')" class="res-tpl-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">Minimalist</button>
+                <button type="button" data-restpl="creative" onclick="setResumeTemplate('creative')" class="res-tpl-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">Creative</button>
+                <button type="button" data-restpl="ats" onclick="setResumeTemplate('ats')" class="res-tpl-btn py-2 px-2 rounded-xl border text-xs font-semibold transition">ATS Classic</button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Accent Theme Color</label>
+                  <div class="flex items-center gap-2">
+                    <input id="res-color" type="color" value="#3730a3" oninput="renderResumePreview()" class="w-9 h-9 rounded-lg cursor-pointer bg-transparent border-0" />
+                    <span class="text-xs font-mono text-slate-400">Primary Hue</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Typography</label>
+                  <select id="res-font" onchange="renderResumePreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-medium">
+                    <option value="sans">Inter (Modern Sans)</option>
+                    <option value="serif">Playfair + Inter (Editorial)</option>
+                    <option value="mono">JetBrains Mono (Tech)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Personal Details -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Personal Details</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="res-name" type="text" placeholder="Full Name" value="Ananya Patel" oninput="renderResumePreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium" />
+                <input id="res-title" type="text" placeholder="Target Job Title" value="Senior Product Designer & Frontend Lead" oninput="renderResumePreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+                <input id="res-email" type="email" placeholder="Email" value="ananya.patel@designstudio.in" oninput="renderResumePreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+                <input id="res-phone" type="text" placeholder="Phone" value="+91 98250 11223" oninput="renderResumePreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+                <input id="res-location" type="text" placeholder="City, Country" value="Surat, Gujarat, India" oninput="renderResumePreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+                <input id="res-website" type="text" placeholder="Portfolio / LinkedIn URL" value="https://ananyapatel.design" oninput="renderResumePreview()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Professional Summary</label>
+                <textarea id="res-summary" rows="3" oninput="renderResumePreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs leading-relaxed">Product-focused Senior Designer & UI Engineer with 7+ years of experience architecting scalable SaaS design systems, digital identity platforms, and high-converting web applications.</textarea>
+              </div>
+            </div>
+
+            <!-- Work Experience -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Work Experience</h3>
+                <button type="button" onclick="addResumeExperience()" class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-300 text-xs font-bold flex items-center gap-1 hover:bg-brand-100 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Role
+                </button>
+              </div>
+              <div id="res-exp-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Education -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Education</h3>
+                <button type="button" onclick="addResumeEducation()" class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-300 text-xs font-bold flex items-center gap-1 hover:bg-brand-100 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Degree
+                </button>
+              </div>
+              <div id="res-edu-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Skills & Projects -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Skills, Projects & Languages</h3>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Core Skills (comma-separated)</label>
+                <input id="res-skills" type="text" value="Design Systems, React & TypeScript, Tailwind CSS, Figma, UI/UX Architecture, Accessibility (WCAG), Node.js" oninput="renderResumePreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Key Projects / Certifications</label>
+                <textarea id="res-projects" rows="2" oninput="renderResumePreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">DigiIds Enterprise Credential Engine — Architected verifiable QR & digital badge issuance used by 40k+ members. • AWS Certified Solutions Architect Associate</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Languages</label>
+                <input id="res-languages" type="text" value="English (Fluent), Hindi (Native), Gujarati (Native)" oninput="renderResumePreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right A4 Document Live Preview (7 cols on XL) -->
+          <div class="xl:col-span-7 bg-slate-200/70 dark:bg-slate-900/80 p-4 sm:p-6 rounded-2xl border border-slate-300/70 dark:border-slate-800 overflow-x-auto flex flex-col items-center">
+            <div class="w-full flex items-center justify-between mb-3 px-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live A4 Print Preview (210mm × 297mm)</span>
+              <span class="text-[11px] text-slate-500">Auto-formatted for PDF export</span>
+            </div>
+
+            <!-- Actual A4 Sheet -->
+            <div id="resume-print-area" class="a4-sheet rounded-xs overflow-hidden text-slate-800">
+              <!-- Dynamically rendered by renderResumePreview() -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: MY VAULT (SAVED CREATIONS)                        -->
+      <!-- ========================================================= -->
+      <section id="view-vault" class="app-view hidden p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-display font-extrabold tracking-tight">My DigiIds Vault</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">All your saved QR Codes, Digital ID Cards, and Resumes synced to your account.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="vault-search-input" type="text" placeholder="Search saved items..." oninput="renderVault()" class="pl-9 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs focus:ring-2 focus:ring-brand-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setVaultFilter('all')" data-vfilter="all" class="vault-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">All Items</button>
+          <button onclick="setVaultFilter('qr')" data-vfilter="qr" class="vault-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">QR Codes</button>
+          <button onclick="setVaultFilter('id')" data-vfilter="id" class="vault-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">Digital IDs</button>
+          <button onclick="setVaultFilter('resume')" data-vfilter="resume" class="vault-filter-btn px-4 py-2 rounded-xl text-xs font-bold transition">Resumes</button>
+        </div>
+
+        <!-- Vault Items Grid -->
+        <div id="vault-items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. GLOBAL APPLICATION STATE
+    // =========================================================================
+    const state = {
+      currentView: 'dashboard',
+      user: null,
+      db: null,
+      auth: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'digiids-default-app',
+      vaultItems: [],
+      vaultFilter: 'all',
+      unsubscribeVault: null,
+
+      // QR Studio State
+      qr: {
+        editingId: null,
+        type: 'url',
+        fgColor: '#1e1b4b',
+        bgColor: '#ffffff',
+        ecc: 'H',
+        size: 512,
+        badge: 'digiids',
+        frameText: 'SCAN ME',
+        payload: {
+          url: 'https://digiids.app/verify/rohan',
+          text: 'Welcome to DigiIds — Verified Digital Identity Suite',
+          wifiSsid: 'DigiIds_Studio_5G',
+          wifiPass: 'SecurePass2026',
+          wifiEnc: 'WPA',
+          vcardName: 'Rohan Deshmukh',
+          vcardOrg: 'Nexus Global Tech',
+          vcardPhone: '+91 98765 43210',
+          vcardEmail: 'rohan.d@nexusglobal.io',
+          upiId: 'digiids@upi',
+          upiName: 'DigiIds Merchant',
+          upiAmount: '499',
+          emailTo: 'hello@digiids.app',
+          emailSub: 'Digital ID Verification'
+        }
+      },
+
+      // Digital ID Maker State
+      idCard: {
+        editingId: null,
+        theme: 'corporate',
+        isFlipped: false,
+        photoDataUrl: 'https://placehold.co/200x200/4f46e5/ffffff?text=RD'
+      },
+
+      // Resume Builder State
+      resume: {
+        editingId: null,
+        template: 'executive',
+        experiences: [
+          {
+            id: 'exp-1',
+            role: 'Lead Product Designer',
+            company: 'Nexus Global Tech',
+            period: '2023 — Present',
+            location: 'Bengaluru / Remote',
+            bullets: 'Spearheaded the unified DigiIds design system across 14 enterprise web & mobile apps, boosting UI velocity by 42%.\nDesigned verifiable digital credential workflows used by 40,000+ global employees.'
+          },
+          {
+            id: 'exp-2',
+            role: 'Senior UI/UX Engineer',
+            company: 'FinStack Solutions',
+            period: '2020 — 2023',
+            location: 'Mumbai, India',
+            bullets: 'Architected responsive payment dashboards and instant QR checkout flows with React and Tailwind CSS.\nReduced customer onboarding drop-off by 28% through interactive progressive disclosure.'
+          }
+        ],
+        education: [
+          {
+            id: 'edu-1',
+            degree: 'B.Tech in Computer Science & Design',
+            school: 'Indian Institute of Information Technology (IIIT)',
+            year: '2016 — 2020',
+            grade: 'CGPA: 9.1 / 10'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. UI UTILITIES (TOASTS, MODALS, NAVIGATION, THEME)
+    // =========================================================================
+    window.showToast = function(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-brand-600 text-white border-brand-400'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'info'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+      toast.innerHTML = `<i data-lucide="${icons[type] || 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons({ nodes: [toast] });
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    };
+
+    window.askConfirmation = function(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const okBtn = document.getElementById('confirm-ok-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    };
+
+    window.toggleTheme = function() {
+      document.documentElement.classList.toggle('dark');
+    };
+
+    window.toggleMobileSidebar = function() {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    };
+
+    window.navigateTo = function(viewName) {
+      state.currentView = viewName;
+      document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update sidebar active styles
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.dataset.nav === viewName;
+        if (isActive) {
+          btn.classList.add('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md', 'shadow-brand-500/20');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('app-sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+
+      if (viewName === 'qr-studio') updateQRPreview();
+      if (viewName === 'id-maker') updateIDPreview();
+      if (viewName === 'resume-builder') renderResumePreview();
+      if (viewName === 'vault') renderVault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // =========================================================================
+    // 3. FIREBASE AUTHENTICATION & ACCOUNT MANAGEMENT
+    // =========================================================================
+    let authTabMode = 'login';
+
+    window.openAuthModal = function() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      syncAccountUI();
+    };
+
+    window.closeAuthModal = function() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.switchAuthTab = function(mode) {
+      authTabMode = mode;
+      const loginBtn = document.getElementById('tab-login-btn');
+      const signupBtn = document.getElementById('tab-signup-btn');
+      const nameField = document.getElementById('auth-name-field');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'login') {
+        loginBtn.className = 'py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition';
+        signupBtn.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        nameField.classList.add('hidden');
+        submitBtn.textContent = 'Sign In to DigiIds';
+      } else {
+        signupBtn.className = 'py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 shadow-sm text-slate-900 dark:text-white transition';
+        loginBtn.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-500 dark:text-slate-400 transition';
+        nameField.classList.remove('hidden');
+        submitBtn.textContent = 'Create DigiIds Account';
+      }
+    };
+
+    window.handleAuthSubmit = async function(e) {
+      e.preventDefault();
+      if (!state.auth) {
+        showToast('Cloud auth unavailable in offline preview; using local session.', 'info');
+        closeAuthModal();
+        return;
+      }
+      const email = document.getElementById('auth-input-email').value.trim();
+      const password = document.getElementById('auth-input-password').value;
+      const name = document.getElementById('auth-input-name').value.trim();
+
+      try {
+        if (authTabMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(state.auth, email, password);
+          if (name) {
+            await updateProfile(cred.user, { displayName: name });
+          }
+          showToast('Welcome to DigiIds! Account created.', 'success');
+        } else {
+          await signInWithEmailAndPassword(state.auth, email, password);
+          showToast('Signed in to DigiIds!', 'success');
+        }
+        closeAuthModal();
+      } catch (err) {
+        showToast(err.message || 'Authentication failed', 'error');
+      }
+    };
+
+    window.continueAsGuest = async function() {
+      try {
+        if (state.auth && !state.auth.currentUser) {
+          await signInAnonymously(state.auth);
+        }
+        showToast('Demo Workspace active — items sync automatically!', 'success');
+        closeAuthModal();
+      } catch (err) {
+        showToast('Guest mode ready.', 'info');
+        closeAuthModal();
+      }
+    };
+
+    window.handleUpdateProfile = async function(e) {
+      e.preventDefault();
+      const newName = document.getElementById('profile-edit-name').value.trim();
+      const newAvatar = document.getElementById('profile-edit-avatar').value.trim();
+      if (!state.auth?.currentUser) return;
+
+      try {
+        await updateProfile(state.auth.currentUser, {
+          displayName: newName || 'DigiIds Creator',
+          photoURL: newAvatar || null
+        });
+        syncAccountUI();
+        showToast('Profile updated!', 'success');
+        closeAuthModal();
+      } catch (err) {
+        showToast(err.message || 'Could not update profile', 'error');
+      }
+    };
+
+    window.handleSignOut = async function() {
+      try {
+        if (state.auth) {
+          await signOut(state.auth);
+          await signInAnonymously(state.auth);
+        }
+        showToast('Signed out. Switched to Guest Demo workspace.', 'info');
+        closeAuthModal();
+      } catch (err) {
+        showToast('Signed out.', 'info');
+      }
+    };
+
+    function syncAccountUI() {
+      const user = state.user;
+      const displayName = user?.displayName || (user?.isAnonymous ? 'Guest Creator' : (user?.email?.split('@')[0] || 'DigiIds User'));
+      const email = user?.email || 'Guest Demo Workspace (Synced)';
+      const initials = displayName.slice(0, 2).toUpperCase();
+      const avatarUrl = user?.photoURL || `https://placehold.co/80x80/4f46e5/ffffff?text=${encodeURIComponent(initials)}`;
+
+      document.getElementById('sidebar-user-name').textContent = displayName;
+      document.getElementById('sidebar-user-status').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> ${user?.isAnonymous ? 'Demo Synced' : 'Account Synced'}`;
+      document.getElementById('sidebar-user-avatar').src = avatarUrl;
+      document.getElementById('mobile-header-avatar').src = avatarUrl;
+      document.getElementById('mobile-header-name').textContent = displayName;
+      document.getElementById('dash-greeting-name').textContent = displayName;
+
+      // Modal views
+      const profileView = document.getElementById('auth-profile-view');
+      const formView = document.getElementById('auth-form-view');
+
+      if (user) {
+        profileView.classList.remove('hidden');
+        if (user.isAnonymous) {
+          // Show both profile editor & option to upgrade to full email account
+          formView.classList.remove('hidden');
+          document.getElementById('profile-modal-badge').textContent = 'Guest Demo';
+        } else {
+          formView.classList.add('hidden');
+          document.getElementById('profile-modal-badge').textContent = 'Verified Account';
+        }
+        document.getElementById('profile-modal-name').textContent = displayName;
+        document.getElementById('profile-modal-email').textContent = email;
+        document.getElementById('profile-modal-uid').textContent = `UID: ${user.uid}`;
+        document.getElementById('profile-modal-avatar').src = avatarUrl;
+        document.getElementById('profile-edit-name').value = displayName;
+        document.getElementById('profile-edit-avatar').value = user.photoURL || '';
+      } else {
+        profileView.classList.add('hidden');
+        formView.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. FIRESTORE PERSISTENCE (STRICT PATHS & AUTH-FIRST)
+    // =========================================================================
+    function subscribeToUserVault(user) {
+      if (!state.db || !user) return;
+      if (state.unsubscribeVault) state.unsubscribeVault();
+
+      // RULE 1: Strict Path /artifacts/{appId}/users/{userId}/{collectionName}
+      const vaultRef = collection(state.db, 'artifacts', state.appId, 'users', user.uid, 'vault_items');
+
+      // RULE 2: Simple collection query without compound orderBy/where; sort in JS memory
+      state.unsubscribeVault = onSnapshot(
+        vaultRef,
+        (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            items.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          state.vaultItems = items;
+          updateDashboardStats();
+          renderVault();
+        },
+        (error) => {
+          console.error('Vault sync error:', error);
+        }
+      );
+    }
+
+    async function saveItemToVault(itemPayload, existingDocId = null) {
+      if (!state.db || !state.user) {
+        showToast('Authenticating workspace, please try again in a second.', 'info');
+        return null;
+      }
+      const now = Date.now();
+      const dataToSave = {
+        ...itemPayload,
+        updatedAt: now
+      };
+
+      try {
+        if (existingDocId) {
+          const docRef = doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'vault_items', existingDocId);
+          await setDoc(docRef, dataToSave, { merge: true });
+          return existingDocId;
+        } else {
+          dataToSave.createdAt = now;
+          const colRef = collection(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'vault_items');
+          const created = await addDoc(colRef, dataToSave);
+          return created.id;
+        }
+      } catch (err) {
+        console.error('Save failed:', err);
+        showToast('Failed to save to cloud vault.', 'error');
+        return null;
+      }
+    }
+
+    window.deleteVaultItem = function(docId, title) {
+      askConfirmation(
+        'Delete from Vault?',
+        `Are you sure you want to permanently delete "${title}"? This action cannot be undone.`,
+        async () => {
+          if (!state.db || !state.user) return;
+          try {
+            const docRef = doc(state.db, 'artifacts', state.appId, 'users', state.user.uid, 'vault_items', docId);
+            await deleteDoc(docRef);
+            showToast('Item deleted from Vault.', 'success');
+          } catch (err) {
+            showToast('Could not delete item.', 'error');
+          }
+        }
+      );
+    };
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          console.warn('Firebase config missing; running UI without cloud backend.');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        // RULE 3: Authenticate FIRST before attaching Firestore listeners
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(state.auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(state.auth);
+        }
+
+        onAuthStateChanged(state.auth, (user) => {
+          state.user = user;
+          syncAccountUI();
+          if (user) {
+            subscribeToUserVault(user);
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 5. QR CODE STUDIO LOGIC
+    // =========================================================================
+    window.setQRType = function(type) {
+      state.qr.type = type;
+      document.querySelectorAll('.qr-type-btn').forEach(btn => {
+        const active = btn.dataset.qrtype === type;
+        if (active) {
+          btn.classList.add('border-brand-600', 'bg-brand-50', 'dark:bg-brand-950/60', 'text-brand-700', 'dark:text-brand-300');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('border-brand-600', 'bg-brand-50', 'dark:bg-brand-950/60', 'text-brand-700', 'dark:text-brand-300');
+          btn.classList.add('border-slate-200', 'dark:border-slate-700', 'text-slate-600', 'dark:text-slate-300');
+        }
+      });
+
+      document.getElementById('qr-live-type-pill').textContent = type.toUpperCase();
+      renderQRPayloadInputs();
+      updateQRPreview();
+    };
+
+    function renderQRPayloadInputs() {
+      const container = document.getElementById('qr-payload-fields');
+      const p = state.qr.payload;
+      const t = state.qr.type;
+
+      if (t === 'url') {
+        container.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Destination Website URL</label>
+            <input type="url" value="${escapeHtml(p.url)}" oninput="stateQRPayload('url', this.value)" placeholder="https://example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          </div>`;
+      } else if (t === 'text') {
+        container.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Plain Text / Note</label>
+            <textarea rows="3" oninput="stateQRPayload('text', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">${escapeHtml(p.text)}</textarea>
+          </div>`;
+      } else if (t === 'wifi') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Network Name (SSID)</label>
+              <input type="text" value="${escapeHtml(p.wifiSsid)}" oninput="stateQRPayload('wifiSsid', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+              <input type="text" value="${escapeHtml(p.wifiPass)}" oninput="stateQRPayload('wifiPass', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Security Protocol</label>
+            <select onchange="stateQRPayload('wifiEnc', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
+              <option value="WPA" ${p.wifiEnc === 'WPA' ? 'selected' : ''}>WPA / WPA2 / WPA3</option>
+              <option value="WEP" ${p.wifiEnc === 'WEP' ? 'selected' : ''}>WEP</option>
+              <option value="nopass" ${p.wifiEnc === 'nopass' ? 'selected' : ''}>Open Network (No Password)</option>
+            </select>
+          </div>`;
+      } else if (t === 'vcard') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+              <input type="text" value="${escapeHtml(p.vcardName)}" oninput="stateQRPayload('vcardName', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Company / Organization</label>
+              <input type="text" value="${escapeHtml(p.vcardOrg)}" oninput="stateQRPayload('vcardOrg', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Phone Number</label>
+              <input type="text" value="${escapeHtml(p.vcardPhone)}" oninput="stateQRPayload('vcardPhone', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+              <input type="email" value="${escapeHtml(p.vcardEmail)}" oninput="stateQRPayload('vcardEmail', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+          </div>`;
+      } else if (t === 'upi') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">UPI ID (VPA)</label>
+              <input type="text" value="${escapeHtml(p.upiId)}" oninput="stateQRPayload('upiId', this.value)" placeholder="name@upi" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Payee Name</label>
+              <input type="text" value="${escapeHtml(p.upiName)}" oninput="stateQRPayload('upiName', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Amount (INR)</label>
+              <input type="number" value="${escapeHtml(p.upiAmount)}" oninput="stateQRPayload('upiAmount', this.value)" placeholder="Optional" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+          </div>`;
+      } else if (t === 'email') {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Recipient Email</label>
+              <input type="email" value="${escapeHtml(p.emailTo)}" oninput="stateQRPayload('emailTo', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Subject Line</label>
+              <input type="text" value="${escapeHtml(p.emailSub)}" oninput="stateQRPayload('emailSub', this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            </div>
+          </div>`;
+      }
+    }
+
+    window.stateQRPayload = function(key, val) {
+      state.qr.payload[key] = val;
+      updateQRPreview();
+    };
+
+    window.syncColorHex = function(prefix) {
+      const hexInput = document.getElementById(`${prefix}-hex`);
+      const colorInput = document.getElementById(`${prefix}-color`);
+      if (/^#[0-9A-Fa-f]{6}$/.test(hexInput.value)) {
+        colorInput.value = hexInput.value;
+        updateQRPreview();
+      }
+    };
+
+    function getEncodedQRString() {
+      const p = state.qr.payload;
+      switch (state.qr.type) {
+        case 'url':
+          return p.url || 'https://digiids.app';
+        case 'text':
+          return p.text || 'DigiIds';
+        case 'wifi':
+          return `WIFI:T:${p.wifiEnc};S:${p.wifiSsid};P:${p.wifiPass};;`;
+        case 'vcard':
+          return `BEGIN:VCARD\nVERSION:3.0\nFN:${p.vcardName}\nORG:${p.vcardOrg}\nTEL:${p.vcardPhone}\nEMAIL:${p.vcardEmail}\nEND:VCARD`;
+        case 'upi':
+          return `upi://pay?pa=${encodeURIComponent(p.upiId)}&pn=${encodeURIComponent(p.upiName)}${p.upiAmount ? `&am=${encodeURIComponent(p.upiAmount)}` : ''}&cu=INR`;
+        case 'email':
+          return `mailto:${p.emailTo}?subject=${encodeURIComponent(p.emailSub)}`;
+        default:
+          return 'https://digiids.app';
+      }
+    }
+
+    window.updateQRPreview = function() {
+      const fg = document.getElementById('qr-fg-color').value;
+      const bg = document.getElementById('qr-bg-color').value;
+      document.getElementById('qr-fg-hex').value = fg;
+      document.getElementById('qr-bg-hex').value = bg;
+
+      const ecc = document.getElementById('qr-ecc').value;
+      const exportSize = parseInt(document.getElementById('qr-size').value, 10) || 512;
+      const badge = document.getElementById('qr-badge').value;
+      const frameText = document.getElementById('qr-frame-text').value.trim();
+
+      state.qr.fgColor = fg;
+      state.qr.bgColor = bg;
+      state.qr.ecc = ecc;
+      state.qr.size = exportSize;
+      state.qr.badge = badge;
+      state.qr.frameText = frameText;
+
+      const encodedValue = getEncodedQRString();
+      document.getElementById('qr-encoded-summary').textContent = encodedValue.replace(/\n/g, ' • ');
+
+      renderQRToCanvas(document.getElementById('qr-preview-canvas'), {
+        value: encodedValue,
+        fgColor: fg,
+        bgColor: bg,
+        ecc,
+        size: exportSize,
+        badge,
+        frameText
+      });
+    };
+
+    function renderQRToCanvas(canvas, opts) {
+      if (!canvas || typeof QRious === 'undefined') return;
+      const size = opts.size || 512;
+      const padding = Math.round(size * 0.08);
+      const footerHeight = opts.frameText ? Math.round(size * 0.14) : 0;
+
+      canvas.width = size;
+      canvas.height = size + footerHeight;
+      const ctx = canvas.getContext('2d');
+
+      // Fill background
+      ctx.fillStyle = opts.bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Generate base QR via offscreen QRious
+      const qrSize = size - padding * 2;
+      const qr = new QRious({
+        value: opts.value,
+        size: qrSize,
+        level: opts.ecc || 'H',
+        foreground: opts.fgColor,
+        background: opts.bgColor
+      });
+
+      ctx.drawImage(qr.canvas, padding, padding, qrSize, qrSize);
+
+      // Optional Center Badge Overlay
+      if (opts.badge && opts.badge !== 'none') {
+        const badgeSize = Math.round(qrSize * 0.22);
+        const bx = (size - badgeSize) / 2;
+        const by = (size - badgeSize) / 2;
+
+        // Rounded white/bg shield
+        ctx.fillStyle = opts.bgColor;
+        roundRect(ctx, bx - 6, by - 6, badgeSize + 12, badgeSize + 12, 16);
+        ctx.fill();
+
+        ctx.fillStyle = opts.fgColor;
+        roundRect(ctx, bx, by, badgeSize, badgeSize, 12);
+        ctx.fill();
+
+        ctx.fillStyle = opts.bgColor;
+        ctx.font = `800 ${Math.round(badgeSize * 0.28)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const labels = {
+          digiids: 'DI',
+          scan: 'SCAN',
+          wifi: 'WI-FI',
+          pay: '₹ PAY',
+          user: 'ID'
+        };
+        ctx.fillText(labels[opts.badge] || 'DI', size / 2, size / 2 + 1);
+      }
+
+      // Optional Frame Text Banner
+      if (opts.frameText) {
+        const bannerMargin = Math.round(size * 0.08);
+        const bannerHeight = Math.round(footerHeight * 0.72);
+        const by = size - Math.round(padding * 0.2);
+
+        ctx.fillStyle = opts.fgColor;
+        roundRect(ctx, bannerMargin, by, size - bannerMargin * 2, bannerHeight, 12);
+        ctx.fill();
+
+        ctx.fillStyle = opts.bgColor;
+        ctx.font = `800 ${Math.round(bannerHeight * 0.5)}px Plus Jakarta Sans, Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(opts.frameText.toUpperCase(), size / 2, by + bannerHeight / 2 + 1);
+      }
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    window.downloadQR = function(format) {
+      const title = (document.getElementById('qr-title-input').value || 'digiids-qr').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const canvas = document.getElementById('qr-preview-canvas');
+
+      if (format === 'png') {
+        const link = document.createElement('a');
+        link.download = `${title}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Downloaded High-Res PNG!', 'success');
+      } else if (format === 'svg') {
+        const dataUrl = canvas.toDataURL('image/png');
+        const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${canvas.width} ${canvas.height}"><image href="${dataUrl}" width="${canvas.width}" height="${canvas.height}"/></svg>`;
+        const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = `${title}.svg`;
+        link.href = url;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded SVG Vector!', 'success');
+      }
+    };
+
+    window.copyQRData = function() {
+      const text = getEncodedQRString();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Encoded QR payload copied to clipboard!', 'success');
+    };
+
+    window.startNewQR = function() {
+      state.qr.editingId = null;
+      document.getElementById('qr-title-input').value = 'New QR Code';
+      setQRType('url');
+      navigateTo('qr-studio');
+    };
+
+    window.saveCurrentQR = async function() {
+      const title = document.getElementById('qr-title-input').value.trim() || 'Untitled QR Code';
+      const canvas = document.getElementById('qr-preview-canvas');
+      // Create compact thumbnail for vault cards
+      const thumbCanvas = document.createElement('canvas');
+      renderQRToCanvas(thumbCanvas, {
+        value: getEncodedQRString(),
+        fgColor: state.qr.fgColor,
+        bgColor: state.qr.bgColor,
+        ecc: state.qr.ecc,
+        size: 240,
+        badge: state.qr.badge,
+        frameText: state.qr.frameText
+      });
+
+      const savedId = await saveItemToVault({
+        itemType: 'qr',
+        title,
+        subtitle: `${state.qr.type.toUpperCase()} • ${getEncodedQRString().slice(0, 42)}`,
+        thumbnail: thumbCanvas.toDataURL('image/png'),
+        data: {
+          type: state.qr.type,
+          fgColor: state.qr.fgColor,
+          bgColor: state.qr.bgColor,
+          ecc: state.qr.ecc,
+          size: state.qr.size,
+          badge: state.qr.badge,
+          frameText: state.qr.frameText,
+          payload: { ...state.qr.payload }
+        }
+      }, state.qr.editingId);
+
+      if (savedId) {
+        state.qr.editingId = savedId;
+        showToast(`Saved "${title}" to your Vault!`, 'success');
+      }
+    };
+
+    // =========================================================================
+    // 6. DIGITAL ID CARD MAKER LOGIC
+    // =========================================================================
+    const idThemes = {
+      corporate: { label: 'STAFF', accent: '#4f46e5', grad: 'linear-gradient(135deg, #4f46e5, #1e1b4b)' },
+      student: { label: 'STUDENT', accent: '#0284c7', grad: 'linear-gradient(135deg, #0284c7, #0f172a)' },
+      vip: { label: 'VIP PASS', accent: '#d97706', grad: 'linear-gradient(135deg, #b45309, #18181b)' },
+      medical: { label: 'MEDICAL ID', accent: '#e11d48', grad: 'linear-gradient(135deg, #e11d48, #4c0519)' },
+      creator: { label: 'CREATOR', accent: '#7c3aed', grad: 'linear-gradient(135deg, #7c3aed, #1e1b4b)' }
+    };
+
+    window.setIDTheme = function(themeKey) {
+      state.idCard.theme = themeKey;
+      const t = idThemes[themeKey] || idThemes.corporate;
+      document.getElementById('id-accent').value = t.accent;
+      document.getElementById('preview-id-badge-tag').textContent = t.label;
+
+      document.querySelectorAll('.id-theme-btn').forEach(btn => {
+        const active = btn.dataset.idtheme === themeKey;
+        if (active) {
+          btn.classList.add('border-brand-600', 'bg-brand-50', 'dark:bg-brand-950/60', 'text-brand-700', 'dark:text-brand-300');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+        } else {
+          btn.classList.remove('border-brand-600', 'bg-brand-50', 'dark:bg-brand-950/60', 'text-brand-700', 'dark:text-brand-300');
+          btn.classList.add('border-slate-200', 'dark:border-slate-700');
+        }
+      });
+
+      updateIDPreview();
+    };
+
+    window.generateRandomIDNum = function() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('id-number').value = `DIGI-${num}-IN`;
+      updateIDPreview();
+    };
+
+    window.handleIDPhotoUpload = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.idCard.photoDataUrl = ev.target.result;
+        document.getElementById('id-photo-url').value = '';
+        updateIDPreview();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.flipIDCard = function() {
+      state.idCard.isFlipped = !state.idCard.isFlipped;
+      const inner = document.getElementById('id-card-3d-inner');
+      const label = document.getElementById('id-side-label');
+      if (state.idCard.isFlipped) {
+        inner.classList.add('rotate-y-180');
+        label.textContent = 'Back';
+      } else {
+        inner.classList.remove('rotate-y-180');
+        label.textContent = 'Front';
+      }
+    };
+
+    window.updateIDPreview = function() {
+      const org = document.getElementById('id-org').value || 'ORGANISATION';
+      const accent = document.getElementById('id-accent').value || '#4f46e5';
+      const fullName = document.getElementById('id-fullname').value || 'Full Name';
+      const role = document.getElementById('id-role').value || 'Role Title';
+      const dept = document.getElementById('id-dept').value || 'Department';
+      const idNum = document.getElementById('id-number').value || 'DIGI-0001';
+      const email = document.getElementById('id-email').value || 'user@digiids.app';
+      const blood = document.getElementById('id-blood').value || 'O+';
+      const emergency = document.getElementById('id-emergency').value || '+91 00000 00000';
+      const expiry = document.getElementById('id-expiry').value || '12/2029';
+      const terms = document.getElementById('id-terms').value || '';
+      const customPhotoUrl = document.getElementById('id-photo-url').value.trim();
+
+      const initials = fullName.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase() || 'ID';
+      const photoSrc = customPhotoUrl || state.idCard.photoDataUrl || `https://placehold.co/200x200/${accent.replace('#', '')}/ffffff?text=${initials}`;
+
+      // Front updates
+      document.getElementById('id-front-header').style.background = `linear-gradient(135deg, ${accent}, #0f172a)`;
+      document.getElementById('preview-id-org').textContent = org;
+      document.getElementById('preview-id-photo').src = photoSrc;
+      document.getElementById('preview-id-name').textContent = fullName;
+      document.getElementById('preview-id-role').textContent = role;
+      document.getElementById('preview-id-role').style.color = accent;
+      document.getElementById('preview-id-dept').textContent = dept;
+      document.getElementById('preview-id-num').textContent = idNum;
+      document.getElementById('preview-id-expiry').textContent = expiry;
+      document.getElementById('preview-id-email-short').textContent = email;
+
+      // Back updates
+      document.getElementById('preview-id-back-blood').textContent = `BLOOD: ${blood}`;
+      document.getElementById('preview-id-back-name').textContent = fullName;
+      document.getElementById('preview-id-back-emergency').textContent = emergency;
+      document.getElementById('preview-id-back-email').textContent = email;
+      document.getElementById('preview-id-back-terms').textContent = terms;
+
+      // Generate live vCard QR on both sides
+      if (typeof QRious !== 'undefined') {
+        const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${fullName}\nORG:${org}\nTITLE:${role}\nTEL:${emergency}\nEMAIL:${email}\nNOTE:ID ${idNum}\nEND:VCARD`;
+        const qr = new QRious({
+          value: vcard,
+          size: 180,
+          level: 'M',
+          foreground: '#0f172a',
+          background: '#ffffff'
+        });
+        const qrUrl = qr.toDataURL();
+        document.getElementById('preview-id-qr-img').src = qrUrl;
+        document.getElementById('preview-id-back-qr-img').src = qrUrl;
+      }
+    };
+
+    window.downloadIDCardPNG = async function(side) {
+      if (typeof html2canvas === 'undefined') {
+        showToast('Export renderer loading, please try again.', 'info');
+        return;
+      }
+      const targetId = side === 'front' ? 'id-card-front-capture' : 'id-card-back-capture';
+      const el = document.getElementById(targetId);
+
+      // Ensure target side is temporarily unrotated for clean flat capture
+      const inner = document.getElementById('id-card-3d-inner');
+      const wasFlipped = state.idCard.isFlipped;
+      inner.classList.remove('rotate-y-180');
+      if (side === 'back') {
+        el.classList.remove('rotate-y-180');
+      }
+
+      try {
+        const canvas = await html2canvas(el, {
+          scale: 3,
+          useCORS: true,
+          backgroundColor: null
+        });
+        const fullName = (document.getElementById('id-fullname').value || 'digital-id').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const link = document.createElement('a');
+        link.download = `${fullName}-digiids-${side}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast(`Downloaded ${side.toUpperCase()} ID Badge PNG!`, 'success');
+      } catch (err) {
+        showToast('Could not export ID image (check external image CORS).', 'error');
+      } finally {
+        if (side === 'back') el.classList.add('rotate-y-180');
+        if (wasFlipped) inner.classList.add('rotate-y-180');
+      }
+    };
+
+    window.startNewID = function() {
+      state.idCard.editingId = null;
+      generateRandomIDNum();
+      setIDTheme('corporate');
+      navigateTo('id-maker');
+    };
+
+    window.saveCurrentID = async function() {
+      const fullName = document.getElementById('id-fullname').value.trim() || 'Untitled ID';
+      const org = document.getElementById('id-org').value.trim();
+      const role = document.getElementById('id-role').value.trim();
+
+      const savedId = await saveItemToVault({
+        itemType: 'id',
+        title: `${fullName} — ID Badge`,
+        subtitle: `${org} • ${role}`,
+        accentColor: document.getElementById('id-accent').value,
+        data: {
+          theme: state.idCard.theme,
+          org,
+          accent: document.getElementById('id-accent').value,
+          fullName,
+          role,
+          dept: document.getElementById('id-dept').value,
+          idNum: document.getElementById('id-number').value,
+          photoUrl: document.getElementById('id-photo-url').value,
+          email: document.getElementById('id-email').value,
+          blood: document.getElementById('id-blood').value,
+          emergency: document.getElementById('id-emergency').value,
+          expiry: document.getElementById('id-expiry').value,
+          terms: document.getElementById('id-terms').value
+        }
+      }, state.idCard.editingId);
+
+      if (savedId) {
+        state.idCard.editingId = savedId;
+        showToast(`Saved "${fullName}" ID Card to Vault!`, 'success');
+      }
+    };
+
+    // =========================================================================
+    // 7. RESUME / CV BUILDER LOGIC
+    // =========================================================================
+    window.setResumeTemplate = function(tpl) {
+      state.resume.template = tpl;
+      document.querySelectorAll('.res-tpl-btn').forEach(btn => {
+        const active = btn.dataset.restpl === tpl;
+        if (active) {
+          btn.classList.add('border-brand-600', 'bg-brand-50', 'dark:bg-brand-950/60', 'text-brand-700', 'dark:text-brand-300');
+          btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+        } else {
+          btn.classList.remove('border-brand-600', 'bg-brand-50', 'dark:bg-brand-950/60', 'text-brand-700', 'dark:text-brand-300');
+          btn.classList.add('border-slate-200', 'dark:border-slate-700');
+        }
+      });
+      renderResumePreview();
+    };
+
+    function renderResumeEditorLists() {
+      // Render Experiences
+      const expContainer = document.getElementById('res-exp-list');
+      expContainer.innerHTML = state.resume.experiences.map((exp, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2 relative">
+          <button type="button" onclick="removeResumeExperience(${idx})" class="absolute top-2.5 right-2.5 text-slate-400 hover:text-rose-500 p-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="grid grid-cols-2 gap-2 pr-6">
+            <input type="text" value="${escapeHtml(exp.role)}" placeholder="Job Title" oninput="updateResumeExp(${idx}, 'role', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold" />
+            <input type="text" value="${escapeHtml(exp.company)}" placeholder="Company" oninput="updateResumeExp(${idx}, 'company', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            <input type="text" value="${escapeHtml(exp.period)}" placeholder="2022 - Present" oninput="updateResumeExp(${idx}, 'period', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            <input type="text" value="${escapeHtml(exp.location)}" placeholder="Location" oninput="updateResumeExp(${idx}, 'location', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+          </div>
+          <textarea rows="2" placeholder="Achievements (one per line)..." oninput="updateResumeExp(${idx}, 'bullets', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">${escapeHtml(exp.bullets)}</textarea>
+        </div>
+      `).join('');
+
+      // Render Education
+      const eduContainer = document.getElementById('res-edu-list');
+      eduContainer.innerHTML = state.resume.education.map((edu, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2 relative">
+          <button type="button" onclick="removeResumeEducation(${idx})" class="absolute top-2.5 right-2.5 text-slate-400 hover:text-rose-500 p-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <div class="grid grid-cols-2 gap-2 pr-6">
+            <input type="text" value="${escapeHtml(edu.degree)}" placeholder="Degree / Certification" oninput="updateResumeEdu(${idx}, 'degree', this.value)" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold" />
+            <input type="text" value="${escapeHtml(edu.school)}" placeholder="University / Institute" oninput="updateResumeEdu(${idx}, 'school', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+            <input type="text" value="${escapeHtml(edu.year)}" placeholder="Year & Grade" oninput="updateResumeEdu(${idx}, 'year', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs" />
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons({ nodes: [expContainer, eduContainer] });
+    }
+
+    window.addResumeExperience = function() {
+      state.resume.experiences.push({
+        id: 'exp-' + Date.now(),
+        role: 'Product Specialist',
+        company: 'Tech Innovators',
+        period: '2019 — 2020',
+        location: 'Remote',
+        bullets: 'Delivered user-centric features and collaborated across cross-functional engineering squads.'
+      });
+      renderResumeEditorLists();
+      renderResumePreview();
+    };
+
+    window.removeResumeExperience = function(idx) {
+      state.resume.experiences.splice(idx, 1);
+      renderResumeEditorLists();
+      renderResumePreview();
+    };
+
+    window.updateResumeExp = function(idx, field, val) {
+      if (state.resume.experiences[idx]) {
+        state.resume.experiences[idx][field] = val;
+        renderResumePreview();
+      }
+    };
+
+    window.addResumeEducation = function() {
+      state.resume.education.push({
+        id: 'edu-' + Date.now(),
+        degree: 'Higher Secondary / Diploma',
+        school: 'National Academy',
+        year: '2016',
+        grade: ''
+      });
+      renderResumeEditorLists();
+      renderResumePreview();
+    };
+
+    window.removeResumeEducation = function(idx) {
+      state.resume.education.splice(idx, 1);
+      renderResumeEditorLists();
+      renderResumePreview();
+    };
+
+    window.updateResumeEdu = function(idx, field, val) {
+      if (state.resume.education[idx]) {
+        state.resume.education[idx][field] = val;
+        renderResumePreview();
+      }
+    };
+
+    window.renderResumePreview = function() {
+      const sheet = document.getElementById('resume-print-area');
+      const tpl = state.resume.template;
+      const color = document.getElementById('res-color').value || '#3730a3';
+      const fontChoice = document.getElementById('res-font').value;
+      const showQR = document.getElementById('res-show-qr').checked;
+
+      const name = document.getElementById('res-name').value || 'Your Name';
+      const title = document.getElementById('res-title').value || 'Professional Title';
+      const email = document.getElementById('res-email').value;
+      const phone = document.getElementById('res-phone').value;
+      const location = document.getElementById('res-location').value;
+      const website = document.getElementById('res-website').value;
+      const summary = document.getElementById('res-summary').value;
+      const skills = (document.getElementById('res-skills').value || '').split(',').map(s => s.trim()).filter(Boolean);
+      const projects = document.getElementById('res-projects').value;
+      const languages = document.getElementById('res-languages').value;
+
+      const fontClass = fontChoice === 'serif' ? 'font-serif' : fontChoice === 'mono' ? 'font-mono' : 'font-sans';
+
+      let qrDataUrl = '';
+      if (showQR && typeof QRious !== 'undefined') {
+        const qr = new QRious({
+          value: website || `mailto:${email}`,
+          size: 120,
+          level: 'M',
+          foreground: '#0f172a',
+          background: '#ffffff'
+        });
+        qrDataUrl = qr.toDataURL();
+      }
+
+      const renderBullets = (text) => {
+        return (text || '').split('\n').filter(Boolean).map(line => `<li class="ml-4 list-disc text-[11.5px] leading-relaxed text-slate-700">${escapeHtml(line)}</li>`).join('');
+      };
+
+      const expHTML = state.resume.experiences.map(exp => `
+        <div class="mb-3.5">
+          <div class="flex justify-between items-baseline">
+            <h4 class="font-bold text-[13px] text-slate-900">${escapeHtml(exp.role)} <span class="font-semibold" style="color:${color}">• ${escapeHtml(exp.company)}</span></h4>
+            <span class="text-[11px] font-medium text-slate-500">${escapeHtml(exp.period)}</span>
+          </div>
+          <p class="text-[10.5px] text-slate-500 mb-1">${escapeHtml(exp.location)}</p>
+          <ul class="space-y-0.5">${renderBullets(exp.bullets)}</ul>
+        </div>
+      `).join('');
+
+      const eduHTML = state.resume.education.map(edu => `
+        <div class="mb-2.5 flex justify-between items-baseline">
+          <div>
+            <h4 class="font-bold text-[12.5px] text-slate-900">${escapeHtml(edu.degree)}</h4>
+            <p class="text-[11.5px] text-slate-600">${escapeHtml(edu.school)}</p>
+          </div>
+          <span class="text-[11px] font-medium text-slate-500">${escapeHtml(edu.year)} ${edu.grade ? `(${escapeHtml(edu.grade)})` : ''}</span>
+        </div>
+      `).join('');
+
+      if (tpl === 'executive') {
+        sheet.innerHTML = `
+          <div class="${fontClass} h-full flex flex-col">
+            <!-- Top Colored Executive Header -->
+            <div class="px-10 py-8 text-white flex justify-between items-center" style="background-color: ${color};">
+              <div>
+                <h1 class="text-3xl font-extrabold tracking-tight">${escapeHtml(name)}</h1>
+                <p class="text-sm font-medium opacity-90 mt-1">${escapeHtml(title)}</p>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] opacity-85 mt-3">
+                  ${email ? `<span>✉ ${escapeHtml(email)}</span>` : ''}
+                  ${phone ? `<span>☎ ${escapeHtml(phone)}</span>` : ''}
+                  ${location ? `<span>📍 ${escapeHtml(location)}</span>` : ''}
+                  ${website ? `<span>🔗 ${escapeHtml(website)}</span>` : ''}
+                </div>
+              </div>
+              ${qrDataUrl ? `<div class="p-1.5 bg-white rounded-lg shrink-0"><img src="${qrDataUrl}" class="w-16 h-16" /></div>` : ''}
+            </div>
+
+            <div class="p-10 space-y-6 flex-1">
+              ${summary ? `
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest pb-1 mb-2 border-b-2" style="color:${color}; border-color:${color}33;">Executive Summary</h3>
+                <p class="text-[12px] leading-relaxed text-slate-700">${escapeHtml(summary)}</p>
+              </div>` : ''}
+
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest pb-1 mb-3 border-b-2" style="color:${color}; border-color:${color}33;">Work Experience</h3>
+                ${expHTML}
+              </div>
+
+              <div class="grid grid-cols-12 gap-6">
+                <div class="col-span-7">
+                  <h3 class="text-xs font-extrabold uppercase tracking-widest pb-1 mb-2.5 border-b-2" style="color:${color}; border-color:${color}33;">Education</h3>
+                  ${eduHTML}
+                  ${projects ? `
+                  <h3 class="text-xs font-extrabold uppercase tracking-widest pb-1 mt-4 mb-2 border-b-2" style="color:${color}; border-color:${color}33;">Projects & Certifications</h3>
+                  <p class="text-[11.5px] leading-relaxed text-slate-700">${escapeHtml(projects)}</p>` : ''}
+                </div>
+                <div class="col-span-5">
+                  <h3 class="text-xs font-extrabold uppercase tracking-widest pb-1 mb-2.5 border-b-2" style="color:${color}; border-color:${color}33;">Core Competencies</h3>
+                  <div class="flex flex-wrap gap-1.5 mb-4">
+                    ${skills.map(s => `<span class="px-2.5 py-1 rounded-md text-[10.5px] font-semibold" style="background-color:${color}14; color:${color};">${escapeHtml(s)}</span>`).join('')}
+                  </div>
+                  ${languages ? `
+                  <h3 class="text-xs font-extrabold uppercase tracking-widest pb-1 mb-2 border-b-2" style="color:${color}; border-color:${color}33;">Languages</h3>
+                  <p class="text-[11.5px] text-slate-700">${escapeHtml(languages)}</p>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      } else if (tpl === 'creative') {
+        sheet.innerHTML = `
+          <div class="${fontClass} min-h-[297mm] grid grid-cols-12">
+            <!-- Left Accent Sidebar -->
+            <div class="col-span-4 p-7 text-white flex flex-col justify-between" style="background-color: ${color};">
+              <div class="space-y-6">
+                <div>
+                  <h1 class="text-2xl font-extrabold leading-tight">${escapeHtml(name)}</h1>
+                  <p class="text-xs font-medium opacity-85 mt-1.5">${escapeHtml(title)}</p>
+                </div>
+
+                <div class="space-y-1.5 text-[11px] opacity-90 border-t border-white/20 pt-4">
+                  <p class="font-bold uppercase tracking-wider text-[10px] opacity-70 mb-1">Contact</p>
+                  ${email ? `<p class="break-all">${escapeHtml(email)}</p>` : ''}
+                  ${phone ? `<p>${escapeHtml(phone)}</p>` : ''}
+                  ${location ? `<p>${escapeHtml(location)}</p>` : ''}
+                  ${website ? `<p class="break-all">${escapeHtml(website)}</p>` : ''}
+                </div>
+
+                <div class="border-t border-white/20 pt-4">
+                  <p class="font-bold uppercase tracking-wider text-[10px] opacity-70 mb-2">Skills</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${skills.map(s => `<span class="px-2 py-0.5 rounded bg-white/15 text-[10.5px] font-medium">${escapeHtml(s)}</span>`).join('')}
+                  </div>
+                </div>
+
+                ${languages ? `
+                <div class="border-t border-white/20 pt-4">
+                  <p class="font-bold uppercase tracking-wider text-[10px] opacity-70 mb-1">Languages</p>
+                  <p class="text-[11px] opacity-90">${escapeHtml(languages)}</p>
+                </div>` : ''}
+              </div>
+
+              ${qrDataUrl ? `
+              <div class="pt-6 border-t border-white/20 flex items-center gap-3">
+                <div class="p-1.5 bg-white rounded-lg"><img src="${qrDataUrl}" class="w-14 h-14" /></div>
+                <span class="text-[10px] opacity-80 leading-tight">Scan for Digital Portfolio & Verification</span>
+              </div>` : ''}
+            </div>
+
+            <!-- Right Main Body -->
+            <div class="col-span-8 p-9 space-y-6 bg-white">
+              ${summary ? `
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2" style="color:${color};">Profile</h3>
+                <p class="text-[12px] leading-relaxed text-slate-700">${escapeHtml(summary)}</p>
+              </div>` : ''}
+
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-3" style="color:${color};">Experience</h3>
+                ${expHTML}
+              </div>
+
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2.5" style="color:${color};">Education</h3>
+                ${eduHTML}
+              </div>
+
+              ${projects ? `
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-widest mb-2" style="color:${color};">Projects & Credentials</h3>
+                <p class="text-[11.5px] leading-relaxed text-slate-700">${escapeHtml(projects)}</p>
+              </div>` : ''}
+            </div>
+          </div>`;
+      } else {
+        // Minimalist & ATS Classic
+        const isATS = tpl === 'ats';
+        sheet.innerHTML = `
+          <div class="${fontClass} p-11 space-y-5">
+            <div class="flex justify-between items-start pb-4 ${isATS ? 'border-b-2 border-slate-900' : 'border-b border-slate-200'}">
+              <div>
+                <h1 class="text-3xl font-extrabold tracking-tight" style="color:${isATS ? '#0f172a' : color};">${escapeHtml(name)}</h1>
+                <p class="text-sm font-semibold text-slate-600 mt-0.5">${escapeHtml(title)}</p>
+                <p class="text-[11px] text-slate-500 mt-2">
+                  ${[email, phone, location, website].filter(Boolean).map(escapeHtml).join('  |  ')}
+                </p>
+              </div>
+              ${qrDataUrl ? `<img src="${qrDataUrl}" class="w-16 h-16 border border-slate-200 p-1 rounded" />` : ''}
+            </div>
+
+            ${summary ? `
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color:${isATS ? '#0f172a' : color};">Professional Summary</h3>
+              <p class="text-[12px] leading-relaxed text-slate-700">${escapeHtml(summary)}</p>
+            </div>` : ''}
+
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider mb-2.5 pb-1 border-b border-slate-200" style="color:${isATS ? '#0f172a' : color};">Experience</h3>
+              ${expHTML}
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider mb-2.5 pb-1 border-b border-slate-200" style="color:${isATS ? '#0f172a' : color};">Education</h3>
+              ${eduHTML}
+            </div>
+
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider mb-1.5 pb-1 border-b border-slate-200" style="color:${isATS ? '#0f172a' : color};">Technical & Core Skills</h3>
+              <p class="text-[11.5px] text-slate-700 leading-relaxed">${skills.map(escapeHtml).join(' • ')}</p>
+            </div>
+
+            ${projects ? `
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider mb-1.5 pb-1 border-b border-slate-200" style="color:${isATS ? '#0f172a' : color};">Projects & Certifications</h3>
+              <p class="text-[11.5px] text-slate-700 leading-relaxed">${escapeHtml(projects)}</p>
+            </div>` : ''}
+
+            ${languages ? `
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider mb-1 pb-1 border-b border-slate-200" style="color:${isATS ? '#0f172a' : color};">Languages</h3>
+              <p class="text-[11.5px] text-slate-700">${escapeHtml(languages)}</p>
+            </div>` : ''}
+          </div>`;
+      }
+    };
+
+    window.printResumePDF = function() {
+      document.body.classList.add('print-resume');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-resume');
+      }, 500);
+    };
+
+    window.startNewResume = function() {
+      state.resume.editingId = null;
+      setResumeTemplate('executive');
+      navigateTo('resume-builder');
+    };
+
+    window.saveCurrentResume = async function() {
+      const name = document.getElementById('res-name').value.trim() || 'Untitled Resume';
+      const title = document.getElementById('res-title').value.trim() || 'Curriculum Vitae';
+
+      const savedId = await saveItemToVault({
+        itemType: 'resume',
+        title: `${name} — Resume`,
+        subtitle: `${title} (${state.resume.template.toUpperCase()})`,
+        accentColor: document.getElementById('res-color').value,
+        data: {
+          template: state.resume.template,
+          color: document.getElementById('res-color').value,
+          font: document.getElementById('res-font').value,
+          showQR: document.getElementById('res-show-qr').checked,
+          name,
+          title,
+          email: document.getElementById('res-email').value,
+          phone: document.getElementById('res-phone').value,
+          location: document.getElementById('res-location').value,
+          website: document.getElementById('res-website').value,
+          summary: document.getElementById('res-summary').value,
+          skills: document.getElementById('res-skills').value,
+          projects: document.getElementById('res-projects').value,
+          languages: document.getElementById('res-languages').value,
+          experiences: JSON.parse(JSON.stringify(state.resume.experiences)),
+          education: JSON.parse(JSON.stringify(state.resume.education))
+        }
+      }, state.resume.editingId);
+
+      if (savedId) {
+        state.resume.editingId = savedId;
+        showToast(`Saved "${name}" Resume to Vault!`, 'success');
+      }
+    };
+
+    // =========================================================================
+    // 8. VAULT GALLERY & DASHBOARD STATS RENDERING
+    // =========================================================================
+    function updateDashboardStats() {
+      const total = state.vaultItems.length;
+      const qrCount = state.vaultItems.filter(i => i.itemType === 'qr').length;
+      const idCount = state.vaultItems.filter(i => i.itemType === 'id').length;
+      const resCount = state.vaultItems.filter(i => i.itemType === 'resume').length;
+
+      document.getElementById('stat-total-count').textContent = total;
+      document.getElementById('stat-qr-count').textContent = qrCount;
+      document.getElementById('stat-id-count').textContent = idCount;
+      document.getElementById('stat-resume-count').textContent = resCount;
+      document.getElementById('sidebar-vault-count').textContent = total;
+
+      const recentGrid = document.getElementById('dashboard-recent-grid');
+      if (total === 0) {
+        recentGrid.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Your DigiIds Vault is currently empty</p>
+            <p class="text-xs text-slate-400">Create a QR Code, Digital ID Badge, or Resume and click "Save to Vault" to see it here.</p>
+          </div>`;
+      } else {
+        recentGrid.innerHTML = state.vaultItems.slice(0, 3).map(renderVaultCardHTML).join('');
+        lucide.createIcons({ nodes: [recentGrid] });
+      }
+    }
+
+    window.setVaultFilter = function(filter) {
+      state.vaultFilter = filter;
+      document.querySelectorAll('.vault-filter-btn').forEach(btn => {
+        const active = btn.dataset.vfilter === filter;
+        if (active) {
+          btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+        } else {
+          btn.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800');
+        }
+      });
+      renderVault();
+    };
+
+    window.renderVault = function() {
+      const grid = document.getElementById('vault-items-grid');
+      const queryStr = (document.getElementById('vault-search-input')?.value || '').toLowerCase().trim();
+
+      const filtered = state.vaultItems.filter(item => {
+        const matchesType = state.vaultFilter === 'all' || item.itemType === state.vaultFilter;
+        const matchesSearch = !queryStr ||
+          (item.title || '').toLowerCase().includes(queryStr) ||
+          (item.subtitle || '').toLowerCase().includes(queryStr);
+        return matchesType && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-12 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
+              <i data-lucide="folder-open" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-bold">No matching items found</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">Create a new QR Code, Digital ID Badge, or Resume in any studio and save it to your account vault.</p>
+          </div>`;
+      } else {
+        grid.innerHTML = filtered.map(renderVaultCardHTML).join('');
+      }
+      lucide.createIcons({ nodes: [grid] });
+    };
+
+    function renderVaultCardHTML(item) {
+      const typeBadges = {
+        qr: { label: 'QR Code', bg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300', icon: 'qr-code' },
+        id: { label: 'Digital ID', bg: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300', icon: 'id-card' },
+        resume: { label: 'Resume', bg: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300', icon: 'file-text' }
+      };
+      const badge = typeBadges[item.itemType] || typeBadges.qr;
+      const dateStr = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : 'Just now';
+
+      let visualPreview = '';
+      if (item.itemType === 'qr' && item.thumbnail) {
+        visualPreview = `<img src="${item.thumbnail}" alt="QR" class="w-20 h-20 rounded-xl border border-slate-200 dark:border-slate-700 object-contain bg-white p-1 shrink-0" />`;
+      } else {
+        const bgCol = item.accentColor || '#4f46e5';
+        visualPreview = `
+          <div class="w-20 h-20 rounded-xl flex items-center justify-center text-white shrink-0 shadow-inner" style="background: linear-gradient(135deg, ${bgCol}, #0f172a);">
+            <i data-lucide="${badge.icon}" class="w-8 h-8"></i>
+          </div>`;
+      }
+
+      return `
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-500/60 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between gap-4">
+          <div class="flex items-start gap-4">
+            ${visualPreview}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${badge.bg}">${badge.label}</span>
+                <span class="text-[11px] text-slate-400">${dateStr}</span>
+              </div>
+              <h3 class="font-display font-bold text-sm truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.subtitle || '')}</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <button onclick="openVaultPreview('${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> Preview
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button onclick="loadVaultItemIntoStudio('${item.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-300 hover:bg-brand-100 text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit
+              </button>
+              <button onclick="deleteVaultItem('${item.id}', '${escapeHtml(item.title).replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition" title="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openVaultPreview = function(docId) {
+      const item = state.vaultItems.find(i => i.id === docId);
+      if (!item) return;
+
+      const modal = document.getElementById('vault-preview-modal');
+      document.getElementById('preview-modal-badge').textContent = item.itemType.toUpperCase();
+      document.getElementById('preview-modal-title').textContent = item.title;
+      const body = document.getElementById('vault-preview-body');
+
+      if (item.itemType === 'qr') {
+        body.innerHTML = `
+          <img src="${item.thumbnail}" class="w-64 h-64 rounded-2xl border border-slate-200 shadow-lg bg-white p-2" />
+          <p class="mt-4 text-xs font-mono text-slate-500 text-center max-w-md break-all">${escapeHtml(item.subtitle || '')}</p>
+        `;
+      } else if (item.itemType === 'id') {
+        const d = item.data || {};
+        body.innerHTML = `
+          <div class="w-72 rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white text-slate-900">
+            <div class="p-5 text-white" style="background: linear-gradient(135deg, ${d.accent || '#4f46e5'}, #0f172a);">
+              <p class="text-xs font-extrabold uppercase tracking-wider">${escapeHtml(d.org || '')}</p>
+              <p class="text-[10px] opacity-80 mt-0.5">ID: ${escapeHtml(d.idNum || '')}</p>
+            </div>
+            <div class="p-5 text-center space-y-1">
+              <h4 class="font-bold text-lg">${escapeHtml(d.fullName || '')}</h4>
+              <p class="text-xs font-semibold text-indigo-600">${escapeHtml(d.role || '')}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(d.dept || '')}</p>
+              <div class="pt-3 mt-3 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
+                <span>Blood: <strong>${escapeHtml(d.blood || 'O+')}</strong></span>
+                <span>Valid: <strong>${escapeHtml(d.expiry || '')}</strong></span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const d = item.data || {};
+        body.innerHTML = `
+          <div class="w-full p-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-3 text-left">
+            <div class="border-b border-slate-200 dark:border-slate-700 pb-3">
+              <h4 class="text-xl font-bold">${escapeHtml(d.name || '')}</h4>
+              <p class="text-sm text-brand-600 dark:text-brand-400 font-semibold">${escapeHtml(d.title || '')}</p>
+              <p class="text-xs text-slate-500 mt-1">${escapeHtml(d.email || '')} • ${escapeHtml(d.phone || '')} • ${escapeHtml(d.location || '')}</p>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">${escapeHtml(d.summary || '')}</p>
+            <div class="text-xs text-slate-500">
+              <strong>Template:</strong> ${(d.template || 'executive').toUpperCase()} • <strong>Skills:</strong> ${escapeHtml(d.skills || '')}
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('preview-modal-edit-btn').onclick = () => {
+        closeVaultPreview();
+        loadVaultItemIntoStudio(docId);
+      };
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeVaultPreview = function() {
+      const modal = document.getElementById('vault-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.loadVaultItemIntoStudio = function(docId) {
+      const item = state.vaultItems.find(i => i.id === docId);
+      if (!item || !item.data) return;
+
+      if (item.itemType === 'qr') {
+        const d = item.data;
+        state.qr.editingId = item.id;
+        state.qr.payload = { ...state.qr.payload, ...(d.payload || {}) };
+        document.getElementById('qr-title-input').value = item.title;
+        document.getElementById('qr-fg-color').value = d.fgColor || '#1e1b4b';
+        document.getElementById('qr-bg-color').value = d.bgColor || '#ffffff';
+        document.getElementById('qr-ecc').value = d.ecc || 'H';
+        document.getElementById('qr-size').value = d.size || 512;
+        document.getElementById('qr-badge').value = d.badge || 'digiids';
+        document.getElementById('qr-frame-text').value = d.frameText || '';
+        setQRType(d.type || 'url');
+        navigateTo('qr-studio');
+        showToast('Loaded QR Code into Studio.', 'info');
+      } else if (item.itemType === 'id') {
+        const d = item.data;
+        state.idCard.editingId = item.id;
+        document.getElementById('id-org').value = d.org || '';
+        document.getElementById('id-accent').value = d.accent || '#4f46e5';
+        document.getElementById('id-fullname').value = d.fullName || '';
+        document.getElementById('id-role').value = d.role || '';
+        document.getElementById('id-dept').value = d.dept || '';
+        document.getElementById('id-number').value = d.idNum || '';
+        document.getElementById('id-photo-url').value = d.photoUrl || '';
+        document.getElementById('id-email').value = d.email || '';
+        document.getElementById('id-blood').value = d.blood || 'O+';
+        document.getElementById('id-emergency').value = d.emergency || '';
+        document.getElementById('id-expiry').value = d.expiry || '';
+        document.getElementById('id-terms').value = d.terms || '';
+        setIDTheme(d.theme || 'corporate');
+        navigateTo('id-maker');
+        showToast('Loaded Digital ID into Studio.', 'info');
+      } else if (item.itemType === 'resume') {
+        const d = item.data;
+        state.resume.editingId = item.id;
+        state.resume.experiences = d.experiences || [];
+        state.resume.education = d.education || [];
+        document.getElementById('res-color').value = d.color || '#3730a3';
+        document.getElementById('res-font').value = d.font || 'sans';
+        document.getElementById('res-show-qr').checked = d.showQR !== false;
+        document.getElementById('res-name').value = d.name || '';
+        document.getElementById('res-title').value = d.title || '';
+        document.getElementById('res-email').value = d.email || '';
+        document.getElementById('res-phone').value = d.phone || '';
+        document.getElementById('res-location').value = d.location || '';
+        document.getElementById('res-website').value = d.website || '';
+        document.getElementById('res-summary').value = d.summary || '';
+        document.getElementById('res-skills').value = d.skills || '';
+        document.getElementById('res-projects').value = d.projects || '';
+        document.getElementById('res-languages').value = d.languages || '';
+        renderResumeEditorLists();
+        setResumeTemplate(d.template || 'executive');
+        navigateTo('resume-builder');
+        showToast('Loaded Resume into Builder.', 'info');
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP APPLICATION ON WINDOW LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setQRType('url');
+      setIDTheme('corporate');
+      renderResumeEditorLists();
+      setResumeTemplate('executive');
+      setVaultFilter('all');
+      updateDashboardStats();
+      navigateTo('dashboard');
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
