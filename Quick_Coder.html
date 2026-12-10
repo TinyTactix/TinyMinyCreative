@@ -1,0 +1,3622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickCoder v4 — Hybrid Kids Coding Studio | TinyMinyCreative</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (playful headings), Inter (UI), JetBrains Mono (Code X-Ray & Console) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              950: '#0b0f19',
+              900: '#111827',
+              850: '#172033',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar & tactile block styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    .font-display { font-family: 'Fredoka', sans-serif; }
+
+    /* Tactile 3D-like QuickCoder Block effect */
+    .qc-block {
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 rgba(0,0,0,0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .qc-block:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 rgba(0,0,0,0.35);
+    }
+
+    /* Hat blocks visual styling */
+    .qc-hat-block {
+      border-top-left-radius: 1.25rem;
+      border-top-right-radius: 1.25rem;
+      border-bottom-left-radius: 0.5rem;
+      border-bottom-right-radius: 0.5rem;
+    }
+
+    /* 10 Vibrant Stage Backdrops */
+    .bg-space {
+      background: radial-gradient(circle at 20% 30%, #311042 0%, #090d16 70%);
+    }
+    .bg-cyber {
+      background-color: #090d16;
+      background-image: linear-gradient(rgba(16, 185, 129, 0.18) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(16, 185, 129, 0.18) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .bg-meadow {
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 62%, #4ade80 62%, #16a34a 100%);
+    }
+    .bg-ocean {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 45%, #1e1b4b 100%);
+    }
+    .bg-synthwave {
+      background: linear-gradient(180deg, #1e1b4b 0%, #701a75 50%, #f97316 52%, #0f172a 52%);
+    }
+    .bg-blank {
+      background: #f8fafc;
+    }
+    .bg-lava {
+      background: radial-gradient(circle at 50% 85%, #f97316 0%, #991b1b 45%, #1c0a09 85%);
+    }
+    .bg-candy {
+      background: linear-gradient(135deg, #f9a8d4 0%, #c4b5fd 50%, #93c5fd 100%);
+    }
+    .bg-matrix {
+      background-color: #030d06;
+      background-image: linear-gradient(180deg, rgba(34, 197, 94, 0.25) 0%, rgba(21, 128, 61, 0.08) 100%),
+                        repeating-linear-gradient(90deg, rgba(74, 222, 128, 0.14) 0px, rgba(74, 222, 128, 0.14) 2px, transparent 2px, transparent 20px);
+    }
+    .bg-arcade {
+      background: radial-gradient(circle at 80% 20%, #1d4ed8 0%, #312e81 45%, #09090b 85%);
+    }
+
+    /* Drag & Drop Indicator + Execution Highlighter + Camera Shake + 360 Spin */
+    .drop-indicator {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.9);
+      transition: all 0.12s ease;
+    }
+
+    .block-executing {
+      outline: 3px solid #fde047;
+      box-shadow: 0 0 20px rgba(253, 224, 71, 0.9) !important;
+      transform: scale(1.015);
+    }
+
+    @keyframes stageShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 4px); }
+      40% { transform: translate(7px, -4px); }
+      60% { transform: translate(-5px, -3px); }
+      80% { transform: translate(5px, 3px); }
+    }
+    .stage-shake { animation: stageShake 0.35s ease-in-out; }
+
+    @keyframes flip360 {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.22); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .spin-360-anim { animation: flip360 0.45s ease-in-out; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(99, 102, 241, 0.45); }
+      50% { box-shadow: 0 0 30px rgba(236, 72, 153, 0.75); }
+    }
+    .glow-active { animation: pulseGlow 1.5s infinite; }
+  </style>
+</head>
+
+<body class="bg-studio-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white overflow-x-hidden">
+
+  <!-- ==================== GLOBAL TOAST / NOTIFICATION BANNER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== 1. UPFRONT ACCOUNT & SECURITY GATE ==================== -->
+  <section id="auth-gate" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950 via-studio-950 to-black">
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 bg-studio-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+
+      <!-- Left Branding & Pitch Panel -->
+      <div class="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 flex flex-col justify-between text-white relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-48 h-48 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-16 -left-16 w-56 h-56 bg-amber-300/20 rounded-full blur-2xl"></div>
+
+        <div>
+          <div class="inline-flex items-center gap-2 bg-black/25 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            TinyMinyCreative Labs • v4
+          </div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 rounded-2xl bg-white text-indigo-600 flex items-center justify-center text-2xl shadow-lg font-display font-bold">
+              ⚡
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight">QuickCoder v4</h1>
+          </div>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-6">
+            Snap logic, motion, FX, synth chords &amp; backdrop blocks, build instant mini-programs, paint 8×8 pixel art, and inspect live <span class="font-mono bg-black/25 px-1.5 py-0.5 rounded text-amber-200">JavaScript</span> &amp; <span class="font-mono bg-black/25 px-1.5 py-0.5 rounded text-emerald-200">Python</span>!
+          </p>
+
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-center gap-3 bg-white/10 p-2.5 rounded-xl">
+              <span class="text-lg">🧠</span>
+              <span><strong>Logic, Chords &amp; Mini Code Builder:</strong> Smart rules, chords &amp; 1-click mini-apps</span>
+            </li>
+            <li class="flex items-center gap-3 bg-white/10 p-2.5 rounded-xl">
+              <span class="text-lg">🌄</span>
+              <span><strong>10 Backdrops + Backdrop Studio:</strong> Custom gradients, patterns &amp; mood tint</span>
+            </li>
+            <li class="flex items-center gap-3 bg-white/10 p-2.5 rounded-xl">
+              <span class="text-lg">🧬</span>
+              <span><strong>Live Code X-Ray + Quests:</strong> Real-time code sync, undo/redo &amp; XP</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-white/20 flex items-center justify-between text-xs text-indigo-100">
+          <span>100% Safe &amp; Kid-Friendly</span>
+          <button type="button" onclick="quickDemoLogin()" class="underline hover:text-white font-semibold">
+            Instant Demo Guest &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Auth Forms Panel -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <!-- Mode Switcher Tabs -->
+        <div id="auth-tabs" class="flex bg-studio-950 p-1.5 rounded-2xl mb-6 border border-slate-800">
+          <button id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition bg-indigo-600 text-white shadow">
+            Sign In
+          </button>
+          <button id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 rounded-xl font-semibold text-sm transition text-slate-400 hover:text-white">
+            Create Free Account
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-white">Welcome Back, Creator! 👋</h2>
+            <p class="text-slate-400 text-sm">Sign in to open your QuickCoder v4 studio &amp; saved worlds.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Username or Email</label>
+            <input id="login-identifier" type="text" required placeholder="e.g. AstroKid"
+              class="w-full px-4 py-3 rounded-xl bg-studio-950 border border-slate-700 text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+            <div class="relative">
+              <input id="login-password" type="password" required placeholder="••••••••"
+                class="w-full px-4 py-3 rounded-xl bg-studio-950 border border-slate-700 text-white focus:outline-none focus:border-indigo-500" />
+              <button type="button" onclick="togglePassVisibility('login-password')" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-display font-bold text-lg shadow-lg shadow-indigo-600/30 transition transform active:scale-[0.99]">
+            Launch QuickCoder v4 🚀
+          </button>
+
+          <div id="saved-accounts-hint" class="hidden pt-2 text-center">
+            <p class="text-xs text-slate-400 mb-2">Quick-fill saved local profile:</p>
+            <div id="saved-accounts-list" class="flex flex-wrap justify-center gap-2"></div>
+          </div>
+        </form>
+
+        <!-- REGISTRATION FORM -->
+        <form id="register-form" onsubmit="handleRegisterStart(event)" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold text-white">Join QuickCoder v4! ✨</h2>
+            <p class="text-slate-400 text-sm">Choose your creator tier and secure your studio.</p>
+          </div>
+
+          <!-- Account Tier Selector -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="accountTier" value="kid" checked onchange="toggleParentField()" class="peer sr-only" />
+              <div class="p-3.5 rounded-2xl border-2 border-slate-700 bg-studio-950 peer-checked:border-emerald-400 peer-checked:bg-emerald-950/30 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xl">🧑‍🚀</span>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Kid Safe</span>
+                </div>
+                <div class="font-display font-bold text-sm text-white">Young Coder</div>
+                <div class="text-xs text-slate-400">Kid Account + Parent Badge</div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="accountTier" value="educator" onchange="toggleParentField()" class="peer sr-only" />
+              <div class="p-3.5 rounded-2xl border-2 border-slate-700 bg-studio-950 peer-checked:border-amber-400 peer-checked:bg-amber-950/30 transition">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xl">🎓</span>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Pro Studio</span>
+                </div>
+                <div class="font-display font-bold text-sm text-white">Creator / Educator</div>
+                <div class="text-xs text-slate-400">Adult / Teacher Account</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Coder Username</label>
+              <input id="reg-username" type="text" required minlength="3" placeholder="SuperCoder"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Your Email</label>
+              <input id="reg-email" type="email" required placeholder="coder@example.com"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div id="parent-email-wrap">
+            <label class="block text-xs font-semibold uppercase text-emerald-400 mb-1">
+              <i class="fa-solid fa-shield-halved mr-1"></i> Parent / Guardian Email (Optional Safety Badge)
+            </label>
+            <input id="reg-parent-email" type="email" placeholder="parent@example.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Strong Password</label>
+            <div class="relative">
+              <input id="reg-password" type="password" required oninput="evaluatePasswordStrength(this.value)" placeholder="Min 8 chars, A-z, 0-9 & !@#$"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-studio-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500" />
+              <button type="button" onclick="togglePassVisibility('reg-password')" class="absolute right-3.5 top-2.5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+            <!-- 5-Point Password Strength Meter -->
+            <div class="mt-2">
+              <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div id="pass-strength-bar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
+              </div>
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] mt-1.5 text-slate-400" id="pass-rules-list">
+                <span id="rule-len">• 8+ chars</span>
+                <span id="rule-upper">• Uppercase</span>
+                <span id="rule-lower">• Lowercase</span>
+                <span id="rule-num">• Number</span>
+                <span id="rule-spec">• Symbol (!@#$)</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-display font-bold text-base shadow-lg transition">
+            Send 6-Digit Verification OTP &rarr;
+          </button>
+        </form>
+
+        <!-- OTP VERIFICATION STEP (Registration) -->
+        <div id="otp-verify-step" class="hidden space-y-5 text-center">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 flex items-center justify-center text-3xl">
+            🔐
+          </div>
+          <div>
+            <h3 class="font-display text-2xl font-bold text-white">Verify Your 6-Digit OTP</h3>
+            <p class="text-slate-400 text-sm mt-1">We sent a 6-digit security code to <span id="otp-target-email" class="text-indigo-300 font-semibold"></span></p>
+            <div class="mt-2 inline-block px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-mono">
+              Demo OTP Code: <strong id="otp-hint-code" class="text-sm tracking-widest">------</strong>
+            </div>
+          </div>
+
+          <div class="flex justify-center gap-2">
+            <input id="otp-input" type="text" maxlength="6" placeholder="123456"
+              class="w-48 text-center tracking-[0.45em] font-mono text-2xl font-bold py-3 rounded-xl bg-studio-950 border-2 border-indigo-500 text-white focus:outline-none" />
+          </div>
+
+          <div class="flex gap-3">
+            <button type="button" onclick="cancelOtpStep()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm">
+              Back
+            </button>
+            <button type="button" onclick="confirmRegistrationOtp()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-base shadow-lg">
+              Verify &amp; Enter Studio ✨
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MAIN APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-studio-900 border-b border-slate-800 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40">
+      <!-- Brand + View Switcher -->
+      <div class="flex items-center gap-3">
+        <button onclick="switchMainView('hub')" class="flex items-center gap-2.5 group text-left">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-lg shadow group-hover:scale-105 transition">
+            ⚡
+          </div>
+          <div>
+            <div class="font-display font-bold text-lg leading-none text-white flex items-center gap-1.5">
+              QuickCoder
+              <span class="text-[10px] font-sans font-bold uppercase px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">v4</span>
+            </div>
+            <div class="text-[10px] text-slate-400">by TinyMinyCreative</div>
+          </div>
+        </button>
+
+        <nav class="hidden md:flex items-center bg-studio-950 p-1 rounded-xl border border-slate-800 ml-2">
+          <button id="nav-hub-btn" onclick="switchMainView('hub')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white">
+            <i class="fa-solid fa-folder-open"></i> My Projects
+          </button>
+          <button id="nav-studio-btn" onclick="switchMainView('studio')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Code Studio
+          </button>
+        </nav>
+      </div>
+
+      <!-- Center Active Project Title (visible in Studio) -->
+      <div id="studio-project-bar" class="hidden sm:flex items-center gap-2 bg-studio-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+        <i class="fa-solid fa-file-code text-indigo-400 text-xs"></i>
+        <input id="active-project-title" type="text" value="My Awesome Project" onchange="renameCurrentProject(this.value)"
+          class="bg-transparent text-sm font-semibold text-white focus:outline-none w-40 md:w-52 truncate" />
+        <button onclick="saveCurrentProject(true)" title="Save Project" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600 hover:text-white transition font-semibold">
+          <i class="fa-solid fa-floppy-disk mr-1"></i>Save
+        </button>
+      </div>
+
+      <!-- Right Mini Code Builder, XP, Quests, Offline Export & Profile -->
+      <div class="flex items-center gap-2">
+        <button onclick="openMiniCodeBuilder()" title="Mini Code Builder" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/40 text-indigo-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🧩</span>
+          <span class="hidden sm:inline">Mini Code</span>
+        </button>
+
+        <button onclick="toggleMobileView()" class="md:hidden px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-indigo-300 border border-slate-700">
+          <i class="fa-solid fa-repeat mr-1"></i><span id="mobile-view-label">Studio</span>
+        </button>
+
+        <button onclick="toggleModal('quests-modal', true)" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🏆</span>
+          <span class="hidden sm:inline">Quests</span>
+          <span id="header-xp-badge" class="bg-amber-500 text-slate-950 px-1.5 py-0.5 rounded-md text-[11px] font-extrabold">0 XP</span>
+        </button>
+
+        <button onclick="downloadOfflineHtml()" title="Download QuickCoder v4 Offline (.html)" class="hidden lg:flex px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold items-center gap-1.5 transition">
+          <i class="fa-solid fa-download text-sky-400"></i>
+          <span>Offline App</span>
+        </button>
+
+        <button onclick="openAccountSettings()" class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-xl bg-studio-950 hover:bg-slate-800 border border-slate-700 transition">
+          <span id="header-user-avatar" class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-sm font-bold">🧑‍🚀</span>
+          <div class="text-left hidden sm:block">
+            <div id="header-username" class="text-xs font-bold text-white leading-tight">Coder</div>
+            <div id="header-tier-badge" class="text-[10px] text-emerald-400 font-semibold leading-tight">Kid Safe</div>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW A: PROJECT HUB / DASHBOARD ==================== -->
+    <main id="view-hub" class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-8 space-y-8">
+      <!-- Welcome Hero Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-indigo-900/80 via-purple-900/70 to-slate-900 border border-indigo-500/30 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-200 text-xs font-semibold mb-3">
+            <span>✨ TinyMinyCreative Workspace v4</span>
+            <span id="hub-parent-pill" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">🛡️ Parent Monitored</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold text-white">
+            Ready to build something epic, <span id="hub-welcome-name" class="text-amber-300">Coder</span>?
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+            Snap logic, motion, chords &amp; backdrop blocks, launch 1-click mini-programs, customize 10 backdrops with custom patterns &amp; mood tint, and watch live JavaScript &amp; Python update!
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 shrink-0">
+          <button onclick="createNewBlankProject()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-display font-bold text-base shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition transform hover:-translate-y-0.5">
+            <i class="fa-solid fa-plus"></i> Blank Project
+          </button>
+          <label class="cursor-pointer px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-file-import text-sky-400"></i> Import .quickcoder.json
+            <input type="file" accept=".json" onchange="importProjectJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Starter Templates Section (6 Filterable Templates) -->
+      <section>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+            <span>🚀</span> Starter Remix Templates
+          </h2>
+          <div class="flex flex-wrap items-center gap-1.5" id="template-filter-bar">
+            <button onclick="filterTemplates('all')" data-tpl-filter="all" class="tpl-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">All (6)</button>
+            <button onclick="filterTemplates('game')" data-tpl-filter="game" class="tpl-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🎮 Games</button>
+            <button onclick="filterTemplates('art')" data-tpl-filter="art" class="tpl-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🎨 Art &amp; FX</button>
+            <button onclick="filterTemplates('music')" data-tpl-filter="music" class="tpl-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🎹 Music</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="starter-templates-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- User's Saved Projects Section -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-bold text-white flex items-center gap-2">
+            <span>📁</span> My Saved Projects (<span id="project-count">0</span>)
+          </h2>
+          <button onclick="downloadOfflineHtml()" class="lg:hidden text-xs text-sky-400 underline">
+            <i class="fa-solid fa-download mr-1"></i>Save Offline HTML
+          </button>
+        </div>
+
+        <div id="user-projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW B: HYBRID CODING STUDIO v4 ==================== -->
+    <main id="view-studio" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 max-w-[1640px] w-full mx-auto">
+
+      <!-- COLUMN 1: BLOCK PALETTE (4 cols on lg) -->
+      <section class="lg:col-span-4 bg-studio-900 border border-slate-800 rounded-2xl flex flex-col overflow-hidden max-h-[88vh]">
+        <!-- Category Tabs (8 categories including Sensing & Logic) -->
+        <div class="p-2.5 bg-studio-950 border-b border-slate-800 flex flex-wrap gap-1.5" id="block-category-tabs">
+          <button onclick="selectBlockCategory('events')" data-cat="events" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950">⚡ Events</button>
+          <button onclick="selectBlockCategory('motion')" data-cat="motion" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-sky-300 hover:bg-slate-700">🚀 Motion</button>
+          <button onclick="selectBlockCategory('looks')" data-cat="looks" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-purple-300 hover:bg-slate-700">🎨 Looks</button>
+          <button onclick="selectBlockCategory('logic')" data-cat="logic" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-cyan-300 hover:bg-slate-700">🧠 Logic</button>
+          <button onclick="selectBlockCategory('fx')" data-cat="fx" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-fuchsia-300 hover:bg-slate-700">✨ FX &amp; Magic</button>
+          <button onclick="selectBlockCategory('sound')" data-cat="sound" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-pink-300 hover:bg-slate-700">🎹 Sound</button>
+          <button onclick="selectBlockCategory('control')" data-cat="control" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-orange-300 hover:bg-slate-700">🔁 Control</button>
+          <button onclick="selectBlockCategory('variables')" data-cat="variables" class="cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">🏆 Score &amp; Math</button>
+        </div>
+
+        <!-- Palette Instructions + Mini Code Shortcut -->
+        <div class="px-3.5 py-2 bg-indigo-950/40 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-indigo-200">
+          <span><i class="fa-solid fa-grip-vertical mr-1"></i> Drag or click blocks to snap</span>
+          <button onclick="openMiniCodeBuilder()" class="text-amber-300 hover:text-amber-200 font-bold underline">
+            + Mini Code
+          </button>
+        </div>
+
+        <!-- Palette Block List -->
+        <div id="palette-blocks-container" class="p-3 space-y-2 overflow-y-auto flex-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- QuickBot Helper Tip Box -->
+        <div class="p-3 bg-studio-950 border-t border-slate-800 flex items-start gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center text-base shrink-0">🤖</div>
+          <div class="text-xs text-slate-300 leading-snug">
+            <span class="font-bold text-indigo-300">QuickBot v4 Tip:</span>
+            <span id="quickbot-tip">Try Logic blocks like "If Score &gt;= 20" or open Mini Code for instant 1-click programs!</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 2: SCRIPT WORKSPACE + LIVE CODE X-RAY + EVENT CONSOLE (4 cols on lg) -->
+      <section class="lg:col-span-4 bg-studio-900 border border-slate-800 rounded-2xl flex flex-col overflow-hidden max-h-[88vh]">
+        <!-- Workspace Mode Header -->
+        <div class="p-2.5 bg-studio-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex bg-studio-900 p-1 rounded-xl border border-slate-800">
+            <button id="ws-tab-blocks" onclick="setWorkspaceMode('blocks')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+              🧩 Blocks
+            </button>
+            <button id="ws-tab-xray" onclick="setWorkspaceMode('xray')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+              🧬 X-Ray
+            </button>
+            <button id="ws-tab-split" onclick="setWorkspaceMode('split')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">
+              ⚡ Split
+            </button>
+          </div>
+
+          <!-- Undo / Redo / Clear -->
+          <div class="flex items-center gap-1">
+            <button id="btn-undo" onclick="undoBlocks()" title="Time-Travel Undo" disabled class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-slate-200 text-xs font-semibold transition">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="btn-redo" onclick="redoBlocks()" title="Time-Travel Redo" disabled class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 text-slate-200 text-xs font-semibold transition">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <button onclick="clearActiveSpriteBlocks()" title="Clear Script" class="px-2 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold transition">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Workspace Body -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+          <!-- Visual Block Stack Area (Drag & Drop Target) -->
+          <div id="script-blocks-pane"
+            ondragover="handleWorkspaceDragOver(event)"
+            ondragleave="handleWorkspaceDragLeave(event)"
+            ondrop="handleWorkspaceDrop(event)"
+            class="flex-1 p-3 overflow-y-auto space-y-2 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px] transition-colors">
+            <!-- Active blocks rendered here -->
+          </div>
+
+          <!-- Real-Time Code X-Ray Panel -->
+          <div id="code-xray-pane" class="flex-1 flex flex-col bg-[#080c14] border-t border-slate-800 overflow-hidden min-h-[140px]">
+            <div class="px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono font-bold text-emerald-400">LIVE CODE X-RAY</span>
+                <select id="xray-lang-select" onchange="renderCodeXray()" class="bg-slate-800 text-xs text-slate-200 rounded px-2 py-0.5 border border-slate-700 focus:outline-none">
+                  <option value="js">JavaScript</option>
+                  <option value="py">Python</option>
+                </select>
+              </div>
+              <button onclick="copyXrayCode()" class="text-[11px] text-indigo-300 hover:text-white font-semibold">
+                <i class="fa-regular fa-copy mr-1"></i>Copy
+              </button>
+            </div>
+            <pre id="xray-code-output" class="p-3 text-xs font-mono text-emerald-300 overflow-auto flex-1 leading-relaxed"></pre>
+          </div>
+
+          <!-- Live Stage Console / Event Log -->
+          <div class="bg-[#060911] border-t border-slate-800 max-h-28 flex flex-col">
+            <div class="px-3 py-1 bg-slate-900/80 border-b border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
+              <span class="text-amber-300 font-bold"><i class="fa-solid fa-terminal mr-1"></i>STAGE EVENT CONSOLE</span>
+              <button onclick="clearEventConsole()" class="text-slate-400 hover:text-white">Clear Log</button>
+            </div>
+            <div id="stage-console-log" class="px-3 py-1.5 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-0.5 flex-1">
+              <div class="text-slate-500">&gt; QuickCoder v4 Console ready. Press Run or trigger an event!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: INTERACTIVE STAGE + BACKDROP STUDIO + MULTI-SPRITE DESIGNER (4 cols on lg) -->
+      <section class="lg:col-span-4 flex flex-col gap-3 max-h-[88vh] overflow-y-auto">
+
+        <!-- Stage Control Bar -->
+        <div class="bg-studio-900 border border-slate-800 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-green-flag" onclick="runGreenFlag()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm flex items-center gap-1.5 shadow transition active:scale-95">
+              <i class="fa-solid fa-flag"></i> Run
+            </button>
+            <button onclick="stopAllScripts()" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm flex items-center gap-1.5 shadow transition active:scale-95">
+              <i class="fa-solid fa-octagon"></i> Stop
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <button id="btn-turbo" onclick="toggleTurboMode()" title="Turbo Speed Mode" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 transition">
+              ⚡ Turbo
+            </button>
+            <button id="btn-grid" onclick="toggleGridOverlay()" title="Toggle X/Y Math Grid" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 transition">
+              # Grid
+            </button>
+            <button id="btn-dpad" onclick="toggleVirtualDpad()" title="Toggle Virtual Arcade Controller" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 transition">
+              🕹️ Pad
+            </button>
+            <button onclick="clearPenCanvas()" title="Clear Trails, Stamps & FX" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700 transition">
+              🧹
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Stage Container -->
+        <div id="stage-wrapper" class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border-2 border-slate-700 shadow-2xl bg-space select-none">
+          <!-- Custom Backdrop Gradient & Pattern Layer -->
+          <div id="custom-backdrop-layer" class="hidden absolute inset-0 pointer-events-none z-0"></div>
+          <!-- Backdrop Mood Tint / Dimmer Overlay -->
+          <div id="backdrop-mood-overlay" class="absolute inset-0 pointer-events-none z-[1] bg-black transition-opacity duration-200" style="opacity: 0;"></div>
+
+          <!-- Stamp & Pen Trail Canvas Layer -->
+          <canvas id="pen-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-[2]"></canvas>
+          <!-- Particle FX Canvas Layer -->
+          <canvas id="fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
+
+          <!-- Coordinate Grid Overlay -->
+          <div id="stage-grid-overlay" class="hidden absolute inset-0 pointer-events-none z-10">
+            <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-amber-400/60"></div>
+            <div class="absolute inset-y-0 left-1/2 border-l border-dashed border-amber-400/60"></div>
+            <span class="absolute top-1 left-1/2 translate-x-1 text-[10px] font-mono text-amber-300 bg-black/50 px-1 rounded">Y: +150</span>
+            <span class="absolute bottom-1 left-1/2 translate-x-1 text-[10px] font-mono text-amber-300 bg-black/50 px-1 rounded">Y: -150</span>
+            <span class="absolute top-1/2 right-1 -translate-y-5 text-[10px] font-mono text-amber-300 bg-black/50 px-1 rounded">X: +200</span>
+            <span class="absolute top-1/2 left-1 -translate-y-5 text-[10px] font-mono text-amber-300 bg-black/50 px-1 rounded">X: -200</span>
+          </div>
+
+          <!-- HUD: Score & Timer -->
+          <div id="stage-hud" class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-30">
+            <div id="hud-score-pill" class="px-3 py-1 rounded-xl bg-black/60 backdrop-blur-md border border-white/15 text-xs font-mono font-bold text-amber-300">
+              SCORE: <span id="stage-score-val">0</span>
+            </div>
+            <div class="px-2.5 py-1 rounded-xl bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-mono text-slate-200">
+              ⏱ <span id="stage-timer-val">0.0</span>s
+            </div>
+          </div>
+
+          <!-- Sprites Layer -->
+          <div id="sprites-stage-layer" class="absolute inset-0 z-10">
+            <!-- Sprites rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Toggleable On-Stage Virtual Arcade Controller -->
+        <div id="virtual-dpad-bar" class="hidden bg-studio-900 border border-indigo-500/40 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1">
+            <button onmousedown="triggerVirtualKey('ArrowLeft')" ontouchstart="event.preventDefault(); triggerVirtualKey('ArrowLeft')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white font-bold shadow">◀</button>
+            <button onmousedown="triggerVirtualKey('ArrowUp')" ontouchstart="event.preventDefault(); triggerVirtualKey('ArrowUp')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white font-bold shadow">▲</button>
+            <button onmousedown="triggerVirtualKey('ArrowDown')" ontouchstart="event.preventDefault(); triggerVirtualKey('ArrowDown')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white font-bold shadow">▼</button>
+            <button onmousedown="triggerVirtualKey('ArrowRight')" ontouchstart="event.preventDefault(); triggerVirtualKey('ArrowRight')" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-indigo-600 active:scale-95 text-white font-bold shadow">▶</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onmousedown="triggerPulseFromController()" class="px-2.5 h-9 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs shadow active:scale-95">
+              ✨ Pulse
+            </button>
+            <button onmousedown="triggerVirtualKey('Space')" ontouchstart="event.preventDefault(); triggerVirtualKey('Space')" class="px-3 h-9 rounded-xl bg-gradient-to-r from-pink-500 to-amber-500 text-slate-950 font-display font-bold text-xs shadow active:scale-95">
+              ⚡ Space
+            </button>
+          </div>
+        </div>
+
+        <!-- Backdrop Studio + Sprite Inspector & Roster -->
+        <div class="bg-studio-900 border border-slate-800 rounded-2xl p-3 space-y-3">
+          <!-- Backdrop Preset Selector + Studio Drawer Toggle -->
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0">Backdrop:</span>
+            <select id="backdrop-select" onchange="changeBackdrop(this.value)" class="flex-1 bg-studio-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none">
+              <option value="space">🌌 Space Nebula</option>
+              <option value="cyber">🟩 Cyber Grid</option>
+              <option value="meadow">☀️ Sunny Meadow</option>
+              <option value="ocean">🌊 Ocean Deep</option>
+              <option value="synthwave">🌆 Sunset Synthwave</option>
+              <option value="blank">⬜ Blank Canvas</option>
+              <option value="lava">🌋 Volcanic Lava</option>
+              <option value="candy">🍬 Candy Clouds</option>
+              <option value="matrix">💻 Matrix Rain</option>
+              <option value="arcade">🕹️ Starlight Arcade</option>
+            </select>
+            <button type="button" onclick="toggleBackdropStudio()" class="px-2.5 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600 text-indigo-200 hover:text-white border border-indigo-500/40 text-xs font-bold transition shrink-0">
+              🎨 Studio
+            </button>
+          </div>
+
+          <!-- Collapsible Backdrop Studio Customizer -->
+          <div id="backdrop-studio-panel" class="hidden p-2.5 rounded-xl bg-studio-950 border border-indigo-500/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-indigo-300 uppercase">Backdrop Studio Customizer</span>
+              <button type="button" onclick="resetCustomBackdrop()" class="text-[10px] text-slate-400 hover:text-white underline">Use Preset</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Top Color</label>
+                <input id="bg-top-color" type="color" value="#1e1b4b" onchange="applyCustomBackdropSettings()" class="w-full h-7 rounded cursor-pointer bg-transparent border border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Bottom Color</label>
+                <input id="bg-bottom-color" type="color" value="#0f172a" onchange="applyCustomBackdropSettings()" class="w-full h-7 rounded cursor-pointer bg-transparent border border-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Pattern</label>
+                <select id="bg-pattern-select" onchange="applyCustomBackdropSettings()" class="w-full h-7 rounded-lg bg-studio-900 border border-slate-700 text-[11px] text-white px-1">
+                  <option value="none">None</option>
+                  <option value="stars">Stars</option>
+                  <option value="grid">Grid</option>
+                  <option value="dots">Polka Dots</option>
+                  <option value="stripes">Stripes</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                <span>Mood Tint / Dimmer (Sprite Contrast)</span>
+                <span id="mood-dim-label" class="font-mono text-amber-300">0%</span>
+              </div>
+              <input id="bg-mood-slider" type="range" min="0" max="75" value="0" oninput="updateBackdropMood(Number(this.value))" class="w-full accent-indigo-500 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Sprite Inspector (Selected Sprite X, Y, Size, Angle) -->
+          <div class="p-2.5 rounded-xl bg-studio-950 border border-slate-800 grid grid-cols-4 gap-2 text-center">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">X Pos</label>
+              <input id="insp-x" type="number" onchange="updateSelectedSpriteProp('x', Number(this.value))" class="w-full mt-0.5 bg-studio-900 border border-slate-700 rounded-lg py-1 text-center text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Y Pos</label>
+              <input id="insp-y" type="number" onchange="updateSelectedSpriteProp('y', Number(this.value))" class="w-full mt-0.5 bg-studio-900 border border-slate-700 rounded-lg py-1 text-center text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Size %</label>
+              <input id="insp-size" type="number" min="20" max="250" onchange="updateSelectedSpriteProp('size', Number(this.value))" class="w-full mt-0.5 bg-studio-900 border border-slate-700 rounded-lg py-1 text-center text-xs font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Angle</label>
+              <input id="insp-dir" type="number" onchange="updateSelectedSpriteProp('direction', Number(this.value))" class="w-full mt-0.5 bg-studio-900 border border-slate-700 rounded-lg py-1 text-center text-xs font-mono text-white" />
+            </div>
+          </div>
+
+          <!-- Sprite Roster + Pixel Painter & Add Sprite -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Sprites (Drag on Stage)</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openPixelDesignerModal()" class="px-2.5 py-1 rounded-lg bg-fuchsia-600/25 hover:bg-fuchsia-600 text-fuchsia-200 hover:text-white border border-fuchsia-500/40 text-xs font-bold transition">
+                  🎨 8×8 Pixel
+                </button>
+                <button onclick="openAddSpriteModal()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+                  + Sprite
+                </button>
+              </div>
+            </div>
+            <div id="sprite-roster-list" class="flex gap-2 overflow-x-auto pb-1">
+              <!-- Sprite cards rendered here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: ADD SPRITE PICKER ==================== -->
+  <div id="add-sprite-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-white">Choose a New Character</h3>
+        <button onclick="toggleModal('add-sprite-modal', false)" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-4 gap-3" id="sprite-gallery-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CODING QUESTS & BADGES ==================== -->
+  <div id="quests-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-white flex items-center gap-2">🏆 QuickCoder Quests</h3>
+          <p class="text-xs text-slate-400">Complete coding missions to earn XP and unlock Creator Badges!</p>
+        </div>
+        <button onclick="toggleModal('quests-modal', false)" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="quests-list-container" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: 8x8 PIXEL ART SPRITE PAINTER ==================== -->
+  <div id="pixel-designer-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold text-white">🎨 8×8 Pixel Art Painter</h3>
+          <p class="text-xs text-slate-400">Paint a custom pixel sprite and spawn it onto your stage!</p>
+        </div>
+        <button onclick="toggleModal('pixel-designer-modal', false)" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <input id="pixel-sprite-name" type="text" value="PixelBot" placeholder="Sprite Name"
+          class="flex-1 px-3 py-2 rounded-xl bg-studio-950 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:border-fuchsia-500" />
+        <button onclick="clearPixelGrid()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold">Clear</button>
+      </div>
+
+      <!-- Color Swatches -->
+      <div class="flex items-center justify-center gap-2" id="pixel-color-swatches">
+        <button type="button" onclick="selectPixelColor('#f43f5e', this)" class="px-2.5 h-7 rounded-full bg-rose-500 text-[10px] font-bold text-white ring-2 ring-white">Red</button>
+        <button type="button" onclick="selectPixelColor('#fbbf24', this)" class="w-7 h-7 rounded-full bg-amber-400"></button>
+        <button type="button" onclick="selectPixelColor('#34d399', this)" class="w-7 h-7 rounded-full bg-emerald-400"></button>
+        <button type="button" onclick="selectPixelColor('#38bdf8', this)" class="w-7 h-7 rounded-full bg-sky-400"></button>
+        <button type="button" onclick="selectPixelColor('#c084fc', this)" class="w-7 h-7 rounded-full bg-purple-400"></button>
+        <button type="button" onclick="selectPixelColor('#ffffff', this)" class="w-7 h-7 rounded-full bg-white"></button>
+        <button type="button" onclick="selectPixelColor('transparent', this)" class="px-2.5 h-7 rounded-full bg-slate-800 border border-slate-600 text-[10px] font-bold text-slate-300">Eraser</button>
+      </div>
+
+      <!-- 8x8 Interactive Pixel Canvas Grid -->
+      <div id="pixel-grid-board" class="grid grid-cols-8 gap-1 p-3 bg-studio-950 rounded-2xl border border-slate-800 max-w-[264px] mx-auto">
+        <!-- 64 cells generated by JS -->
+      </div>
+
+      <button onclick="saveCustomPixelSprite()" class="w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-display font-bold text-sm shadow-lg">
+        Spawn Pixel Sprite on Stage ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: MINI CODE BUILDER ==================== -->
+  <div id="mini-code-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-900 border border-slate-700 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-white">🧩 Mini Code Builder</h3>
+          <p class="text-xs text-slate-400">Pick a 1-click mini-program or type quick commands to snap blocks instantly!</p>
+        </div>
+        <button onclick="toggleModal('mini-code-modal', false)" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- 4 Instant Mini-Program Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="mini-code-presets">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Custom Quick-Command Mini Script Composer -->
+      <div class="p-3.5 rounded-2xl bg-studio-950 border border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-indigo-300 uppercase">Custom Quick-Snippet Composer</label>
+          <span class="text-[10px] font-mono text-slate-400">1 command per line</span>
+        </div>
+        <textarea id="mini-code-custom-input" rows="4"
+          class="w-full p-2.5 rounded-xl bg-studio-900 border border-slate-700 font-mono text-xs text-emerald-300 focus:outline-none focus:border-indigo-500"
+          placeholder="flag&#10;say Turbo Mode!&#10;spin 360&#10;chord Major&#10;burst Stars 25&#10;score +10"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-400">Supports: <code class="text-amber-300">flag</code>, <code class="text-amber-300">move 30</code>, <code class="text-amber-300">spin 360</code>, <code class="text-amber-300">say Hi</code>, <code class="text-amber-300">burst Stars 20</code>, <code class="text-amber-300">chord Power</code>, <code class="text-amber-300">score +5</code></span>
+          <button type="button" onclick="applyCustomMiniCode()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-xs shrink-0">
+            Snap Snippet &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: ACCOUNT SETTINGS & OTP DELETION ==================== -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-studio-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-white">Creator Profile &amp; Security</h3>
+        <button onclick="toggleModal('account-modal', false)" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-studio-950 border border-slate-800 flex items-center gap-4">
+        <div id="modal-acc-avatar" class="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-3xl">🧑‍🚀</div>
+        <div>
+          <div id="modal-acc-name" class="font-display font-bold text-lg text-white">Username</div>
+          <div id="modal-acc-email" class="text-xs text-slate-400">email@example.com</div>
+          <div class="mt-1 flex flex-wrap gap-1.5">
+            <span id="modal-acc-tier" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Young Coder</span>
+            <span id="modal-acc-xp" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">0 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition">
+          <i class="fa-solid fa-right-from-bracket mr-2"></i>Sign Out of Studio
+        </button>
+
+        <!-- OTP Account Deletion Zone -->
+        <div class="pt-3 border-t border-slate-800">
+          <p class="text-xs text-slate-400 mb-2">Danger Zone: Permanently delete account &amp; local data</p>
+          <div id="delete-acc-step1">
+            <button onclick="initiateAccountDeletionOtp()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-semibold text-xs transition">
+              Request OTP to Delete Account
+            </button>
+          </div>
+          <div id="delete-acc-step2" class="hidden space-y-2">
+            <div class="text-xs text-amber-300 font-mono">Enter Delete OTP: <strong id="del-otp-display"></strong></div>
+            <div class="flex gap-2">
+              <input id="del-otp-input" type="text" maxlength="6" placeholder="6-digit OTP" class="flex-1 px-3 py-2 rounded-xl bg-studio-950 border border-rose-500 text-white font-mono text-sm" />
+              <button onclick="confirmAccountDeletion()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">
+                Confirm Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ENGINE v4 ==================== -->
+  <script>
+    /* =========================================================================
+       1. STORAGE KEYS, STATE & EXPANDED v4 CATALOGS
+       ========================================================================= */
+    const STORAGE_USERS_KEY = 'qc_users_db_v4';
+    const STORAGE_SESSION_KEY = 'qc_active_session_v4';
+
+    let pendingRegistration = null;
+    let pendingDeletionOtp = null;
+    let currentUser = null;
+    let currentProject = null;
+    let selectedSpriteId = null;
+    let activeCategory = 'events';
+    let workspaceMode = 'split'; // 'blocks' | 'xray' | 'split'
+    let activeTemplateFilter = 'all';
+
+    // Time-Travel Undo / Redo History Stacks (per sprite ID)
+    let undoStacks = {};
+    let redoStacks = {};
+
+    // Drag & Drop Block State
+    let dragPayload = null; // { source: 'palette'|'workspace', type?: string, fromIndex?: number }
+    let dropTargetIndex = null;
+
+    // Stage Sprite Dragging State
+    let draggingSpriteState = null; // { spriteId, offsetX, offsetY, moved }
+
+    // Particle FX System
+    let stageParticles = [];
+    let fxAnimFrame = null;
+
+    // Runtime execution state
+    let isRunning = false;
+    let turboMode = false;
+    let showGrid = false;
+    let showVirtualDpad = false;
+    let stageScore = 0;
+    let stageStartTime = 0;
+    let timerInterval = null;
+    let activeLoopTimers = [];
+
+    const ALL_BACKDROP_OPTIONS = ['space', 'cyber', 'meadow', 'ocean', 'synthwave', 'blank', 'lava', 'candy', 'matrix', 'arcade'];
+
+    // Sprite Character Gallery
+    const CHARACTER_PRESETS = [
+      { name: 'Rocket', emoji: '🚀' },
+      { name: 'AstroCat', emoji: '🐱' },
+      { name: 'RoboBot', emoji: '🤖' },
+      { name: 'DinoRex', emoji: '🦖' },
+      { name: 'Dragon', emoji: '🐉' },
+      { name: 'Wizard', emoji: '🧙' },
+      { name: 'Star', emoji: '⭐' },
+      { name: 'TurboCar', emoji: '🏎️' },
+      { name: 'Alien', emoji: '👾' },
+      { name: 'Unicorn', emoji: '🦄' },
+      { name: 'Shark', emoji: '🦈' },
+      { name: 'Planet', emoji: '🪐' }
+    ];
+
+    // Expanded v4 Block Catalog (includes Sensing & Logic, Center Point, 360 Spin, Chords, Backdrop Switch)
+    const BLOCK_CATALOG = {
+      events: [
+        { type: 'event_flag', label: 'When 🚩 Green Flag Clicked', color: 'bg-amber-500 text-slate-950', hat: true, params: [] },
+        { type: 'event_space', label: 'When [Space] Key Pressed', color: 'bg-amber-500 text-slate-950', hat: true, params: [] },
+        { type: 'event_key', label: 'When [{key}] Key Pressed', color: 'bg-amber-500 text-slate-950', hat: true, params: [{ key: 'key', type: 'select', options: ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'], default: 'ArrowRight' }] },
+        { type: 'event_click', label: 'When This Sprite Clicked', color: 'bg-amber-500 text-slate-950', hat: true, params: [] },
+        { type: 'event_timer', label: 'Every 1 Second', color: 'bg-amber-500 text-slate-950', hat: true, params: [] },
+      ],
+      motion: [
+        { type: 'move_steps', label: 'Move {n} steps', color: 'bg-sky-500 text-white', params: [{ key: 'n', type: 'number', default: 25 }] },
+        { type: 'change_xy', label: 'Change X by {dx}, Y by {dy}', color: 'bg-sky-500 text-white', params: [{ key: 'dx', type: 'number', default: 18 }, { key: 'dy', type: 'number', default: 0 }] },
+        { type: 'turn_right', label: 'Turn ↻ {deg} degrees', color: 'bg-sky-500 text-white', params: [{ key: 'deg', type: 'number', default: 15 }] },
+        { type: 'turn_left', label: 'Turn ↺ {deg} degrees', color: 'bg-sky-500 text-white', params: [{ key: 'deg', type: 'number', default: 15 }] },
+        { type: 'point_center', label: 'Point Toward Center (0, 0)', color: 'bg-sky-500 text-white', params: [] },
+        { type: 'spin_360', label: 'Spin 360° Flip!', color: 'bg-sky-500 text-white', params: [] },
+        { type: 'glide_random', label: 'Glide to Random Spot', color: 'bg-sky-500 text-white', params: [] },
+        { type: 'bounce_edge', label: 'If on Edge, Bounce', color: 'bg-sky-500 text-white', params: [] },
+        { type: 'set_xy', label: 'Go to X: {x} Y: {y}', color: 'bg-sky-500 text-white', params: [{ key: 'x', type: 'number', default: 0 }, { key: 'y', type: 'number', default: 0 }] },
+      ],
+      looks: [
+        { type: 'say_msg', label: 'Say "{text}"', color: 'bg-purple-600 text-white', params: [{ key: 'text', type: 'text', default: 'Hello World!' }] },
+        { type: 'switch_backdrop', label: 'Switch Backdrop to {bg}', color: 'bg-purple-600 text-white', params: [{ key: 'bg', type: 'select', options: ALL_BACKDROP_OPTIONS, default: 'space' }] },
+        { type: 'color_effect', label: 'Change Color Shift by {val}', color: 'bg-purple-600 text-white', params: [{ key: 'val', type: 'number', default: 35 }] },
+        { type: 'set_size', label: 'Set Size to {pct}%', color: 'bg-purple-600 text-white', params: [{ key: 'pct', type: 'number', default: 120 }] },
+        { type: 'switch_emoji', label: 'Switch Costume to {emoji}', color: 'bg-purple-600 text-white', params: [{ key: 'emoji', type: 'select', options: ['🚀','🐱','🤖','🦖','🐉','🧙','⭐','🏎️','👾','🦄'], default: '🚀' }] },
+        { type: 'pen_toggle', label: 'Neon Trail Pen: {state}', color: 'bg-purple-600 text-white', params: [{ key: 'state', type: 'select', options: ['ON', 'OFF'], default: 'ON' }] },
+      ],
+      logic: [
+        { type: 'if_score_gte', label: 'If Score >= {target} -> Say "{msg}"', color: 'bg-cyan-600 text-white', params: [{ key: 'target', type: 'number', default: 20 }, { key: 'msg', type: 'text', default: 'Level Up! 🔥' }] },
+        { type: 'if_touching_sprite', label: 'If Touching Another Sprite -> Burst & Bounce!', color: 'bg-cyan-600 text-white', params: [] },
+        { type: 'random_size', label: 'Randomize Sprite Size ({min}%..{max}%)', color: 'bg-cyan-600 text-white', params: [{ key: 'min', type: 'number', default: 75 }, { key: 'max', type: 'number', default: 145 }] },
+      ],
+      fx: [
+        { type: 'fx_particles', label: 'Burst {style} ({count})', color: 'bg-fuchsia-600 text-white', params: [{ key: 'style', type: 'select', options: ['Stars', 'Fireworks', 'Sparks', 'Hearts'], default: 'Stars' }, { key: 'count', type: 'number', default: 24 }] },
+        { type: 'fx_shake', label: 'Screen Shake FX!', color: 'bg-fuchsia-600 text-white', params: [] },
+        { type: 'fx_aura', label: 'Neon Aura Glow: {state}', color: 'bg-fuchsia-600 text-white', params: [{ key: 'state', type: 'select', options: ['ON', 'OFF'], default: 'ON' }] },
+        { type: 'fx_pulse', label: 'Teleport Pulse ✨', color: 'bg-fuchsia-600 text-white', params: [] },
+        { type: 'fx_stamp', label: 'Stamp Costume onto Stage', color: 'bg-fuchsia-600 text-white', params: [] },
+      ],
+      sound: [
+        { type: 'play_sfx', label: 'Play Synth SFX: {sfx}', color: 'bg-pink-600 text-white', params: [{ key: 'sfx', type: 'select', options: ['Laser Zap', 'Coin Collect', 'Power Jump', 'Pop Bubble', 'Victory Fanfare'], default: 'Laser Zap' }] },
+        { type: 'play_chord', label: 'Play Synth Chord ({chord})', color: 'bg-pink-600 text-white', params: [{ key: 'chord', type: 'select', options: ['Major', 'Power', 'Spacey'], default: 'Major' }] },
+        { type: 'play_note', label: 'Play Musical Note {note}', color: 'bg-pink-600 text-white', params: [{ key: 'note', type: 'select', options: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'], default: 'C4' }] },
+      ],
+      control: [
+        { type: 'repeat_n', label: 'Repeat Next Block {times}x', color: 'bg-orange-500 text-white', params: [{ key: 'times', type: 'number', default: 10 }] },
+        { type: 'forever_loop', label: 'Forever Loop (Continuous)', color: 'bg-orange-500 text-white', params: [] },
+        { type: 'wait_sec', label: 'Wait {sec} seconds', color: 'bg-orange-500 text-white', params: [{ key: 'sec', type: 'number', default: 0.5 }] },
+        { type: 'if_edge', label: 'If Touching Edge -> Bounce & Say!', color: 'bg-orange-500 text-white', params: [] },
+      ],
+      variables: [
+        { type: 'score_set', label: 'Set Score to {val}', color: 'bg-emerald-600 text-white', params: [{ key: 'val', type: 'number', default: 0 }] },
+        { type: 'score_change', label: 'Change Score by {delta}', color: 'bg-emerald-600 text-white', params: [{ key: 'delta', type: 'number', default: 1 }] },
+        { type: 'score_random', label: 'Add Random Score ({min}..{max})', color: 'bg-emerald-600 text-white', params: [{ key: 'min', type: 'number', default: 5 }, { key: 'max', type: 'number', default: 25 }] },
+        { type: 'score_hud', label: 'Score HUD: {vis}', color: 'bg-emerald-600 text-white', params: [{ key: 'vis', type: 'select', options: ['SHOW', 'HIDE'], default: 'SHOW' }] },
+      ]
+    };
+
+    // 4 Instant Mini Code Builder Presets
+    const MINI_CODE_PRESETS = [
+      {
+        id: 'orbit-planet',
+        title: '🪐 Orbiting Planet',
+        desc: 'Points toward center, loops forward steps & shifts rainbow hue.',
+        blocks: [
+          { type: 'event_flag', params: {} },
+          { type: 'point_center', params: {} },
+          { type: 'forever_loop', params: {} },
+          { type: 'move_steps', params: { n: 14 } },
+          { type: 'turn_right', params: { deg: 22 } },
+          { type: 'color_effect', params: { val: 15 } },
+          { type: 'bounce_edge', params: {} }
+        ]
+      },
+      {
+        id: 'disco-party',
+        title: '🪩 Disco Party',
+        desc: '360° flip, Major synth chord, heart particle burst & mood switch.',
+        blocks: [
+          { type: 'event_click', params: {} },
+          { type: 'spin_360', params: {} },
+          { type: 'play_chord', params: { chord: 'Major' } },
+          { type: 'fx_particles', params: { style: 'Hearts', count: 28 } },
+          { type: 'switch_backdrop', params: { bg: 'synthwave' } },
+          { type: 'say_msg', params: { text: 'Disco Fever! 🪩' } }
+        ]
+      },
+      {
+        id: 'arcade-catcher',
+        title: '🎯 Arcade Catcher',
+        desc: 'Resets score, checks score >= 25 logic, bursts sparks & adds points.',
+        blocks: [
+          { type: 'event_space', params: {} },
+          { type: 'score_random', params: { min: 5, max: 15 } },
+          { type: 'if_score_gte', params: { target: 25, msg: 'Super Catcher! 🏆' } },
+          { type: 'fx_particles', params: { style: 'Sparks', count: 22 } },
+          { type: 'play_sfx', params: { sfx: 'Coin Collect' } }
+        ]
+      },
+      {
+        id: 'bouncing-ball',
+        title: '🏀 Bouncing Ball',
+        desc: 'Randomizes size, plays spacey chord, bounces off edges & shakes.',
+        blocks: [
+          { type: 'event_flag', params: {} },
+          { type: 'random_size', params: { min: 80, max: 135 } },
+          { type: 'play_chord', params: { chord: 'Spacey' } },
+          { type: 'forever_loop', params: {} },
+          { type: 'move_steps', params: { n: 16 } },
+          { type: 'if_touching_sprite', params: {} },
+          { type: 'bounce_edge', params: {} }
+        ]
+      }
+    ];
+
+    // 6 Filterable Starter Templates
+    const STARTER_TEMPLATES = [
+      {
+        id: 'tpl-space-dodge',
+        category: 'game',
+        title: 'Space Dodge Adventure',
+        description: 'Pilot AstroRocket across the cosmos! Press Space to boost, burst stars & earn score points.',
+        badge: 'Arcade Game',
+        gradient: 'from-indigo-600 to-purple-700',
+        icon: '🚀',
+        backdrop: 'space',
+        sprites: [
+          {
+            id: 'sp-rocket', name: 'Rocket', emoji: '🚀', x: -60, y: 0, size: 110, direction: 90, hue: 0, penDown: false, aura: true, speech: '',
+            blocks: [
+              { id: 'b1', type: 'event_flag', params: {} },
+              { id: 'b2', type: 'score_set', params: { val: 0 } },
+              { id: 'b3', type: 'say_msg', params: { text: 'Press SPACE to boost!' } },
+              { id: 'b4', type: 'forever_loop', params: {} },
+              { id: 'b5', type: 'move_steps', params: { n: 8 } },
+              { id: 'b6', type: 'if_touching_sprite', params: {} },
+              { id: 'b6b', type: 'bounce_edge', params: {} },
+              { id: 'b7', type: 'event_space', params: {} },
+              { id: 'b8', type: 'play_sfx', params: { sfx: 'Laser Zap' } },
+              { id: 'b8b', type: 'fx_particles', params: { style: 'Stars', count: 20 } },
+              { id: 'b9', type: 'spin_360', params: {} },
+              { id: 'b10', type: 'score_change', params: { delta: 10 } },
+              { id: 'b11', type: 'if_score_gte', params: { target: 30, msg: 'Star Ace! 🚀' } }
+            ]
+          },
+          {
+            id: 'sp-star', name: 'PowerStar', emoji: '⭐', x: 80, y: 40, size: 95, direction: 90, hue: 0, penDown: false, aura: false, speech: '',
+            blocks: [
+              { id: 'bs1', type: 'event_timer', params: {} },
+              { id: 'bs2', type: 'glide_random', params: {} },
+              { id: 'bs3', type: 'color_effect', params: { val: 45 } }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tpl-spirograph',
+        category: 'art',
+        title: 'Rainbow Spirograph Art',
+        description: 'Watch ArtBot draw hypnotic neon geometric mandalas with color-shifting trails!',
+        badge: 'Generative Art',
+        gradient: 'from-pink-600 to-amber-600',
+        icon: '🎨',
+        backdrop: 'blank',
+        sprites: [
+          {
+            id: 'sp-bot', name: 'ArtBot', emoji: '🤖', x: 0, y: 0, size: 90, direction: 90, hue: 0, penDown: true, aura: true, speech: '',
+            blocks: [
+              { id: 'g1', type: 'event_flag', params: {} },
+              { id: 'g2', type: 'pen_toggle', params: { state: 'ON' } },
+              { id: 'g3', type: 'forever_loop', params: {} },
+              { id: 'g4', type: 'move_steps', params: { n: 22 } },
+              { id: 'g5', type: 'turn_right', params: { deg: 47 } },
+              { id: 'g6', type: 'color_effect', params: { val: 18 } },
+              { id: 'g7', type: 'bounce_edge', params: {} }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tpl-dancing-pet',
+        category: 'music',
+        title: 'Dancing Synth Dino',
+        description: 'Click DinoRex to trigger musical chords, 360° spins, heart bursts & score points!',
+        badge: 'Music & Pet',
+        gradient: 'from-emerald-600 to-teal-700',
+        icon: '🦖',
+        backdrop: 'synthwave',
+        sprites: [
+          {
+            id: 'sp-dino', name: 'DinoRex', emoji: '🦖', x: 0, y: -20, size: 130, direction: 90, hue: 0, penDown: false, aura: true, speech: '',
+            blocks: [
+              { id: 'd1', type: 'event_click', params: {} },
+              { id: 'd2', type: 'play_chord', params: { chord: 'Major' } },
+              { id: 'd2b', type: 'fx_particles', params: { style: 'Hearts', count: 24 } },
+              { id: 'd3', type: 'say_msg', params: { text: 'Party Time! 🎵' } },
+              { id: 'd4', type: 'spin_360', params: {} },
+              { id: 'd6', type: 'score_change', params: { delta: 5 } }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tpl-cyber-runner',
+        category: 'game',
+        title: 'Cyber Maze Dash',
+        description: 'Steer TurboCar using Arrow Keys or the Virtual Pad and stamp trails across the grid!',
+        badge: 'Controller Game',
+        gradient: 'from-cyan-600 to-blue-700',
+        icon: '🏎️',
+        backdrop: 'cyber',
+        sprites: [
+          {
+            id: 'sp-car', name: 'TurboCar', emoji: '🏎️', x: -70, y: 0, size: 100, direction: 90, hue: 0, penDown: true, aura: true, speech: '',
+            blocks: [
+              { id: 'c1', type: 'event_flag', params: {} },
+              { id: 'c2', type: 'say_msg', params: { text: 'Use Arrow Keys or Pad!' } },
+              { id: 'c3', type: 'event_key', params: { key: 'ArrowRight' } },
+              { id: 'c4', type: 'change_xy', params: { dx: 20, dy: 0 } },
+              { id: 'c5', type: 'event_key', params: { key: 'ArrowLeft' } },
+              { id: 'c6', type: 'change_xy', params: { dx: -20, dy: 0 } },
+              { id: 'c7', type: 'event_key', params: { key: 'ArrowUp' } },
+              { id: 'c8', type: 'change_xy', params: { dx: 0, dy: 20 } },
+              { id: 'c9', type: 'event_key', params: { key: 'ArrowDown' } },
+              { id: 'c10', type: 'change_xy', params: { dx: 0, dy: -20 } }
+            ]
+          },
+          {
+            id: 'sp-gem', name: 'CyberGem', emoji: '💎', x: 75, y: 20, size: 95, direction: 90, hue: 0, penDown: false, aura: true, speech: '',
+            blocks: [
+              { id: 'cg1', type: 'event_click', params: {} },
+              { id: 'cg2', type: 'play_sfx', params: { sfx: 'Coin Collect' } },
+              { id: 'cg3', type: 'fx_particles', params: { style: 'Sparks', count: 24 } },
+              { id: 'cg4', type: 'score_random', params: { min: 10, max: 30 } },
+              { id: 'cg5', type: 'glide_random', params: {} }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tpl-cosmic-piano',
+        category: 'music',
+        title: 'Cosmic Note Sequencer',
+        description: 'Play a rising space scale with musical note blocks, chords & rainbow star bursts!',
+        badge: 'Synth Music',
+        gradient: 'from-violet-600 to-fuchsia-700',
+        icon: '🎹',
+        backdrop: 'arcade',
+        sprites: [
+          {
+            id: 'sp-wiz', name: 'SoundWizard', emoji: '🧙', x: 0, y: 0, size: 120, direction: 90, hue: 0, penDown: false, aura: true, speech: '',
+            blocks: [
+              { id: 'm1', type: 'event_flag', params: {} },
+              { id: 'm2', type: 'play_note', params: { note: 'C4' } },
+              { id: 'm3', type: 'wait_sec', params: { sec: 0.3 } },
+              { id: 'm4', type: 'play_note', params: { note: 'E4' } },
+              { id: 'm5', type: 'wait_sec', params: { sec: 0.3 } },
+              { id: 'm6', type: 'play_note', params: { note: 'G4' } },
+              { id: 'm7', type: 'wait_sec', params: { sec: 0.3 } },
+              { id: 'm8', type: 'play_chord', params: { chord: 'Spacey' } },
+              { id: 'm9', type: 'fx_particles', params: { style: 'Stars', count: 30 } }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tpl-neon-fireworks',
+        category: 'art',
+        title: 'Neon Fireworks Show',
+        description: 'Glide across volcanic & space skies bursting fireworks, stamping stars & shaking the camera!',
+        badge: 'Particle FX',
+        gradient: 'from-rose-600 to-orange-600',
+        icon: '🎆',
+        backdrop: 'lava',
+        sprites: [
+          {
+            id: 'sp-fw', name: 'FireworkBot', emoji: '✨', x: 0, y: 20, size: 110, direction: 90, hue: 0, penDown: false, aura: true, speech: '',
+            blocks: [
+              { id: 'fw1', type: 'event_timer', params: {} },
+              { id: 'fw2', type: 'glide_random', params: {} },
+              { id: 'fw3', type: 'fx_stamp', params: {} },
+              { id: 'fw4', type: 'fx_particles', params: { style: 'Fireworks', count: 36 } },
+              { id: 'fw5', type: 'fx_shake', params: {} },
+              { id: 'fw6', type: 'play_chord', params: { chord: 'Power' } },
+              { id: 'fw7', type: 'score_change', params: { delta: 5 } }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Gamified Quests
+    const CODING_QUESTS = [
+      {
+        id: 'q1',
+        title: 'Quest 1: Blast Off!',
+        desc: 'Add an Event block and a Move Steps block to any sprite, then click Run!',
+        xp: 100,
+        badge: '🚀 Cadet',
+        check: (proj) => proj.sprites.some(s => s.blocks.some(b => b.type.startsWith('event_')) && s.blocks.some(b => b.type === 'move_steps'))
+      },
+      {
+        id: 'q2',
+        title: 'Quest 2: FX & Magic Wizard',
+        desc: 'Use a Particle Burst, Screen Shake, Teleport Pulse, or Stamp block in your script.',
+        xp: 150,
+        badge: '✨ FX Mage',
+        check: (proj) => proj.sprites.some(s => s.blocks.some(b => b.type.startsWith('fx_')))
+      },
+      {
+        id: 'q3',
+        title: 'Quest 3: Logic & Chord Master',
+        desc: 'Use a Logic block (Score check, Touching Sprite, or Random Size) or a Synth Chord block.',
+        xp: 175,
+        badge: '🧠 Logic DJ',
+        check: (proj) => proj.sprites.some(s => s.blocks.some(b => ['if_score_gte', 'if_touching_sprite', 'random_size', 'play_chord'].includes(b.type)))
+      },
+      {
+        id: 'q4',
+        title: 'Quest 4: Game Maker',
+        desc: 'Create a scoring game using a Score block and have at least 2 sprites on stage.',
+        xp: 250,
+        badge: '🏆 Architect',
+        check: (proj) => proj.sprites.length >= 2 && proj.sprites.some(s => s.blocks.some(b => b.type.startsWith('score_')))
+      }
+    ];
+
+    /* =========================================================================
+       2. WEB AUDIO API SYNTHESIZER (SFX, CHORDS, NOTES) & EVENT CONSOLE
+       ========================================================================= */
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSynthSfx(type) {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'Laser Zap') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'Coin Collect') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(987.77, now);
+          osc.frequency.setValueAtTime(1318.51, now + 0.08);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'Power Jump') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.25);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'Victory Fanfare') {
+          const notes = [523.25, 659.25, 783.99, 1046.50];
+          notes.forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.18, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.25);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.25);
+          });
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(750, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      } catch (e) {}
+    }
+
+    function playSynthChord(chordType) {
+      const chords = {
+        Major: [261.63, 329.63, 392.00],     // C Major (C4, E4, G4)
+        Power: [220.00, 329.63, 440.00],     // Power 5th (A3, E4, A4)
+        Spacey: [293.66, 369.99, 440.00, 554.37] // Dmaj7 shimmer
+      };
+      const freqs = chords[chordType] || chords.Major;
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = chordType === 'Power' ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.11 / Math.max(1, freqs.length / 2), now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.55 + i * 0.03);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        });
+      } catch (e) {}
+    }
+
+    function playMusicalNote(noteName) {
+      const freqMap = {
+        'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+        'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
+      };
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freqMap[noteName] || 261.63, now);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.005, now + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } catch (e) {}
+    }
+
+    function logStageEvent(msg, accent = 'text-emerald-300') {
+      const consoleEl = document.getElementById('stage-console-log');
+      if (!consoleEl) return;
+      const line = document.createElement('div');
+      line.className = `${accent} truncate`;
+      const t = new Date().toLocaleTimeString([], { hour12: false, second: '2-digit' });
+      line.textContent = `[${t}] ${msg}`;
+      consoleEl.appendChild(line);
+      if (consoleEl.children.length > 40) consoleEl.removeChild(consoleEl.firstChild);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function clearEventConsole() {
+      const consoleEl = document.getElementById('stage-console-log');
+      if (consoleEl) consoleEl.innerHTML = '<div class="text-slate-500">&gt; Console cleared.</div>';
+    }
+
+    /* =========================================================================
+       3. TOAST NOTIFICATIONS & MODAL HELPERS
+       ========================================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-800 border-indigo-500 text-white',
+        success: 'bg-emerald-950 border-emerald-400 text-emerald-100',
+        warning: 'bg-amber-950 border-amber-400 text-amber-100',
+        error: 'bg-rose-950 border-rose-500 text-rose-100'
+      };
+      const icons = { info: '✨', success: '✅', warning: '🔐', error: '⚠️' };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-2xl flex items-center gap-3 text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span class="text-lg">${icons[type]}</span><div class="flex-1">${message}</div>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (show) {
+        if (id === 'quests-modal') renderQuestsModal();
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    /* =========================================================================
+       4. ACCOUNT & SECURITY SYSTEM (REGISTRATION, OTP, LOGIN, DELETION)
+       ========================================================================= */
+    function getUsersDB() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsersDB(users) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('tab-login').className = isLogin
+        ? 'flex-1 py-2.5 rounded-xl font-semibold text-sm transition bg-indigo-600 text-white shadow'
+        : 'flex-1 py-2.5 rounded-xl font-semibold text-sm transition text-slate-400 hover:text-white';
+      document.getElementById('tab-register').className = !isLogin
+        ? 'flex-1 py-2.5 rounded-xl font-semibold text-sm transition bg-indigo-600 text-white shadow'
+        : 'flex-1 py-2.5 rounded-xl font-semibold text-sm transition text-slate-400 hover:text-white';
+
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('otp-verify-step').classList.add('hidden');
+      document.getElementById('auth-tabs').classList.remove('hidden');
+    }
+
+    function toggleParentField() {
+      const tier = document.querySelector('input[name="accountTier"]:checked').value;
+      document.getElementById('parent-email-wrap').classList.toggle('hidden', tier !== 'kid');
+    }
+
+    function togglePassVisibility(inputId) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function evaluatePasswordStrength(pwd) {
+      const checks = {
+        len: pwd.length >= 8,
+        upper: /[A-Z]/.test(pwd),
+        lower: /[a-z]/.test(pwd),
+        num: /[0-9]/.test(pwd),
+        spec: /[^A-Za-z0-9]/.test(pwd)
+      };
+
+      const score = Object.values(checks).filter(Boolean).length;
+      const bar = document.getElementById('pass-strength-bar');
+      const widths = ['0%', '20%', '40%', '65%', '85%', '100%'];
+      const colors = ['bg-rose-500', 'bg-rose-500', 'bg-orange-500', 'bg-amber-400', 'bg-sky-400', 'bg-emerald-400'];
+      bar.style.width = widths[score];
+      bar.className = `h-full transition-all duration-300 ${colors[score]}`;
+
+      Object.entries(checks).forEach(([key, ok]) => {
+        const el = document.getElementById(`rule-${key}`);
+        el.className = ok ? 'text-emerald-400 font-semibold' : 'text-slate-400';
+      });
+
+      return score === 5;
+    }
+
+    function generateSixDigitOtp() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function handleRegisterStart(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const parentEmail = document.getElementById('reg-parent-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const tier = document.querySelector('input[name="accountTier"]:checked').value;
+
+      if (!evaluatePasswordStrength(password)) {
+        showToast('Please satisfy all 5 strong password rules first!', 'error');
+        return;
+      }
+
+      const users = getUsersDB();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase() || u.email === email)) {
+        showToast('Username or email is already registered!', 'error');
+        return;
+      }
+
+      const otp = generateSixDigitOtp();
+      pendingRegistration = {
+        id: 'usr_' + Date.now(),
+        username,
+        email,
+        parentEmail: tier === 'kid' ? parentEmail : '',
+        password,
+        tier,
+        avatar: tier === 'kid' ? '🧑‍🚀' : '🎓',
+        xp: 50,
+        completedQuests: [],
+        projects: [cloneTemplateToProject(STARTER_TEMPLATES[0], username)],
+        otp
+      };
+
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('auth-tabs').classList.add('hidden');
+      document.getElementById('otp-verify-step').classList.remove('hidden');
+      document.getElementById('otp-target-email').textContent = email;
+      document.getElementById('otp-hint-code').textContent = otp;
+      document.getElementById('otp-input').value = '';
+
+      showToast(`Security OTP sent! Your code is ${otp}`, 'warning');
+    }
+
+    function cancelOtpStep() {
+      pendingRegistration = null;
+      switchAuthTab('register');
+    }
+
+    function confirmRegistrationOtp() {
+      if (!pendingRegistration) return;
+      const entered = document.getElementById('otp-input').value.trim();
+      if (entered !== pendingRegistration.otp) {
+        showToast('Invalid 6-digit OTP code. Please try again!', 'error');
+        return;
+      }
+
+      const newUser = { ...pendingRegistration };
+      delete newUser.otp;
+      const users = getUsersDB();
+      users.push(newUser);
+      saveUsersDB(users);
+      pendingRegistration = null;
+
+      showToast(`Welcome to QuickCoder v4, ${newUser.username}! (+50 Welcome XP)`, 'success');
+      startUserSession(newUser);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const ident = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+
+      const users = getUsersDB();
+      const found = users.find(u =>
+        (u.username.toLowerCase() === ident || u.email.toLowerCase() === ident) && u.password === pass
+      );
+
+      if (!found) {
+        showToast('Invalid username/email or password.', 'error');
+        return;
+      }
+
+      showToast(`Welcome back, ${found.username}!`, 'success');
+      startUserSession(found);
+    }
+
+    function quickDemoLogin() {
+      const users = getUsersDB();
+      let demoUser = users.find(u => u.username === 'AstroKid');
+      if (!demoUser) {
+        demoUser = {
+          id: 'usr_demo_kid_v4',
+          username: 'AstroKid',
+          email: 'astrokid@tinyminycreative.com',
+          parentEmail: 'parent@tinyminycreative.com',
+          password: 'DemoUser@123',
+          tier: 'kid',
+          avatar: '🧑‍🚀',
+          xp: 100,
+          completedQuests: [],
+          projects: [cloneTemplateToProject(STARTER_TEMPLATES[0], 'AstroKid')]
+        };
+        users.push(demoUser);
+        saveUsersDB(users);
+      }
+      showToast('Signed in with Instant Demo Account!', 'success');
+      startUserSession(demoUser);
+    }
+
+    function renderSavedAccountHints() {
+      const users = getUsersDB();
+      const wrap = document.getElementById('saved-accounts-hint');
+      const list = document.getElementById('saved-accounts-list');
+      if (users.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = users.map(u => `
+        <button type="button" onclick="fillSavedAccount('${u.username}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-xs text-slate-200 transition">
+          ${u.avatar} ${u.username}
+        </button>
+      `).join('');
+    }
+
+    function fillSavedAccount(username) {
+      const u = getUsersDB().find(x => x.username === username);
+      if (!u) return;
+      document.getElementById('login-identifier').value = u.username;
+      document.getElementById('login-password').value = u.password;
+    }
+
+    function startUserSession(user) {
+      currentUser = user;
+      localStorage.setItem(STORAGE_SESSION_KEY, user.id);
+
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      updateUserHeaderUI();
+      switchMainView('hub');
+    }
+
+    function syncUserToDB() {
+      if (!currentUser) return;
+      const users = getUsersDB();
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) {
+        users[idx] = currentUser;
+        saveUsersDB(users);
+      }
+      updateUserHeaderUI();
+    }
+
+    function updateUserHeaderUI() {
+      if (!currentUser) return;
+      document.getElementById('header-user-avatar').textContent = currentUser.avatar || '🧑‍🚀';
+      document.getElementById('header-username').textContent = currentUser.username;
+      document.getElementById('header-tier-badge').textContent = currentUser.tier === 'kid' ? '🛡️ Kid Safe' : '🎓 Educator';
+      document.getElementById('header-xp-badge').textContent = `${currentUser.xp || 0} XP`;
+      document.getElementById('hub-welcome-name').textContent = currentUser.username;
+
+      const parentPill = document.getElementById('hub-parent-pill');
+      if (currentUser.tier === 'kid' && currentUser.parentEmail) {
+        parentPill.classList.remove('hidden');
+      } else {
+        parentPill.classList.add('hidden');
+      }
+    }
+
+    function openAccountSettings() {
+      if (!currentUser) return;
+      document.getElementById('modal-acc-avatar').textContent = currentUser.avatar;
+      document.getElementById('modal-acc-name').textContent = currentUser.username;
+      document.getElementById('modal-acc-email').textContent = currentUser.email;
+      document.getElementById('modal-acc-tier').textContent = currentUser.tier === 'kid' ? 'Young Coder (Kid Account)' : 'Creator / Educator';
+      document.getElementById('modal-acc-xp').textContent = `${currentUser.xp} XP`;
+      document.getElementById('delete-acc-step1').classList.remove('hidden');
+      document.getElementById('delete-acc-step2').classList.add('hidden');
+      toggleModal('account-modal', true);
+    }
+
+    function initiateAccountDeletionOtp() {
+      pendingDeletionOtp = generateSixDigitOtp();
+      document.getElementById('delete-acc-step1').classList.add('hidden');
+      document.getElementById('delete-acc-step2').classList.remove('hidden');
+      document.getElementById('del-otp-display').textContent = pendingDeletionOtp;
+      document.getElementById('del-otp-input').value = '';
+      showToast(`Account Deletion OTP: ${pendingDeletionOtp}`, 'warning');
+    }
+
+    function confirmAccountDeletion() {
+      const entered = document.getElementById('del-otp-input').value.trim();
+      if (entered !== pendingDeletionOtp) {
+        showToast('Incorrect OTP code. Account was NOT deleted.', 'error');
+        return;
+      }
+      const users = getUsersDB().filter(u => u.id !== currentUser.id);
+      saveUsersDB(users);
+      toggleModal('account-modal', false);
+      logoutUser();
+      showToast('Account permanently deleted.', 'info');
+    }
+
+    function logoutUser() {
+      stopAllScripts();
+      localStorage.removeItem(STORAGE_SESSION_KEY);
+      currentUser = null;
+      currentProject = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      renderSavedAccountHints();
+    }
+
+    /* =========================================================================
+       5. PROJECT HUB, FILTERABLE TEMPLATES, EXPORT / IMPORT & OFFLINE APP
+       ========================================================================= */
+    function cloneTemplateToProject(tpl, authorName) {
+      return {
+        id: 'proj_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title: tpl.title,
+        author: authorName,
+        updatedAt: new Date().toLocaleDateString(),
+        backdrop: tpl.backdrop,
+        customBackdrop: null,
+        moodDim: 0,
+        sprites: JSON.parse(JSON.stringify(tpl.sprites))
+      };
+    }
+
+    function filterTemplates(cat) {
+      activeTemplateFilter = cat;
+      document.querySelectorAll('.tpl-filter-btn').forEach(btn => {
+        const active = btn.dataset.tplFilter === cat;
+        btn.className = active
+          ? 'tpl-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+          : 'tpl-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+      renderProjectHub();
+    }
+
+    function switchMainView(view) {
+      stopAllScripts();
+      const isHub = view === 'hub';
+      document.getElementById('view-hub').classList.toggle('hidden', !isHub);
+      document.getElementById('view-studio').classList.toggle('hidden', isHub);
+      document.getElementById('studio-project-bar').classList.toggle('hidden', isHub);
+
+      document.getElementById('nav-hub-btn').className = isHub
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+
+      document.getElementById('nav-studio-btn').className = !isHub
+        ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-indigo-600 text-white'
+        : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+
+      document.getElementById('mobile-view-label').textContent = isHub ? 'Studio' : 'Projects';
+
+      if (isHub) {
+        renderProjectHub();
+      } else {
+        if (!currentProject && currentUser.projects.length > 0) {
+          openProjectInStudio(currentUser.projects[0].id);
+        } else if (!currentProject) {
+          createNewBlankProject();
+        } else {
+          resizeStageCanvases();
+          renderStageSprites();
+        }
+      }
+    }
+
+    function toggleMobileView() {
+      const isHubHidden = document.getElementById('view-hub').classList.contains('hidden');
+      switchMainView(isHubHidden ? 'hub' : 'studio');
+    }
+
+    function renderProjectHub() {
+      const tplGrid = document.getElementById('starter-templates-grid');
+      const visibleTemplates = activeTemplateFilter === 'all'
+        ? STARTER_TEMPLATES
+        : STARTER_TEMPLATES.filter(t => t.category === activeTemplateFilter);
+
+      tplGrid.innerHTML = visibleTemplates.map(tpl => `
+        <div class="rounded-2xl bg-studio-900 border border-slate-800 hover:border-indigo-500/60 overflow-hidden flex flex-col justify-between transition group shadow-lg">
+          <div>
+            <div class="h-28 bg-gradient-to-r ${tpl.gradient} p-4 flex items-center justify-between relative overflow-hidden">
+              <span class="text-5xl group-hover:scale-110 transition-transform">${tpl.icon}</span>
+              <span class="px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-md text-white text-[11px] font-bold">${tpl.badge}</span>
+            </div>
+            <div class="p-4">
+              <h3 class="font-display font-bold text-lg text-white">${tpl.title}</h3>
+              <p class="text-xs text-slate-400 mt-1 leading-relaxed">${tpl.description}</p>
+            </div>
+          </div>
+          <div class="px-4 pb-4">
+            <button onclick="useStarterTemplate('${tpl.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white font-bold text-xs transition">
+              Remix Template &rarr;
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const projects = currentUser.projects || [];
+      document.getElementById('project-count').textContent = projects.length;
+      const projGrid = document.getElementById('user-projects-grid');
+
+      if (projects.length === 0) {
+        projGrid.innerHTML = `
+          <div class="col-span-full p-10 rounded-2xl border-2 border-dashed border-slate-800 text-center text-slate-400">
+            <div class="text-4xl mb-2">🛸</div>
+            <p class="font-semibold text-white">No saved projects yet!</p>
+            <p class="text-xs mt-1">Click "+ Blank Project" or remix a template above to start coding.</p>
+          </div>
+        `;
+        return;
+      }
+
+      projGrid.innerHTML = projects.map(p => {
+        const leadEmoji = p.sprites[0]?.emoji || '🚀';
+        const totalBlocks = p.sprites.reduce((sum, s) => sum + s.blocks.length, 0);
+        return `
+          <div class="rounded-2xl bg-studio-900 border border-slate-800 hover:border-slate-600 p-4 flex flex-col justify-between gap-4 shadow-md transition">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-studio-950 border border-slate-800 flex items-center justify-center text-2xl">
+                  ${leadEmoji}
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-white line-clamp-1">${escapeHtml(p.title)}</h3>
+                  <div class="text-[11px] text-slate-400 mt-0.5">
+                    ${p.sprites.length} Sprite(s) • ${totalBlocks} Block(s)
+                  </div>
+                </div>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">${p.updatedAt || 'Today'}</span>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80">
+              <button onclick="openProjectInStudio('${p.id}')" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+                Open Studio
+              </button>
+              <button onclick="duplicateProject('${p.id}')" title="Duplicate" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              <button onclick="exportProjectJson('${p.id}')" title="Export .quickcoder.json" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs">
+                <i class="fa-solid fa-file-export"></i>
+              </button>
+              <button onclick="deleteProject('${p.id}')" title="Delete Project" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-rose-400 text-xs">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function useStarterTemplate(tplId) {
+      const tpl = STARTER_TEMPLATES.find(t => t.id === tplId);
+      if (!tpl) return;
+      const newProj = cloneTemplateToProject(tpl, currentUser.username);
+      currentUser.projects.unshift(newProj);
+      syncUserToDB();
+      openProjectInStudio(newProj.id);
+      showToast(`Remixed "${tpl.title}"!`, 'success');
+    }
+
+    function createNewBlankProject() {
+      const newProj = {
+        id: 'proj_' + Date.now(),
+        title: `Untitled World #${currentUser.projects.length + 1}`,
+        author: currentUser.username,
+        updatedAt: new Date().toLocaleDateString(),
+        backdrop: 'space',
+        customBackdrop: null,
+        moodDim: 0,
+        sprites: [
+          {
+            id: 'sp_' + Date.now(),
+            name: 'Rocket',
+            emoji: '🚀',
+            x: 0,
+            y: 0,
+            size: 100,
+            direction: 90,
+            hue: 0,
+            penDown: false,
+            aura: true,
+            speech: '',
+            blocks: [
+              { id: 'blk_init_1', type: 'event_flag', params: {} },
+              { id: 'blk_init_2', type: 'move_steps', params: { n: 30 } },
+              { id: 'blk_init_3', type: 'fx_particles', params: { style: 'Stars', count: 20 } },
+              { id: 'blk_init_4', type: 'say_msg', params: { text: 'Ready to code!' } }
+            ]
+          }
+        ]
+      };
+      currentUser.projects.unshift(newProj);
+      syncUserToDB();
+      openProjectInStudio(newProj.id);
+    }
+
+    function openProjectInStudio(projId) {
+      const proj = currentUser.projects.find(p => p.id === projId);
+      if (!proj) return;
+      currentProject = proj;
+      if (typeof currentProject.moodDim !== 'number') currentProject.moodDim = 0;
+      selectedSpriteId = proj.sprites[0]?.id || null;
+
+      document.getElementById('active-project-title').value = currentProject.title;
+      document.getElementById('backdrop-select').value = currentProject.backdrop || 'space';
+      updateBackdropMood(currentProject.moodDim, false);
+      changeBackdrop(currentProject.backdrop || 'space', false);
+
+      switchMainView('studio');
+      selectBlockCategory(activeCategory);
+      renderSpriteRoster();
+      renderScriptBlocks();
+      renderCodeXray();
+      setTimeout(() => {
+        resizeStageCanvases();
+        renderStageSprites();
+      }, 40);
+    }
+
+    function saveCurrentProject(notify = false) {
+      if (!currentProject || !currentUser) return;
+      currentProject.updatedAt = new Date().toLocaleDateString();
+      syncUserToDB();
+      evaluateQuests();
+      if (notify) showToast('Project saved to your QuickCoder v4 profile!', 'success');
+    }
+
+    function renameCurrentProject(newTitle) {
+      if (!currentProject) return;
+      currentProject.title = newTitle.trim() || 'Untitled Project';
+      saveCurrentProject(false);
+    }
+
+    function duplicateProject(projId) {
+      const orig = currentUser.projects.find(p => p.id === projId);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'proj_' + Date.now();
+      copy.title = orig.title + ' (Copy)';
+      copy.updatedAt = new Date().toLocaleDateString();
+      currentUser.projects.unshift(copy);
+      syncUserToDB();
+      renderProjectHub();
+      showToast('Project duplicated!', 'success');
+    }
+
+    function deleteProject(projId) {
+      currentUser.projects = currentUser.projects.filter(p => p.id !== projId);
+      if (currentProject?.id === projId) currentProject = null;
+      syncUserToDB();
+      renderProjectHub();
+      showToast('Project removed.', 'info');
+    }
+
+    function exportProjectJson(projId) {
+      const proj = currentUser.projects.find(p => p.id === projId);
+      if (!proj) return;
+      const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${proj.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.quickcoder.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported .quickcoder.json file!', 'success');
+    }
+
+    function importProjectJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.sprites || !Array.isArray(parsed.sprites)) {
+            throw new Error('Invalid project file');
+          }
+          parsed.id = 'proj_' + Date.now();
+          parsed.title = (parsed.title || 'Imported Project') + ' (Imported)';
+          parsed.updatedAt = new Date().toLocaleDateString();
+          currentUser.projects.unshift(parsed);
+          syncUserToDB();
+          renderProjectHub();
+          showToast(`Imported "${parsed.title}"!`, 'success');
+        } catch {
+          showToast('Could not read .quickcoder.json file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadOfflineHtml() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'QuickCoder-v4-Offline-Studio.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloading standalone QuickCoder v4 Offline App!', 'success');
+    }
+
+    /* =========================================================================
+       6. DRAG-AND-DROP BLOCK SNAPPING, UNDO/REDO & LIVE CODE X-RAY
+       ========================================================================= */
+    function getSelectedSprite() {
+      if (!currentProject) return null;
+      return currentProject.sprites.find(s => s.id === selectedSpriteId) || currentProject.sprites[0];
+    }
+
+    function pushUndoSnapshot(sprite) {
+      if (!sprite) return;
+      if (!undoStacks[sprite.id]) undoStacks[sprite.id] = [];
+      undoStacks[sprite.id].push(JSON.stringify(sprite.blocks));
+      if (undoStacks[sprite.id].length > 30) undoStacks[sprite.id].shift();
+      redoStacks[sprite.id] = [];
+      updateUndoRedoButtons();
+    }
+
+    function undoBlocks() {
+      const sprite = getSelectedSprite();
+      if (!sprite || !undoStacks[sprite.id]?.length) return;
+      if (!redoStacks[sprite.id]) redoStacks[sprite.id] = [];
+      redoStacks[sprite.id].push(JSON.stringify(sprite.blocks));
+      sprite.blocks = JSON.parse(undoStacks[sprite.id].pop());
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+      updateUndoRedoButtons();
+      showToast('Rewound 1 step ⏪', 'info');
+    }
+
+    function redoBlocks() {
+      const sprite = getSelectedSprite();
+      if (!sprite || !redoStacks[sprite.id]?.length) return;
+      if (!undoStacks[sprite.id]) undoStacks[sprite.id] = [];
+      undoStacks[sprite.id].push(JSON.stringify(sprite.blocks));
+      sprite.blocks = JSON.parse(redoStacks[sprite.id].pop());
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+      updateUndoRedoButtons();
+      showToast('Redid 1 step ⏩', 'info');
+    }
+
+    function updateUndoRedoButtons() {
+      const sprite = getSelectedSprite();
+      const uBtn = document.getElementById('btn-undo');
+      const rBtn = document.getElementById('btn-redo');
+      if (!uBtn || !rBtn) return;
+      uBtn.disabled = !sprite || !(undoStacks[sprite.id]?.length > 0);
+      rBtn.disabled = !sprite || !(redoStacks[sprite.id]?.length > 0);
+    }
+
+    function handlePaletteDragStart(e, blockType) {
+      dragPayload = { source: 'palette', type: blockType };
+      e.dataTransfer.effectAllowed = 'copy';
+      e.dataTransfer.setData('text/plain', blockType);
+    }
+
+    function handleWorkspaceBlockDragStart(e, index) {
+      if (['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+        e.preventDefault();
+        return;
+      }
+      dragPayload = { source: 'workspace', fromIndex: index };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(index));
+    }
+
+    function handleWorkspaceDragOver(e) {
+      e.preventDefault();
+      if (!dragPayload) return;
+      const pane = document.getElementById('script-blocks-pane');
+      pane.classList.add('ring-2', 'ring-indigo-500/60');
+
+      const blockEls = Array.from(pane.querySelectorAll('[data-block-index]'));
+      let insertIdx = blockEls.length;
+      for (let i = 0; i < blockEls.length; i++) {
+        const rect = blockEls[i].getBoundingClientRect();
+        if (e.clientY < rect.top + rect.height / 2) {
+          insertIdx = i;
+          break;
+        }
+      }
+      if (dropTargetIndex !== insertIdx) {
+        dropTargetIndex = insertIdx;
+        showDropIndicatorAt(insertIdx);
+      }
+    }
+
+    function showDropIndicatorAt(idx) {
+      const pane = document.getElementById('script-blocks-pane');
+      pane.querySelectorAll('.drop-indicator').forEach(el => el.remove());
+      const indicator = document.createElement('div');
+      indicator.className = 'drop-indicator my-1';
+      const blockEls = Array.from(pane.querySelectorAll('[data-block-index]'));
+      if (idx < blockEls.length) {
+        pane.insertBefore(indicator, blockEls[idx]);
+      } else {
+        pane.appendChild(indicator);
+      }
+    }
+
+    function handleWorkspaceDragLeave(e) {
+      const pane = document.getElementById('script-blocks-pane');
+      if (!pane.contains(e.relatedTarget)) {
+        pane.classList.remove('ring-2', 'ring-indigo-500/60');
+        pane.querySelectorAll('.drop-indicator').forEach(el => el.remove());
+        dropTargetIndex = null;
+      }
+    }
+
+    function handleWorkspaceDrop(e) {
+      e.preventDefault();
+      const pane = document.getElementById('script-blocks-pane');
+      pane.classList.remove('ring-2', 'ring-indigo-500/60');
+      pane.querySelectorAll('.drop-indicator').forEach(el => el.remove());
+
+      const sprite = getSelectedSprite();
+      if (!sprite || !dragPayload) return;
+
+      const targetIdx = dropTargetIndex !== null ? dropTargetIndex : sprite.blocks.length;
+
+      if (dragPayload.source === 'palette') {
+        addBlockToSprite(dragPayload.type, targetIdx);
+      } else if (dragPayload.source === 'workspace') {
+        const fromIdx = dragPayload.fromIndex;
+        if (fromIdx !== targetIdx && fromIdx + 1 !== targetIdx) {
+          pushUndoSnapshot(sprite);
+          const [moved] = sprite.blocks.splice(fromIdx, 1);
+          const adjustedIdx = fromIdx < targetIdx ? targetIdx - 1 : targetIdx;
+          sprite.blocks.splice(adjustedIdx, 0, moved);
+          saveCurrentProject(false);
+          renderScriptBlocks();
+          renderCodeXray();
+        }
+      }
+      handleDragEnd();
+    }
+
+    function handleDragEnd() {
+      dragPayload = null;
+      dropTargetIndex = null;
+      const pane = document.getElementById('script-blocks-pane');
+      if (pane) {
+        pane.classList.remove('ring-2', 'ring-indigo-500/60');
+        pane.querySelectorAll('.drop-indicator').forEach(el => el.remove());
+      }
+    }
+
+    function selectBlockCategory(cat) {
+      activeCategory = cat;
+      const colorMap = {
+        events: 'bg-amber-500 text-slate-950',
+        motion: 'bg-sky-500 text-white',
+        looks: 'bg-purple-600 text-white',
+        logic: 'bg-cyan-600 text-white',
+        fx: 'bg-fuchsia-600 text-white',
+        sound: 'bg-pink-600 text-white',
+        control: 'bg-orange-500 text-white',
+        variables: 'bg-emerald-600 text-white'
+      };
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const c = btn.dataset.cat;
+        btn.className = c === cat
+          ? `cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold shadow ${colorMap[c]}`
+          : 'cat-btn px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+
+      const container = document.getElementById('palette-blocks-container');
+      const items = BLOCK_CATALOG[cat] || [];
+      container.innerHTML = items.map(def => {
+        const previewLabel = formatBlockLabel(def, null, true);
+        return `
+          <div draggable="true"
+            ondragstart="handlePaletteDragStart(event, '${def.type}')"
+            ondragend="handleDragEnd()"
+            onclick="addBlockToSprite('${def.type}')"
+            class="cursor-grab active:cursor-grabbing w-full text-left px-3.5 py-2.5 rounded-xl ${def.color} ${def.hat ? 'qc-hat-block' : ''} qc-block font-semibold text-xs flex items-center justify-between gap-2 select-none">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-grip-vertical opacity-50"></i><span>${previewLabel}</span></span>
+            <span class="bg-black/20 px-2 py-0.5 rounded-md text-[10px] font-bold">+ Snap</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatBlockLabel(def, paramsObj, isPalette = false) {
+      let text = def.label;
+      def.params.forEach(p => {
+        const val = paramsObj ? paramsObj[p.key] : p.default;
+        if (isPalette) {
+          text = text.replace(`{${p.key}}`, `<span class="bg-black/25 px-1.5 py-0.5 rounded font-mono">${val}</span>`);
+        }
+      });
+      return text;
+    }
+
+    function findBlockDef(type) {
+      for (const cat of Object.values(BLOCK_CATALOG)) {
+        const found = cat.find(b => b.type === type);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function addBlockToSprite(type, insertIndex = null, customParams = null) {
+      const sprite = getSelectedSprite();
+      const def = findBlockDef(type);
+      if (!sprite || !def) return;
+
+      pushUndoSnapshot(sprite);
+      const params = {};
+      def.params.forEach(p => { params[p.key] = p.default; });
+      if (customParams) Object.assign(params, customParams);
+
+      const newBlock = {
+        id: 'blk_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+        type,
+        params
+      };
+
+      if (insertIndex !== null && insertIndex >= 0 && insertIndex <= sprite.blocks.length) {
+        sprite.blocks.splice(insertIndex, 0, newBlock);
+      } else {
+        sprite.blocks.push(newBlock);
+      }
+
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+      updateQuickBotTip(type);
+    }
+
+    function updateBlockParam(blockId, key, value) {
+      const sprite = getSelectedSprite();
+      if (!sprite) return;
+      const blk = sprite.blocks.find(b => b.id === blockId);
+      if (!blk) return;
+      pushUndoSnapshot(sprite);
+      blk.params[key] = value;
+      saveCurrentProject(false);
+      renderCodeXray();
+    }
+
+    function moveBlock(index, delta) {
+      const sprite = getSelectedSprite();
+      if (!sprite) return;
+      const target = index + delta;
+      if (target < 0 || target >= sprite.blocks.length) return;
+      pushUndoSnapshot(sprite);
+      const temp = sprite.blocks[index];
+      sprite.blocks[index] = sprite.blocks[target];
+      sprite.blocks[target] = temp;
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+    }
+
+    function removeBlock(blockId) {
+      const sprite = getSelectedSprite();
+      if (!sprite) return;
+      pushUndoSnapshot(sprite);
+      sprite.blocks = sprite.blocks.filter(b => b.id !== blockId);
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+    }
+
+    function clearActiveSpriteBlocks() {
+      const sprite = getSelectedSprite();
+      if (!sprite) return;
+      pushUndoSnapshot(sprite);
+      sprite.blocks = [];
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+      showToast(`Cleared blocks for ${sprite.name}.`, 'info');
+    }
+
+    function renderScriptBlocks() {
+      const sprite = getSelectedSprite();
+      const pane = document.getElementById('script-blocks-pane');
+      updateUndoRedoButtons();
+      if (!sprite) {
+        pane.innerHTML = '';
+        return;
+      }
+
+      if (sprite.blocks.length === 0) {
+        pane.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 border-2 border-dashed border-slate-800 rounded-2xl">
+            <div class="text-3xl mb-2">🧲</div>
+            <p class="text-xs font-semibold text-slate-300">Drop blocks here for ${escapeHtml(sprite.name)}</p>
+            <p class="text-[11px] mt-1">Drag blocks from the palette or tap them to snap!</p>
+          </div>
+        `;
+        return;
+      }
+
+      pane.innerHTML = sprite.blocks.map((blk, idx) => {
+        const def = findBlockDef(blk.type);
+        if (!def) return '';
+
+        let labelHtml = def.label;
+        def.params.forEach(p => {
+          const val = blk.params[p.key];
+          let inputHtml = '';
+          if (p.type === 'number') {
+            inputHtml = `<input type="number" value="${val}" onchange="updateBlockParam('${blk.id}', '${p.key}', Number(this.value))"
+              class="w-14 px-1.5 py-0.5 rounded bg-black/30 text-white font-mono text-center text-xs border border-white/25 focus:outline-none" />`;
+          } else if (p.type === 'select') {
+            const opts = p.options.map(o => `<option value="${o}" ${o === val ? 'selected' : ''}>${o}</option>`).join('');
+            inputHtml = `<select onchange="updateBlockParam('${blk.id}', '${p.key}', this.value)"
+              class="px-1.5 py-0.5 rounded bg-black/30 text-white font-mono text-xs border border-white/25 focus:outline-none">${opts}</select>`;
+          } else {
+            inputHtml = `<input type="text" value="${escapeHtml(String(val))}" onchange="updateBlockParam('${blk.id}', '${p.key}', this.value)"
+              class="w-28 px-2 py-0.5 rounded bg-black/30 text-white text-xs border border-white/25 focus:outline-none" />`;
+          }
+          labelHtml = labelHtml.replace(`{${p.key}}`, inputHtml);
+        });
+
+        const isIndented = idx > 0 && !def.hat;
+        return `
+          <div id="dom-blk-${blk.id}"
+            data-block-index="${idx}"
+            draggable="true"
+            ondragstart="handleWorkspaceBlockDragStart(event, ${idx})"
+            ondragend="handleDragEnd()"
+            class="cursor-grab active:cursor-grabbing ${isIndented ? 'ml-3' : ''} px-3 py-2 rounded-xl ${def.color} ${def.hat ? 'qc-hat-block mt-2' : ''} qc-block flex items-center justify-between gap-2 text-xs font-semibold select-none">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <i class="fa-solid fa-grip-vertical opacity-45 mr-0.5"></i>
+              ${labelHtml}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="moveBlock(${idx}, -1)" title="Move Up" class="w-6 h-6 rounded bg-black/20 hover:bg-black/40 flex items-center justify-center"><i class="fa-solid fa-chevron-up text-[10px]"></i></button>
+              <button onclick="moveBlock(${idx}, 1)" title="Move Down" class="w-6 h-6 rounded bg-black/20 hover:bg-black/40 flex items-center justify-center"><i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+              <button onclick="removeBlock('${blk.id}')" title="Delete" class="w-6 h-6 rounded bg-black/20 hover:bg-rose-600 flex items-center justify-center"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setWorkspaceMode(mode) {
+      workspaceMode = mode;
+      ['blocks', 'xray', 'split'].forEach(m => {
+        document.getElementById(`ws-tab-${m}`).className = m === mode
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      });
+
+      const blocksPane = document.getElementById('script-blocks-pane');
+      const xrayPane = document.getElementById('code-xray-pane');
+
+      if (mode === 'blocks') {
+        blocksPane.classList.remove('hidden');
+        xrayPane.classList.add('hidden');
+      } else if (mode === 'xray') {
+        blocksPane.classList.add('hidden');
+        xrayPane.classList.remove('hidden');
+      } else {
+        blocksPane.classList.remove('hidden');
+        xrayPane.classList.remove('hidden');
+      }
+      renderCodeXray();
+    }
+
+    function renderCodeXray() {
+      const sprite = getSelectedSprite();
+      const lang = document.getElementById('xray-lang-select').value;
+      const out = document.getElementById('xray-code-output');
+      if (!sprite) {
+        out.textContent = '// Select a sprite to inspect code';
+        return;
+      }
+
+      const safeName = sprite.name.replace(/[^a-zA-Z0-9]/g, '_');
+      let lines = [];
+
+      if (lang === 'js') {
+        lines.push(`// Live JavaScript for ${sprite.name} ${sprite.emoji}`);
+        lines.push(`const ${safeName} = new QuickSprite("${sprite.name}");\n`);
+        let indent = '';
+        sprite.blocks.forEach(b => {
+          const p = b.params;
+          switch (b.type) {
+            case 'event_flag': indent = '  '; lines.push(`stage.onGreenFlag(() => {`); break;
+            case 'event_space': indent = '  '; lines.push(`keyboard.onKey("Space", () => {`); break;
+            case 'event_key': indent = '  '; lines.push(`keyboard.onKey("${p.key}", () => {`); break;
+            case 'event_click': indent = '  '; lines.push(`${safeName}.onClick(() => {`); break;
+            case 'event_timer': indent = '  '; lines.push(`stage.everySeconds(1, () => {`); break;
+            case 'move_steps': lines.push(`${indent}${safeName}.move(${p.n});`); break;
+            case 'change_xy': lines.push(`${indent}${safeName}.moveBy(${p.dx}, ${p.dy});`); break;
+            case 'turn_right': lines.push(`${indent}${safeName}.turnRight(${p.deg});`); break;
+            case 'turn_left': lines.push(`${indent}${safeName}.turnLeft(${p.deg});`); break;
+            case 'point_center': lines.push(`${indent}${safeName}.pointToward(0, 0);`); break;
+            case 'spin_360': lines.push(`${indent}${safeName}.spin360();`); break;
+            case 'glide_random': lines.push(`${indent}${safeName}.glideRandom();`); break;
+            case 'bounce_edge': lines.push(`${indent}${safeName}.bounceOnEdge();`); break;
+            case 'set_xy': lines.push(`${indent}${safeName}.goTo(${p.x}, ${p.y});`); break;
+            case 'say_msg': lines.push(`${indent}${safeName}.say(${JSON.stringify(p.text)});`); break;
+            case 'switch_backdrop': lines.push(`${indent}stage.setBackdrop("${p.bg}");`); break;
+            case 'color_effect': lines.push(`${indent}${safeName}.shiftHue(${p.val});`); break;
+            case 'set_size': lines.push(`${indent}${safeName}.setSize(${p.pct});`); break;
+            case 'switch_emoji': lines.push(`${indent}${safeName}.setCostume("${p.emoji}");`); break;
+            case 'pen_toggle': lines.push(`${indent}${safeName}.setNeonPen(${p.state === 'ON'});`); break;
+            case 'if_score_gte': lines.push(`${indent}if (stage.score >= ${p.target}) ${safeName}.say(${JSON.stringify(p.msg)});`); break;
+            case 'if_touching_sprite': lines.push(`${indent}if (${safeName}.touchingAnySprite()) { fx.burst("Sparks"); ${safeName}.bounce(); }`); break;
+            case 'random_size': lines.push(`${indent}${safeName}.setSize(randInt(${p.min}, ${p.max}));`); break;
+            case 'fx_particles': lines.push(`${indent}fx.burst("${p.style}", ${p.count}, ${safeName}.pos);`); break;
+            case 'fx_shake': lines.push(`${indent}stage.cameraShake();`); break;
+            case 'fx_aura': lines.push(`${indent}${safeName}.setNeonAura(${p.state === 'ON'});`); break;
+            case 'fx_pulse': lines.push(`${indent}${safeName}.teleportPulse();`); break;
+            case 'fx_stamp': lines.push(`${indent}${safeName}.stamp();`); break;
+            case 'play_sfx': lines.push(`${indent}synth.playSfx("${p.sfx}");`); break;
+            case 'play_chord': lines.push(`${indent}synth.playChord("${p.chord}");`); break;
+            case 'play_note': lines.push(`${indent}synth.playNote("${p.note}");`); break;
+            case 'repeat_n': lines.push(`${indent}for (let i = 0; i < ${p.times}; i++) { /* next */ }`); break;
+            case 'forever_loop': lines.push(`${indent}stage.foreverLoop(() => {`); indent = '    '; break;
+            case 'wait_sec': lines.push(`${indent}await wait(${p.sec});`); break;
+            case 'if_edge': lines.push(`${indent}if (${safeName}.touchingEdge()) ${safeName}.bounce();`); break;
+            case 'score_set': lines.push(`${indent}stage.score = ${p.val};`); break;
+            case 'score_change': lines.push(`${indent}stage.score += ${p.delta};`); break;
+            case 'score_random': lines.push(`${indent}stage.score += randInt(${p.min}, ${p.max});`); break;
+            case 'score_hud': lines.push(`${indent}stage.showScoreHud(${p.vis === 'SHOW'});`); break;
+          }
+        });
+        if (indent === '    ') lines.push('  });');
+        if (indent !== '') lines.push('});');
+      } else {
+        lines.push(`# Live Python for ${sprite.name} ${sprite.emoji}`);
+        lines.push(`from quickcoder import Stage, Synth, FX, random\n`);
+        lines.push(`${safeName} = Stage.sprite("${sprite.name}")\n`);
+        let indent = '';
+        sprite.blocks.forEach(b => {
+          const p = b.params;
+          switch (b.type) {
+            case 'event_flag': indent = '    '; lines.push(`@Stage.on_green_flag\ndef on_start():`); break;
+            case 'event_space': indent = '    '; lines.push(`@Stage.on_key("space")\ndef on_space():`); break;
+            case 'event_key': indent = '    '; lines.push(`@Stage.on_key("${p.key}")\ndef on_key():`); break;
+            case 'event_click': indent = '    '; lines.push(`@${safeName}.on_click\ndef on_tap():`); break;
+            case 'event_timer': indent = '    '; lines.push(`@Stage.every(seconds=1)\ndef on_tick():`); break;
+            case 'move_steps': lines.push(`${indent}${safeName}.move(${p.n})`); break;
+            case 'change_xy': lines.push(`${indent}${safeName}.move_by(dx=${p.dx}, dy=${p.dy})`); break;
+            case 'turn_right': lines.push(`${indent}${safeName}.turn_right(${p.deg})`); break;
+            case 'turn_left': lines.push(`${indent}${safeName}.turn_left(${p.deg})`); break;
+            case 'point_center': lines.push(`${indent}${safeName}.point_toward(0, 0)`); break;
+            case 'spin_360': lines.push(`${indent}${safeName}.spin_360()`); break;
+            case 'glide_random': lines.push(`${indent}${safeName}.glide_random()`); break;
+            case 'bounce_edge': lines.push(`${indent}${safeName}.bounce_on_edge()`); break;
+            case 'set_xy': lines.push(`${indent}${safeName}.goto(x=${p.x}, y=${p.y})`); break;
+            case 'say_msg': lines.push(`${indent}${safeName}.say(${JSON.stringify(p.text)})`); break;
+            case 'switch_backdrop': lines.push(`${indent}Stage.backdrop = "${p.bg}"`); break;
+            case 'color_effect': lines.push(`${indent}${safeName}.shift_hue(${p.val})`); break;
+            case 'set_size': lines.push(`${indent}${safeName}.set_size(${p.pct})`); break;
+            case 'switch_emoji': lines.push(`${indent}${safeName}.set_costume("${p.emoji}")`); break;
+            case 'pen_toggle': lines.push(`${indent}${safeName}.neon_pen = ${p.state === 'ON' ? 'True' : 'False'}`); break;
+            case 'if_score_gte': lines.push(`${indent}if Stage.score >= ${p.target}: ${safeName}.say(${JSON.stringify(p.msg)})`); break;
+            case 'if_touching_sprite': lines.push(`${indent}if ${safeName}.touching_any_sprite(): FX.burst("Sparks"); ${safeName}.bounce()`); break;
+            case 'random_size': lines.push(`${indent}${safeName}.set_size(random.randint(${p.min}, ${p.max}))`); break;
+            case 'fx_particles': lines.push(`${indent}FX.burst("${p.style}", count=${p.count}, at=${safeName})`); break;
+            case 'fx_shake': lines.push(`${indent}Stage.camera_shake()`); break;
+            case 'fx_aura': lines.push(`${indent}${safeName}.neon_aura = ${p.state === 'ON' ? 'True' : 'False'}`); break;
+            case 'fx_pulse': lines.push(`${indent}${safeName}.teleport_pulse()`); break;
+            case 'fx_stamp': lines.push(`${indent}${safeName}.stamp()`); break;
+            case 'play_sfx': lines.push(`${indent}Synth.play_sfx("${p.sfx}")`); break;
+            case 'play_chord': lines.push(`${indent}Synth.play_chord("${p.chord}")`); break;
+            case 'play_note': lines.push(`${indent}Synth.play_note("${p.note}")`); break;
+            case 'repeat_n': lines.push(`${indent}for _ in range(${p.times}):`); break;
+            case 'forever_loop': lines.push(`${indent}while Stage.running:`); indent = '        '; break;
+            case 'wait_sec': lines.push(`${indent}Stage.wait(${p.sec})`); break;
+            case 'if_edge': lines.push(`${indent}if ${safeName}.touching_edge(): ${safeName}.bounce()`); break;
+            case 'score_set': lines.push(`${indent}Stage.score = ${p.val}`); break;
+            case 'score_change': lines.push(`${indent}Stage.score += ${p.delta}`); break;
+            case 'score_random': lines.push(`${indent}Stage.score += random.randint(${p.min}, ${p.max})`); break;
+            case 'score_hud': lines.push(`${indent}Stage.score_hud = ${p.vis === 'SHOW' ? 'True' : 'False'}`); break;
+          }
+        });
+      }
+
+      out.textContent = lines.join('\n');
+    }
+
+    function copyXrayCode() {
+      const text = document.getElementById('xray-code-output').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Copied Code X-Ray snippet to clipboard!', 'success');
+    }
+
+    function updateQuickBotTip(blockType) {
+      const tips = {
+        forever_loop: 'Forever Loops repeat blocks underneath them until you press Stop!',
+        if_score_gte: 'Logic blocks check live game conditions like Score >= target!',
+        play_chord: 'Synth Chords layer multiple harmonies at once (Major, Power, Spacey)!',
+        switch_backdrop: 'Switch Backdrop changes the stage scene dynamically while your code runs!'
+      };
+      if (tips[blockType]) {
+        document.getElementById('quickbot-tip').textContent = tips[blockType];
+      }
+    }
+
+    /* =========================================================================
+       7. MINI CODE BUILDER, BACKDROP STUDIO, FX, PIXEL PAINTER & DRAG SPRITES
+       ========================================================================= */
+    function openMiniCodeBuilder() {
+      const presetsGrid = document.getElementById('mini-code-presets');
+      presetsGrid.innerHTML = MINI_CODE_PRESETS.map(mp => `
+        <div class="p-3.5 rounded-2xl bg-studio-950 border border-slate-800 hover:border-indigo-500 flex flex-col justify-between gap-3 transition">
+          <div>
+            <div class="font-display font-bold text-base text-white">${mp.title}</div>
+            <p class="text-xs text-slate-400 mt-1">${mp.desc}</p>
+          </div>
+          <button type="button" onclick="applyMiniPreset('${mp.id}')" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+            Snap ${mp.blocks.length} Blocks &rarr;
+          </button>
+        </div>
+      `).join('');
+      toggleModal('mini-code-modal', true);
+    }
+
+    function applyMiniPreset(presetId) {
+      const preset = MINI_CODE_PRESETS.find(m => m.id === presetId);
+      const sprite = getSelectedSprite();
+      if (!preset || !sprite) return;
+      pushUndoSnapshot(sprite);
+      preset.blocks.forEach(b => {
+        sprite.blocks.push({
+          id: 'mb_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
+          type: b.type,
+          params: { ...b.params }
+        });
+      });
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+      toggleModal('mini-code-modal', false);
+      logStageEvent(`Snapped Mini Code "${preset.title}" onto ${sprite.name}`, 'text-indigo-300');
+      showToast(`Added "${preset.title}" blocks to ${sprite.name}!`, 'success');
+    }
+
+    function applyCustomMiniCode() {
+      const raw = document.getElementById('mini-code-custom-input').value || '';
+      const sprite = getSelectedSprite();
+      if (!sprite) return;
+
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        showToast('Type at least one mini-command first!', 'warning');
+        return;
+      }
+
+      pushUndoSnapshot(sprite);
+      let addedCount = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const rest = parts.slice(1).join(' ');
+
+        if (cmd === 'flag') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'event_flag', params: {} });
+          addedCount++;
+        } else if (cmd === 'space') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'event_space', params: {} });
+          addedCount++;
+        } else if (cmd === 'click') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'event_click', params: {} });
+          addedCount++;
+        } else if (cmd === 'move') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'move_steps', params: { n: Number(parts[1]) || 25 } });
+          addedCount++;
+        } else if (cmd === 'spin' || cmd === 'flip') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'spin_360', params: {} });
+          addedCount++;
+        } else if (cmd === 'say') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'say_msg', params: { text: rest || 'Hi!' } });
+          addedCount++;
+        } else if (cmd === 'burst') {
+          const style = ['Stars', 'Fireworks', 'Sparks', 'Hearts'].find(s => s.toLowerCase() === (parts[1] || '').toLowerCase()) || 'Stars';
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'fx_particles', params: { style, count: Number(parts[2]) || 24 } });
+          addedCount++;
+        } else if (cmd === 'chord') {
+          const chord = ['Major', 'Power', 'Spacey'].find(c => c.toLowerCase() === (parts[1] || '').toLowerCase()) || 'Major';
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'play_chord', params: { chord } });
+          addedCount++;
+        } else if (cmd === 'score') {
+          sprite.blocks.push({ id: 'mc_' + Math.random(), type: 'score_change', params: { delta: Number(parts[1]) || 5 } });
+          addedCount++;
+        }
+      });
+
+      saveCurrentProject(false);
+      renderScriptBlocks();
+      renderCodeXray();
+      toggleModal('mini-code-modal', false);
+      showToast(`Snapped ${addedCount} custom mini-code block(s)!`, 'success');
+    }
+
+    /* Backdrop & Backdrop Studio Functions */
+    function toggleBackdropStudio() {
+      const panel = document.getElementById('backdrop-studio-panel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden') && currentProject?.customBackdrop) {
+        document.getElementById('bg-top-color').value = currentProject.customBackdrop.top || '#1e1b4b';
+        document.getElementById('bg-bottom-color').value = currentProject.customBackdrop.bottom || '#0f172a';
+        document.getElementById('bg-pattern-select').value = currentProject.customBackdrop.pattern || 'none';
+      }
+    }
+
+    function applyCustomBackdropSettings() {
+      if (!currentProject) return;
+      const top = document.getElementById('bg-top-color').value;
+      const bottom = document.getElementById('bg-bottom-color').value;
+      const pattern = document.getElementById('bg-pattern-select').value;
+      currentProject.customBackdrop = { top, bottom, pattern };
+      renderBackdropVisuals();
+      saveCurrentProject(false);
+    }
+
+    function resetCustomBackdrop() {
+      if (!currentProject) return;
+      currentProject.customBackdrop = null;
+      renderBackdropVisuals();
+      saveCurrentProject(false);
+      showToast('Reverted to preset backdrop!', 'info');
+    }
+
+    function updateBackdropMood(val, save = true) {
+      const clamped = Math.max(0, Math.min(80, Number(val) || 0));
+      const overlay = document.getElementById('backdrop-mood-overlay');
+      const label = document.getElementById('mood-dim-label');
+      const slider = document.getElementById('bg-mood-slider');
+      if (overlay) overlay.style.opacity = String(clamped / 100);
+      if (label) label.textContent = `${clamped}%`;
+      if (slider) slider.value = clamped;
+      if (currentProject) {
+        currentProject.moodDim = clamped;
+        if (save) saveCurrentProject(false);
+      }
+    }
+
+    function renderBackdropVisuals() {
+      const wrapper = document.getElementById('stage-wrapper');
+      const customLayer = document.getElementById('custom-backdrop-layer');
+      if (!wrapper || !customLayer || !currentProject) return;
+
+      wrapper.classList.remove('bg-space', 'bg-cyber', 'bg-meadow', 'bg-ocean', 'bg-synthwave', 'bg-blank', 'bg-lava', 'bg-candy', 'bg-matrix', 'bg-arcade');
+
+      if (currentProject.customBackdrop) {
+        const { top, bottom, pattern } = currentProject.customBackdrop;
+        customLayer.classList.remove('hidden');
+        let bgImages = [`linear-gradient(180deg, ${top} 0%, ${bottom} 100%)`];
+        let bgSizes = ['100% 100%'];
+
+        if (pattern === 'grid') {
+          bgImages.unshift('linear-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.16) 1px, transparent 1px)');
+          bgSizes.unshift('24px 24px', '24px 24px');
+        } else if (pattern === 'dots') {
+          bgImages.unshift('radial-gradient(rgba(255,255,255,0.28) 2px, transparent 2px)');
+          bgSizes.unshift('18px 18px');
+        } else if (pattern === 'stars') {
+          bgImages.unshift('radial-gradient(#fff 1.5px, transparent 1.5px), radial-gradient(#fde047 1px, transparent 1px)');
+          bgSizes.unshift('36px 36px', '54px 54px');
+        } else if (pattern === 'stripes') {
+          bgImages.unshift('repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0px, rgba(255,255,255,0.12) 8px, transparent 8px, transparent 16px)');
+          bgSizes.unshift('auto');
+        }
+
+        customLayer.style.backgroundImage = bgImages.join(', ');
+        customLayer.style.backgroundSize = bgSizes.join(', ');
+      } else {
+        customLayer.classList.add('hidden');
+        wrapper.classList.add(`bg-${currentProject.backdrop || 'space'}`);
+      }
+    }
+
+    function changeBackdrop(val, save = true) {
+      if (currentProject) {
+        currentProject.backdrop = val;
+        currentProject.customBackdrop = null;
+        if (save) saveCurrentProject(false);
+      }
+      const sel = document.getElementById('backdrop-select');
+      if (sel) sel.value = val;
+      renderBackdropVisuals();
+    }
+
+    function toggleTurboMode() {
+      turboMode = !turboMode;
+      const btn = document.getElementById('btn-turbo');
+      btn.className = turboMode
+        ? 'px-2 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold shadow transition'
+        : 'px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 transition';
+      showToast(`Turbo Mode ${turboMode ? 'ENABLED ⚡' : 'OFF'}`, 'info');
+    }
+
+    function toggleGridOverlay() {
+      showGrid = !showGrid;
+      document.getElementById('stage-grid-overlay').classList.toggle('hidden', !showGrid);
+      const btn = document.getElementById('btn-grid');
+      btn.className = showGrid
+        ? 'px-2 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold transition'
+        : 'px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 transition';
+    }
+
+    function toggleVirtualDpad() {
+      showVirtualDpad = !showVirtualDpad;
+      document.getElementById('virtual-dpad-bar').classList.toggle('hidden', !showVirtualDpad);
+      const btn = document.getElementById('btn-dpad');
+      btn.className = showVirtualDpad
+        ? 'px-2 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold transition'
+        : 'px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 transition';
+    }
+
+    function triggerPulseFromController() {
+      const sp = getSelectedSprite();
+      if (!sp) return;
+      spawnStageParticles(sp.x, sp.y, 'Stars', 26);
+      playSynthSfx('Power Jump');
+      logStageEvent(`Controller Pulse on ${sp.name} ✨`, 'text-fuchsia-300');
+    }
+
+    function resizeStageCanvases() {
+      const wrapper = document.getElementById('stage-wrapper');
+      const canvas = document.getElementById('pen-canvas');
+      const fxCanvas = document.getElementById('fx-canvas');
+      if (!wrapper || !canvas) return;
+      canvas.width = wrapper.clientWidth || 400;
+      canvas.height = wrapper.clientHeight || 300;
+      if (fxCanvas) {
+        fxCanvas.width = wrapper.clientWidth || 400;
+        fxCanvas.height = wrapper.clientHeight || 300;
+      }
+    }
+
+    function clearPenCanvas() {
+      const canvas = document.getElementById('pen-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stageParticles = [];
+    }
+
+    function drawPenSegment(x1, y1, x2, y2, hue) {
+      const canvas = document.getElementById('pen-canvas');
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      ctx.save();
+      ctx.strokeStyle = `hsl(${hue % 360}, 95%, 60%)`;
+      ctx.shadowColor = `hsl(${hue % 360}, 95%, 60%)`;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + x1, cy - y1);
+      ctx.lineTo(cx + x2, cy - y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function stampSpriteOntoStage(sprite) {
+      const canvas = document.getElementById('pen-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2 + sprite.x;
+      const cy = canvas.height / 2 - sprite.y;
+      const fontSize = Math.round(34 * ((sprite.size || 100) / 100));
+
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      ctx.translate(cx, cy);
+      ctx.rotate((((sprite.direction || 90) - 90) * Math.PI) / 180);
+      ctx.filter = `hue-rotate(${sprite.hue || 0}deg)`;
+      ctx.font = `${fontSize}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(sprite.emoji || '⭐', 0, 0);
+      ctx.restore();
+    }
+
+    function spawnStageParticles(x, y, style = 'Stars', count = 24) {
+      const fxCanvas = document.getElementById('fx-canvas');
+      if (!fxCanvas) return;
+      const cx = fxCanvas.width / 2 + x;
+      const cy = fxCanvas.height / 2 - y;
+      const num = Math.min(75, Math.max(6, Number(count) || 20));
+
+      for (let i = 0; i < num; i++) {
+        const angle = (Math.PI * 2 * i) / num + (Math.random() * 0.4);
+        const speed = 1.6 + Math.random() * 4.2;
+        let color = `hsl(${Math.floor(Math.random() * 360)}, 95%, 65%)`;
+        let shape = 'circle';
+        if (style === 'Sparks') {
+          color = i % 2 === 0 ? '#34d399' : '#38bdf8';
+          shape = 'square';
+        } else if (style === 'Hearts') {
+          color = i % 2 === 0 ? '#fb7185' : '#f472b6';
+        } else if (style === 'Fireworks') {
+          const baseHue = Math.floor(Math.random() * 360);
+          color = `hsl(${baseHue + (i % 3) * 25}, 100%, 62%)`;
+        }
+        stageParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          size: 3 + Math.random() * 4,
+          color,
+          shape
+        });
+      }
+      if (!fxAnimFrame) runFxAnimationLoop();
+    }
+
+    function runFxAnimationLoop() {
+      const fxCanvas = document.getElementById('fx-canvas');
+      if (!fxCanvas) return;
+      const ctx = fxCanvas.getContext('2d');
+      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      for (let i = stageParticles.length - 1; i >= 0; i--) {
+        const pt = stageParticles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.06;
+        pt.alpha -= 0.022;
+        if (pt.alpha <= 0) {
+          stageParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.shadowColor = pt.color;
+        ctx.shadowBlur = 8;
+        if (pt.shape === 'square') {
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        } else {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (stageParticles.length > 0) {
+        fxAnimFrame = requestAnimationFrame(runFxAnimationLoop);
+      } else {
+        fxAnimFrame = null;
+      }
+    }
+
+    function triggerStageShake() {
+      const wrapper = document.getElementById('stage-wrapper');
+      if (!wrapper) return;
+      wrapper.classList.remove('stage-shake');
+      void wrapper.offsetWidth;
+      wrapper.classList.add('stage-shake');
+    }
+
+    function triggerSpriteSpin360(spriteId) {
+      const el = document.getElementById(`sprite-body-${spriteId}`);
+      if (!el) return;
+      el.classList.remove('spin-360-anim');
+      void el.offsetWidth;
+      el.classList.add('spin-360-anim');
+    }
+
+    /* 8x8 Pixel Art Painter */
+    let pixelGridColors = Array(64).fill('transparent');
+    let activePixelColor = '#f43f5e';
+
+    function openPixelDesignerModal() {
+      clearPixelGrid();
+      toggleModal('pixel-designer-modal', true);
+    }
+
+    function selectPixelColor(hex, btnEl) {
+      activePixelColor = hex;
+      document.querySelectorAll('#pixel-color-swatches button').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+      if (btnEl) btnEl.classList.add('ring-2', 'ring-white');
+    }
+
+    function clearPixelGrid() {
+      pixelGridColors = Array(64).fill('transparent');
+      renderPixelGridBoard();
+    }
+
+    function renderPixelGridBoard() {
+      const board = document.getElementById('pixel-grid-board');
+      board.innerHTML = pixelGridColors.map((col, idx) => `
+        <button type="button" onclick="paintPixelCell(${idx})"
+          style="background-color: ${col === 'transparent' ? '#0f172a' : col};"
+          class="w-6 h-6 rounded border border-slate-700 hover:border-white transition"></button>
+      `).join('');
+    }
+
+    function paintPixelCell(idx) {
+      pixelGridColors[idx] = activePixelColor;
+      renderPixelGridBoard();
+    }
+
+    function renderPixelDataSvg(pixels, pxSize = 48) {
+      const rects = pixels.map((c, idx) => {
+        if (!c || c === 'transparent') return '';
+        const x = idx % 8;
+        const y = Math.floor(idx / 8);
+        return `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}" />`;
+      }).join('');
+      return `<svg viewBox="0 0 8 8" width="${pxSize}" height="${pxSize}" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    function saveCustomPixelSprite() {
+      if (!currentProject) return;
+      const name = document.getElementById('pixel-sprite-name').value.trim() || 'PixelBot';
+      const newSp = {
+        id: 'sp_' + Date.now(),
+        name,
+        emoji: '👾',
+        customPixels: [...pixelGridColors],
+        x: 0,
+        y: 0,
+        size: 110,
+        direction: 90,
+        hue: 0,
+        penDown: false,
+        aura: true,
+        speech: '',
+        blocks: [
+          { id: 'bp_' + Date.now(), type: 'event_click', params: {} },
+          { id: 'bp2_' + Date.now(), type: 'fx_particles', params: { style: 'Stars', count: 24 } },
+          { id: 'bp3_' + Date.now(), type: 'play_sfx', params: { sfx: 'Power Jump' } }
+        ]
+      };
+      currentProject.sprites.push(newSp);
+      selectedSpriteId = newSp.id;
+      toggleModal('pixel-designer-modal', false);
+      saveCurrentProject(false);
+      renderSpriteRoster();
+      renderScriptBlocks();
+      renderCodeXray();
+      renderStageSprites();
+      logStageEvent(`Spawned 8×8 pixel sprite "${name}" 🎨`, 'text-fuchsia-300');
+      showToast(`Created custom pixel sprite "${name}"! 🎨`, 'success');
+    }
+
+    function renderSpriteRoster() {
+      if (!currentProject) return;
+      const list = document.getElementById('sprite-roster-list');
+      list.innerHTML = currentProject.sprites.map(sp => {
+        const active = sp.id === selectedSpriteId;
+        const iconHtml = sp.customPixels ? renderPixelDataSvg(sp.customPixels, 28) : `<span class="text-2xl">${sp.emoji}</span>`;
+        return `
+          <div onclick="selectSprite('${sp.id}')"
+            class="cursor-pointer shrink-0 w-20 p-2 rounded-xl border-2 text-center relative transition flex flex-col items-center ${active ? 'border-indigo-500 bg-indigo-950/50' : 'border-slate-800 bg-studio-950 hover:border-slate-600'}">
+            ${currentProject.sprites.length > 1 ? `
+              <button onclick="event.stopPropagation(); deleteSprite('${sp.id}')" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow">×</button>
+            ` : ''}
+            <div class="h-7 flex items-center justify-center">${iconHtml}</div>
+            <div class="text-[11px] font-bold text-white truncate w-full mt-1">${escapeHtml(sp.name)}</div>
+          </div>
+        `;
+      }).join('');
+
+      updateSpriteInspector();
+    }
+
+    function selectSprite(spriteId) {
+      selectedSpriteId = spriteId;
+      renderSpriteRoster();
+      selectBlockCategory(activeCategory);
+      renderScriptBlocks();
+      renderCodeXray();
+    }
+
+    function updateSpriteInspector() {
+      const sp = getSelectedSprite();
+      if (!sp) return;
+      document.getElementById('insp-x').value = Math.round(sp.x);
+      document.getElementById('insp-y').value = Math.round(sp.y);
+      document.getElementById('insp-size').value = Math.round(sp.size);
+      document.getElementById('insp-dir').value = Math.round(sp.direction);
+    }
+
+    function updateSelectedSpriteProp(prop, val) {
+      const sp = getSelectedSprite();
+      if (!sp || isNaN(val)) return;
+      sp[prop] = val;
+      saveCurrentProject(false);
+      renderStageSprites();
+    }
+
+    function openAddSpriteModal() {
+      const grid = document.getElementById('sprite-gallery-grid');
+      grid.innerHTML = CHARACTER_PRESETS.map(c => `
+        <button onclick="addNewSpriteToProject('${c.name}', '${c.emoji}')"
+          class="p-3 rounded-2xl bg-studio-950 hover:bg-indigo-600/30 border border-slate-800 hover:border-indigo-500 flex flex-col items-center gap-1 transition">
+          <span class="text-3xl">${c.emoji}</span>
+          <span class="text-xs font-bold text-white">${c.name}</span>
+        </button>
+      `).join('');
+      toggleModal('add-sprite-modal', true);
+    }
+
+    function addNewSpriteToProject(name, emoji) {
+      if (!currentProject) return;
+      const newSp = {
+        id: 'sp_' + Date.now(),
+        name: name + (currentProject.sprites.length + 1),
+        emoji,
+        x: Math.floor(Math.random() * 120) - 60,
+        y: Math.floor(Math.random() * 80) - 40,
+        size: 100,
+        direction: 90,
+        hue: 0,
+        penDown: false,
+        aura: false,
+        speech: '',
+        blocks: [
+          { id: 'b_' + Date.now(), type: 'event_click', params: {} },
+          { id: 'b2_' + Date.now(), type: 'play_sfx', params: { sfx: 'Coin Collect' } },
+          { id: 'b3_' + Date.now(), type: 'score_change', params: { delta: 1 } }
+        ]
+      };
+      currentProject.sprites.push(newSp);
+      selectedSpriteId = newSp.id;
+      toggleModal('add-sprite-modal', false);
+      saveCurrentProject(false);
+      renderSpriteRoster();
+      renderScriptBlocks();
+      renderCodeXray();
+      renderStageSprites();
+      showToast(`Added ${emoji} ${newSp.name} to stage!`, 'success');
+    }
+
+    function deleteSprite(spId) {
+      if (!currentProject || currentProject.sprites.length <= 1) return;
+      currentProject.sprites = currentProject.sprites.filter(s => s.id !== spId);
+      if (selectedSpriteId === spId) selectedSpriteId = currentProject.sprites[0].id;
+      saveCurrentProject(false);
+      renderSpriteRoster();
+      renderScriptBlocks();
+      renderCodeXray();
+      renderStageSprites();
+    }
+
+    function renderStageSprites() {
+      if (!currentProject) return;
+      const layer = document.getElementById('sprites-stage-layer');
+      const wrapper = document.getElementById('stage-wrapper');
+      const cx = (wrapper.clientWidth || 400) / 2;
+      const cy = (wrapper.clientHeight || 300) / 2;
+
+      layer.innerHTML = currentProject.sprites.map(sp => {
+        const left = cx + sp.x;
+        const top = cy - sp.y;
+        const scale = (sp.size || 100) / 100;
+        const rot = (sp.direction || 90) - 90;
+        const auraStyle = sp.aura
+          ? 'drop-shadow(0 0 14px rgba(56,189,248,0.95)) drop-shadow(0 0 24px rgba(232,121,249,0.75))'
+          : 'drop-shadow(0 4px 10px rgba(0,0,0,0.6))';
+
+        const visualHtml = sp.customPixels
+          ? renderPixelDataSvg(sp.customPixels, 50)
+          : `<span class="text-4xl sm:text-5xl">${sp.emoji}</span>`;
+
+        return `
+          <div onmousedown="startStageSpriteDrag(event, '${sp.id}')"
+            ontouchstart="startStageSpriteDrag(event, '${sp.id}')"
+            style="left:${left}px; top:${top}px; transform: translate(-50%, -50%) scale(${scale});"
+            class="absolute cursor-grab active:cursor-grabbing select-none flex flex-col items-center">
+            ${sp.speech ? `
+              <div class="mb-1 px-2.5 py-1 rounded-xl bg-white text-slate-950 font-bold text-xs shadow-lg whitespace-nowrap border border-slate-300">
+                ${escapeHtml(sp.speech)}
+              </div>
+            ` : ''}
+            <div id="sprite-body-${sp.id}" style="transform: rotate(${rot}deg); filter: hue-rotate(${sp.hue || 0}deg) ${auraStyle};">
+              ${visualHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateSpriteInspector();
+    }
+
+    /* Drag Sprites Directly on Stage (Mouse + Touch) */
+    function startStageSpriteDrag(e, spriteId) {
+      e.stopPropagation();
+      selectSprite(spriteId);
+      const sp = currentProject?.sprites.find(s => s.id === spriteId);
+      const wrapper = document.getElementById('stage-wrapper');
+      if (!sp || !wrapper) return;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const rect = wrapper.getBoundingClientRect();
+      const stageX = clientX - rect.left - rect.width / 2;
+      const stageY = rect.height / 2 - (clientY - rect.top);
+
+      draggingSpriteState = {
+        spriteId,
+        offsetX: sp.x - stageX,
+        offsetY: sp.y - stageY,
+        moved: false
+      };
+    }
+
+    window.addEventListener('mousemove', handleStageSpriteDragMove);
+    window.addEventListener('touchmove', handleStageSpriteDragMove, { passive: false });
+    window.addEventListener('mouseup', endStageSpriteDrag);
+    window.addEventListener('touchend', endStageSpriteDrag);
+
+    function handleStageSpriteDragMove(e) {
+      if (!draggingSpriteState || !currentProject) return;
+      if (e.cancelable) e.preventDefault();
+      const sp = currentProject.sprites.find(s => s.id === draggingSpriteState.spriteId);
+      const wrapper = document.getElementById('stage-wrapper');
+      if (!sp || !wrapper) return;
+
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const rect = wrapper.getBoundingClientRect();
+      const halfW = rect.width / 2 - 16;
+      const halfH = rect.height / 2 - 16;
+
+      let newX = Math.round(clientX - rect.left - rect.width / 2 + draggingSpriteState.offsetX);
+      let newY = Math.round(rect.height / 2 - (clientY - rect.top) + draggingSpriteState.offsetY);
+      newX = Math.max(-halfW, Math.min(halfW, newX));
+      newY = Math.max(-halfH, Math.min(halfH, newY));
+
+      if (Math.abs(newX - sp.x) > 2 || Math.abs(newY - sp.y) > 2) {
+        draggingSpriteState.moved = true;
+      }
+      sp.x = newX;
+      sp.y = newY;
+      renderStageSprites();
+    }
+
+    function endStageSpriteDrag() {
+      if (!draggingSpriteState) return;
+      const { spriteId, moved } = draggingSpriteState;
+      draggingSpriteState = null;
+      if (moved) {
+        saveCurrentProject(false);
+      } else {
+        handleSpriteClick(spriteId);
+      }
+    }
+
+    /* =========================================================================
+       8. INTERACTIVE RUNTIME EXECUTION + LIVE BLOCK HIGHLIGHTING
+       ========================================================================= */
+    function runGreenFlag() {
+      stopAllScripts();
+      isRunning = true;
+      stageStartTime = performance.now();
+      document.getElementById('stage-wrapper').classList.add('glow-active');
+      logStageEvent('🚩 Green Flag triggered!', 'text-emerald-400');
+
+      timerInterval = setInterval(() => {
+        const elapsed = ((performance.now() - stageStartTime) / 1000).toFixed(1);
+        document.getElementById('stage-timer-val').textContent = elapsed;
+      }, 100);
+
+      evaluateQuests();
+
+      currentProject.sprites.forEach(sp => {
+        executeSpriteTrigger(sp, 'event_flag');
+        if (sp.blocks.some(b => b.type === 'event_timer')) {
+          const tId = setInterval(() => {
+            if (!isRunning) return;
+            executeSpriteTrigger(sp, 'event_timer');
+          }, turboMode ? 350 : 1000);
+          activeLoopTimers.push(tId);
+        }
+      });
+    }
+
+    function stopAllScripts() {
+      isRunning = false;
+      document.getElementById('stage-wrapper').classList.remove('glow-active');
+      if (timerInterval) clearInterval(timerInterval);
+      activeLoopTimers.forEach(id => clearInterval(id));
+      activeLoopTimers = [];
+      if (currentProject) {
+        currentProject.sprites.forEach(sp => { sp.speech = ''; });
+        renderStageSprites();
+      }
+    }
+
+    function handleSpriteClick(spriteId) {
+      selectSprite(spriteId);
+      const sp = currentProject?.sprites.find(s => s.id === spriteId);
+      if (sp) {
+        logStageEvent(`Clicked ${sp.name}`, 'text-sky-300');
+        executeSpriteTrigger(sp, 'event_click');
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (document.getElementById('view-studio').classList.contains('hidden') || !currentProject) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        triggerVirtualKey('Space');
+      } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        e.preventDefault();
+        triggerVirtualKey(e.code);
+      }
+    });
+
+    function triggerVirtualKey(keyCode) {
+      if (!currentProject) return;
+      if (keyCode === 'Space') {
+        logStageEvent('Key [Space] pressed', 'text-amber-300');
+        currentProject.sprites.forEach(sp => executeSpriteTrigger(sp, 'event_space'));
+      } else {
+        logStageEvent(`Key [${keyCode}] pressed`, 'text-amber-300');
+        currentProject.sprites.forEach(sp => executeSpriteTrigger(sp, 'event_key', keyCode));
+      }
+    }
+
+    async function executeSpriteTrigger(sprite, triggerType, keyFilter = null) {
+      const blocks = sprite.blocks;
+      let i = 0;
+
+      while (i < blocks.length) {
+        const matchesTrigger = blocks[i].type === triggerType && (!keyFilter || blocks[i].params?.key === keyFilter);
+        if (matchesTrigger) {
+          i++;
+          while (i < blocks.length && !blocks[i].type.startsWith('event_')) {
+            const blk = blocks[i];
+            if (blk.type === 'forever_loop') {
+              const loopBody = [];
+              i++;
+              while (i < blocks.length && !blocks[i].type.startsWith('event_')) {
+                loopBody.push(blocks[i]);
+                i++;
+              }
+              startSpriteForeverLoop(sprite, loopBody);
+              break;
+            } else if (blk.type === 'repeat_n' && i + 1 < blocks.length) {
+              const times = Math.min(50, Math.max(1, Number(blk.params.times) || 1));
+              const nextBlk = blocks[i + 1];
+              for (let r = 0; r < times; r++) {
+                await runSingleBlock(sprite, nextBlk);
+              }
+              i += 2;
+            } else {
+              await runSingleBlock(sprite, blk);
+              i++;
+            }
+          }
+        } else {
+          i++;
+        }
+      }
+    }
+
+    function startSpriteForeverLoop(sprite, loopBody) {
+      const intervalMs = turboMode ? 45 : 140;
+      const id = setInterval(async () => {
+        if (!isRunning) return;
+        for (const blk of loopBody) {
+          if (!isRunning) break;
+          await runSingleBlock(sprite, blk);
+        }
+      }, intervalMs);
+      activeLoopTimers.push(id);
+    }
+
+    function runSingleBlock(sprite, blk) {
+      return new Promise((resolve) => {
+        const domBlk = document.getElementById(`dom-blk-${blk.id}`);
+        if (domBlk) {
+          domBlk.classList.add('block-executing');
+          setTimeout(() => domBlk.classList.remove('block-executing'), 180);
+        }
+
+        const p = blk.params || {};
+        const wrapper = document.getElementById('stage-wrapper');
+        const halfW = ((wrapper?.clientWidth || 400) / 2) - 22;
+        const halfH = ((wrapper?.clientHeight || 300) / 2) - 22;
+
+        switch (blk.type) {
+          case 'move_steps': {
+            const prevX = sprite.x;
+            const prevY = sprite.y;
+            const rad = ((sprite.direction - 90) * Math.PI) / 180;
+            sprite.x += Math.cos(rad) * (Number(p.n) || 0);
+            sprite.y -= Math.sin(rad) * (Number(p.n) || 0);
+            if (sprite.penDown) drawPenSegment(prevX, prevY, sprite.x, sprite.y, sprite.hue || 0);
+            break;
+          }
+          case 'change_xy': {
+            const prevX = sprite.x;
+            const prevY = sprite.y;
+            sprite.x = Math.max(-halfW, Math.min(halfW, sprite.x + (Number(p.dx) || 0)));
+            sprite.y = Math.max(-halfH, Math.min(halfH, sprite.y + (Number(p.dy) || 0)));
+            if (sprite.penDown) drawPenSegment(prevX, prevY, sprite.x, sprite.y, sprite.hue || 0);
+            break;
+          }
+          case 'turn_right':
+            sprite.direction = (sprite.direction + (Number(p.deg) || 0)) % 360;
+            break;
+          case 'turn_left':
+            sprite.direction = (sprite.direction - (Number(p.deg) || 0) + 360) % 360;
+            break;
+          case 'point_center': {
+            const angleRad = Math.atan2(-sprite.y, -sprite.x);
+            sprite.direction = Math.round((angleRad * 180) / Math.PI + 90) % 360;
+            break;
+          }
+          case 'spin_360':
+            renderStageSprites();
+            triggerSpriteSpin360(sprite.id);
+            logStageEvent(`${sprite.name} spun 360°!`, 'text-sky-300');
+            break;
+          case 'glide_random': {
+            const prevX = sprite.x;
+            const prevY = sprite.y;
+            sprite.x = Math.floor(Math.random() * (halfW * 2)) - halfW;
+            sprite.y = Math.floor(Math.random() * (halfH * 2)) - halfH;
+            if (sprite.penDown) drawPenSegment(prevX, prevY, sprite.x, sprite.y, sprite.hue || 0);
+            break;
+          }
+          case 'bounce_edge':
+          case 'if_edge': {
+            let bounced = false;
+            if (sprite.x > halfW) { sprite.x = halfW; sprite.direction = (360 - sprite.direction) % 360; bounced = true; }
+            if (sprite.x < -halfW) { sprite.x = -halfW; sprite.direction = (360 - sprite.direction) % 360; bounced = true; }
+            if (sprite.y > halfH) { sprite.y = halfH; sprite.direction = (180 - sprite.direction + 360) % 360; bounced = true; }
+            if (sprite.y < -halfH) { sprite.y = -halfH; sprite.direction = (180 - sprite.direction + 360) % 360; bounced = true; }
+            if (bounced && blk.type === 'if_edge') {
+              sprite.speech = 'Boing!';
+              setTimeout(() => { sprite.speech = ''; renderStageSprites(); }, 700);
+            }
+            break;
+          }
+          case 'set_xy':
+            sprite.x = Number(p.x) || 0;
+            sprite.y = Number(p.y) || 0;
+            break;
+          case 'say_msg':
+            sprite.speech = String(p.text || '');
+            logStageEvent(`${sprite.name} says "${sprite.speech}"`, 'text-purple-300');
+            setTimeout(() => {
+              if (sprite.speech === String(p.text || '')) {
+                sprite.speech = '';
+                renderStageSprites();
+              }
+            }, 2200);
+            break;
+          case 'switch_backdrop':
+            changeBackdrop(p.bg || 'space', true);
+            logStageEvent(`Backdrop switched to "${p.bg}"`, 'text-purple-300');
+            break;
+          case 'color_effect':
+            sprite.hue = ((sprite.hue || 0) + (Number(p.val) || 25)) % 360;
+            break;
+          case 'set_size':
+            sprite.size = Math.max(20, Math.min(250, Number(p.pct) || 100));
+            break;
+          case 'switch_emoji':
+            sprite.emoji = p.emoji || '🚀';
+            sprite.customPixels = null;
+            renderSpriteRoster();
+            break;
+          case 'pen_toggle':
+            sprite.penDown = p.state === 'ON';
+            break;
+          case 'if_score_gte': {
+            const target = Number(p.target) || 0;
+            if (stageScore >= target) {
+              sprite.speech = String(p.msg || 'Target Reached!');
+              logStageEvent(`Logic True: Score ${stageScore} >= ${target}`, 'text-cyan-300');
+              setTimeout(() => { sprite.speech = ''; renderStageSprites(); }, 1800);
+            }
+            break;
+          }
+          case 'if_touching_sprite': {
+            const other = currentProject?.sprites.find(s => s.id !== sprite.id && Math.hypot(s.x - sprite.x, s.y - sprite.y) < 42);
+            if (other) {
+              sprite.direction = (sprite.direction + 140) % 360;
+              spawnStageParticles(sprite.x, sprite.y, 'Sparks', 20);
+              logStageEvent(`${sprite.name} touched ${other.name} -> Bounce & Burst!`, 'text-cyan-300');
+            }
+            break;
+          }
+          case 'random_size': {
+            const minS = Math.max(25, Number(p.min) || 70);
+            const maxS = Math.min(240, Math.max(minS, Number(p.max) || 140));
+            sprite.size = Math.floor(Math.random() * (maxS - minS + 1)) + minS;
+            break;
+          }
+          case 'fx_particles':
+            spawnStageParticles(sprite.x, sprite.y, p.style, p.count);
+            logStageEvent(`FX Burst (${p.style}) at ${sprite.name}`, 'text-fuchsia-300');
+            break;
+          case 'fx_shake':
+            triggerStageShake();
+            logStageEvent(`Camera Shake FX!`, 'text-fuchsia-300');
+            break;
+          case 'fx_aura':
+            sprite.aura = p.state === 'ON';
+            break;
+          case 'fx_pulse':
+            spawnStageParticles(sprite.x, sprite.y, 'Sparks', 28);
+            sprite.size = Math.min(220, (sprite.size || 100) + 15);
+            setTimeout(() => { sprite.size = Math.max(40, sprite.size - 15); renderStageSprites(); }, 220);
+            logStageEvent(`Teleport Pulse on ${sprite.name}`, 'text-fuchsia-300');
+            break;
+          case 'fx_stamp':
+            stampSpriteOntoStage(sprite);
+            logStageEvent(`Stamped ${sprite.name} onto stage`, 'text-fuchsia-300');
+            break;
+          case 'play_sfx':
+            playSynthSfx(p.sfx);
+            logStageEvent(`Synth SFX: ${p.sfx}`, 'text-pink-300');
+            break;
+          case 'play_chord':
+            playSynthChord(p.chord);
+            logStageEvent(`Synth Chord: ${p.chord}`, 'text-pink-300');
+            break;
+          case 'play_note':
+            playMusicalNote(p.note);
+            logStageEvent(`Note: ${p.note}`, 'text-pink-300');
+            break;
+          case 'score_set':
+            stageScore = Number(p.val) || 0;
+            document.getElementById('stage-score-val').textContent = stageScore;
+            break;
+          case 'score_change':
+            stageScore += Number(p.delta) || 1;
+            document.getElementById('stage-score-val').textContent = stageScore;
+            break;
+          case 'score_random': {
+            const minV = Number(p.min) || 0;
+            const maxV = Number(p.max) || 10;
+            const randPts = Math.floor(Math.random() * (maxV - minV + 1)) + minV;
+            stageScore += randPts;
+            document.getElementById('stage-score-val').textContent = stageScore;
+            logStageEvent(`Random Score +${randPts}`, 'text-emerald-300');
+            break;
+          }
+          case 'score_hud':
+            document.getElementById('hud-score-pill').classList.toggle('hidden', p.vis === 'HIDE');
+            break;
+          case 'wait_sec': {
+            const delay = turboMode ? 50 : Math.min(5000, (Number(p.sec) || 0.5) * 1000);
+            renderStageSprites();
+            setTimeout(resolve, delay);
+            return;
+          }
+        }
+
+        renderStageSprites();
+        resolve();
+      });
+    }
+
+    /* =========================================================================
+       9. GAMIFIED CODING QUESTS & XP EVALUATION
+       ========================================================================= */
+    function evaluateQuests() {
+      if (!currentUser || !currentProject) return;
+      if (!currentUser.completedQuests) currentUser.completedQuests = [];
+
+      let newlyEarned = false;
+      CODING_QUESTS.forEach(q => {
+        if (!currentUser.completedQuests.includes(q.id) && q.check(currentProject)) {
+          currentUser.completedQuests.push(q.id);
+          currentUser.xp = (currentUser.xp || 0) + q.xp;
+          newlyEarned = true;
+          showToast(`Quest Completed: ${q.title} (+${q.xp} XP & ${q.badge} Badge!)`, 'success');
+          playSynthSfx('Victory Fanfare');
+        }
+      });
+
+      if (newlyEarned) syncUserToDB();
+    }
+
+    function renderQuestsModal() {
+      if (!currentUser) return;
+      const done = currentUser.completedQuests || [];
+      const container = document.getElementById('quests-list-container');
+      container.innerHTML = CODING_QUESTS.map(q => {
+        const isDone = done.includes(q.id);
+        return `
+          <div class="p-4 rounded-2xl border ${isDone ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-studio-950 border-slate-800'} flex items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-white">${q.title}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500/20 text-amber-300'}">
+                  ${isDone ? '✓ Completed' : `+${q.xp} XP`}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${q.desc}</p>
+            </div>
+            <div class="text-center shrink-0">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-indigo-300">
+                ${q.badge}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* =========================================================================
+       10. INITIALIZATION ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      renderSavedAccountHints();
+      const savedSessionUserId = localStorage.getItem(STORAGE_SESSION_KEY);
+      if (savedSessionUserId) {
+        const users = getUsersDB();
+        const activeUser = users.find(u => u.id === savedSessionUserId);
+        if (activeUser) {
+          startUserSession(activeUser);
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('view-studio').classList.contains('hidden')) {
+          resizeStageCanvases();
+          renderStageSprites();
+        }
+      });
+    };
+  </script>
+</body>
+</html>
