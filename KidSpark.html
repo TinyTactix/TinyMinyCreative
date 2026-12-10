@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KidSpark AI — Your Super Study & Routine Buddy!</title>
+    <!-- Google Fonts: Fredoka for playful headings & Nunito for crisp, friendly readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Crisp Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for Celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        spark: {
+                            indigo: '#4F46E5',
+                            purple: '#7C3AED',
+                            yellow: '#FBBF24',
+                            emerald: '#10B981',
+                            coral: '#F43F5E',
+                            sky: '#0EA5E9',
+                            cream: '#FFFDF7'
+                        }
+                    },
+                    boxShadow: {
+                        'bubbly': '0 6px 0 rgba(0, 0, 0, 0.08)',
+                        'bubbly-indigo': '0 5px 0 #3730A3',
+                        'bubbly-emerald': '0 5px 0 #047857',
+                        'bubbly-amber': '0 5px 0 #B45309',
+                        'bubbly-coral': '0 5px 0 #BE123C',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F4F6FF;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom bubbly button press animation */
+        .btn-bubbly {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .btn-bubbly:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.12) !important;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.03);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Floating animation for Sparky mascot */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        /* Rich text styling inside AI messages */
+        .ai-prose h3 { font-family: 'Fredoka', sans-serif; font-size: 1.15rem; font-weight: 700; margin-top: 0.5rem; margin-bottom: 0.35rem; color: #312E81; }
+        .ai-prose p { margin-bottom: 0.6rem; line-height: 1.6; }
+        .ai-prose ul, .ai-prose ol { margin-left: 1.25rem; margin-bottom: 0.6rem; }
+        .ai-prose ul { list-style-type: disc; }
+        .ai-prose ol { list-style-type: decimal; }
+        .ai-prose li { margin-bottom: 0.25rem; }
+        .ai-prose strong { color: #4338CA; font-weight: 800; }
+        .ai-prose code { background: #EEF2FF; color: #4338CA; padding: 0.15rem 0.4rem; border-radius: 0.4rem; font-weight: 700; font-size: 0.9em; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- GLOBAL TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         1. MULTI-ACCOUNT SIGN UP & PASSWORD LOGIN SCREEN
+         ===================================================================== -->
+    <div id="auth-screen" class="fixed inset-0 z-40 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-indigo-100 my-auto">
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-amber-300 text-4xl shadow-bubbly-amber mb-3 animate-float">
+                    🚀
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-slate-800 tracking-tight">Welcome to <span class="text-indigo-600">KidSpark AI</span>!</h1>
+                <p class="text-slate-500 font-semibold mt-1 text-sm sm:text-base">Log in with your secret password or create a brand-new empty explorer account!</p>
+            </div>
+
+            <!-- Mode Switcher: Create Account vs Log In -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border-2 border-slate-200 mb-5">
+                <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="py-2.5 rounded-xl font-display font-bold text-sm sm:text-base bg-indigo-600 text-white shadow-sm transition">
+                    ✨ Create Account
+                </button>
+                <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2.5 rounded-xl font-display font-bold text-sm sm:text-base text-slate-600 hover:bg-white/70 transition">
+                    🔐 Log In
+                </button>
+            </div>
+
+            <!-- Saved Accounts Quick-Switch Chips on This Device -->
+            <div id="saved-accounts-bar" class="hidden mb-5 p-3.5 rounded-2xl bg-indigo-50/80 border-2 border-indigo-100">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-2 flex items-center justify-between">
+                    <span><i class="fa-solid fa-users mr-1"></i> Accounts on This Device (Tap to Fill Username)</span>
+                </div>
+                <div id="saved-accounts-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Auth Feedback Message Box -->
+            <div id="auth-message-box" class="hidden mb-4 p-3 rounded-2xl text-sm font-extrabold border-2"></div>
+
+            <!-- SIGN UP FORM -->
+            <form id="signup-form" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Explorer Username</label>
+                        <input type="text" id="signup-username" required maxlength="20" placeholder="e.g., leo_star"
+                            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-800 bg-slate-50">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Secret Password</label>
+                        <div class="relative">
+                            <input type="password" id="signup-password" required minlength="4" maxlength="32" placeholder="At least 4 characters"
+                                class="w-full px-4 py-3 pr-11 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-800 bg-slate-50">
+                            <button type="button" onclick="togglePasswordVisibility('signup-password', 'signup-eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1" title="Show or hide password">
+                                <i id="signup-eye-icon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Strength Indicator -->
+                <div>
+                    <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                        <span class="text-slate-500">Password Strength</span>
+                        <span id="password-strength-label" class="text-slate-400">Enter a password</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="password-strength-bar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Avatar Picker -->
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Choose Your Avatar Buddy</label>
+                    <div id="avatar-picker" class="grid grid-cols-4 sm:grid-cols-8 gap-2"></div>
+                </div>
+
+                <!-- Grade Level Selector -->
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Your Grade Level (Tailors Sparky AI!)</label>
+                    <div id="grade-picker" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" data-grade="Grades 1-3" class="grade-btn p-3 rounded-2xl border-2 border-slate-200 text-left hover:border-indigo-400 transition bg-slate-50">
+                            <div class="font-display font-bold text-sm text-slate-800">🌱 Grades 1–3</div>
+                            <div class="text-[11px] text-slate-500 font-semibold">Fun & simple explanations</div>
+                        </button>
+                        <button type="button" data-grade="Grades 4-6" class="grade-btn p-3 rounded-2xl border-2 border-indigo-500 bg-indigo-50 text-left transition">
+                            <div class="font-display font-bold text-sm text-indigo-900">🚀 Grades 4–6</div>
+                            <div class="text-[11px] text-indigo-600 font-semibold">Curious & step-by-step</div>
+                        </button>
+                        <button type="button" data-grade="Grades 7-9" class="grade-btn p-3 rounded-2xl border-2 border-slate-200 text-left hover:border-indigo-400 transition bg-slate-50">
+                            <div class="font-display font-bold text-sm text-slate-800">⚡ Grades 7–9</div>
+                            <div class="text-[11px] text-slate-500 font-semibold">Deeper concepts & study pro</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Color Picker -->
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">Favorite Super Theme</label>
+                    <div id="theme-picker" class="flex flex-wrap gap-2.5">
+                        <button type="button" data-theme="indigo" class="theme-btn px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white ring-4 ring-indigo-200">Cosmic Indigo</button>
+                        <button type="button" data-theme="emerald" class="theme-btn px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-white">Jungle Mint</button>
+                        <button type="button" data-theme="coral" class="theme-btn px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-rose-500 text-white">Berry Coral</button>
+                        <button type="button" data-theme="sky" class="theme-btn px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-sky-500 text-white">Ocean Sky</button>
+                    </div>
+                </div>
+
+                <button type="submit" id="create-account-btn"
+                    class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-xl shadow-bubbly-indigo btn-bubbly flex items-center justify-center gap-2 mt-2">
+                    <span>Create Empty Account</span>
+                    <i class="fa-solid fa-user-plus"></i>
+                </button>
+            </form>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Explorer Username</label>
+                    <input type="text" id="login-username" required maxlength="20" placeholder="Enter your username"
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-800 bg-slate-50">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-1.5">Secret Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required maxlength="32" placeholder="Enter your password"
+                            class="w-full px-4 py-3 pr-11 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-base font-bold text-slate-800 bg-slate-50">
+                        <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1" title="Show or hide password">
+                            <i id="login-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="login-submit-btn"
+                    class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xl shadow-bubbly-emerald btn-bubbly flex items-center justify-center gap-2 mt-2">
+                    <span>Unlock My Account</span>
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. MAIN APPLICATION SHELL (Hidden until logged in)
+         ===================================================================== -->
+    <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen pb-20 md:pb-0">
+
+        <!-- TOP PROFILE & GAMIFICATION HUD BAR -->
+        <header id="top-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-200/80 px-4 py-2.5 shadow-sm">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand + Kid Avatar & Level -->
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2.5 bg-slate-100 p-1.5 pr-3.5 rounded-2xl border-2 border-slate-200">
+                        <span id="hud-avatar" class="w-10 h-10 rounded-xl bg-amber-300 flex items-center justify-center text-2xl shadow-sm">🦊</span>
+                        <div class="text-left">
+                            <div class="flex items-center gap-1.5">
+                                <span id="hud-name" class="font-display font-bold text-slate-800 text-base leading-tight">Explorer</span>
+                                <span id="hud-grade-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Grades 4-6</span>
+                            </div>
+                            <div class="text-xs font-bold text-slate-500 flex items-center gap-1">
+                                <span id="hud-title">Curious Cub</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="logoutAccount()" title="Log Out / Switch Account" class="px-3 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-700 font-extrabold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Log Out</span>
+                    </button>
+                </div>
+
+                <!-- XP Progress Bar (Center on Desktop) -->
+                <div class="order-3 md:order-2 w-full md:w-72 lg:w-96 flex flex-col">
+                    <div class="flex justify-between items-center text-xs font-extrabold mb-1">
+                        <span class="text-indigo-700 flex items-center gap-1">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> Level <span id="hud-level">1</span>
+                        </span>
+                        <span class="text-slate-500"><span id="hud-xp">0</span> / <span id="hud-xp-next">100</span> XP</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                        <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Star Bank & Streak Counter -->
+                <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Your Star Points">
+                        <span class="text-lg">⭐</span>
+                        <span id="hud-stars" class="font-display font-bold text-amber-900 text-base sm:text-lg">0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-orange-100 border-2 border-orange-300 px-3 py-1.5 rounded-2xl shadow-sm" title="Daily Streak">
+                        <span class="text-lg">🔥</span>
+                        <span id="hud-streak" class="font-display font-bold text-orange-900 text-base sm:text-lg">0</span>
+                        <span class="hidden sm:inline text-xs font-extrabold text-orange-700">Day</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- DESKTOP SIDEBAR + MAIN CONTENT CONTAINER -->
+        <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col md:flex-row gap-6 p-4 sm:p-6">
+
+            <!-- DESKTOP LEFT NAVIGATION SIDEBAR -->
+            <aside class="hidden md:flex flex-col w-60 shrink-0 gap-2">
+                <div class="bg-white rounded-3xl p-3 border-2 border-slate-200/80 shadow-bubbly space-y-1.5 sticky top-24">
+                    <div class="px-3 py-2 flex items-center gap-2">
+                        <span class="text-2xl">✨</span>
+                        <span class="font-display font-bold text-xl text-indigo-700">KidSpark AI</span>
+                    </div>
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left transition">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-house"></i></span>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('routine')" data-tab="routine" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left transition">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-sun"></i></span>
+                        <span>Daily Routine</span>
+                    </button>
+                    <button onclick="switchTab('study')" data-tab="study" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left transition">
+                        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-book-open"></i></span>
+                        <span>Study Hub</span>
+                    </button>
+                    <button onclick="switchTab('sparky')" data-tab="sparky" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left transition">
+                        <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                        <span>Sparky AI</span>
+                        <span class="ml-auto text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-600 text-white">AI</span>
+                    </button>
+                    <button onclick="switchTab('rewards')" data-tab="rewards" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left transition">
+                        <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-trophy"></i></span>
+                        <span>Rewards Shop</span>
+                    </button>
+
+                    <!-- Mini Quick Sparky Card in Sidebar -->
+                    <div class="mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-2xl">🤖</span>
+                            <span class="font-display font-bold text-sm">Stuck on Homework?</span>
+                        </div>
+                        <p class="text-xs text-indigo-100 mb-2.5">Ask Sparky AI for hints, quizzes, or fun explanations!</p>
+                        <button onclick="switchTab('sparky')" class="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs transition shadow-sm">
+                            Chat with Sparky ✨
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN DYNAMIC VIEW AREA -->
+            <main class="flex-1 min-w-0">
+
+                <!-- =========================================================
+                     VIEW 1: DASHBOARD OVERVIEW
+                     ========================================================= -->
+                <section id="view-dashboard" class="view-section space-y-6">
+                    <!-- Welcome Hero Banner -->
+                    <div id="hero-banner" class="rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-6 sm:p-7 text-white shadow-bubbly relative overflow-hidden">
+                        <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-extrabold uppercase tracking-wider mb-2" id="dash-date-badge">Today's Adventure</span>
+                                <h2 class="text-2xl sm:text-3xl font-bold">Hey <span id="dash-greeting-name">Explorer</span>! Ready to build your day? 🌟</h2>
+                                <p class="text-indigo-100 font-semibold mt-1 text-sm sm:text-base" id="dash-motivation">Your slate is clean and ready! Add habits, study missions, or chat with Sparky AI to start earning Stars.</p>
+                            </div>
+                            <button onclick="switchTab('sparky')" class="shrink-0 px-5 py-3.5 rounded-2xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-display font-bold text-base shadow-bubbly-amber btn-bubbly flex items-center gap-2">
+                                <span class="text-xl">🤖</span>
+                                <span>Ask Sparky AI</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3 Quick Progress Stat Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div onclick="switchTab('routine')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-slate-200/80 shadow-bubbly hover:border-amber-400 transition">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl"><i class="fa-solid fa-sun"></i></span>
+                                <span id="dash-routine-pct" class="font-display font-bold text-2xl text-amber-600">0%</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Daily Routine</h3>
+                            <p class="text-sm font-bold text-slate-500"><span id="dash-routine-done">0</span> of <span id="dash-routine-total">0</span> habits done</p>
+                        </div>
+
+                        <div onclick="switchTab('study')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-slate-200/80 shadow-bubbly hover:border-emerald-400 transition">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl"><i class="fa-solid fa-graduation-cap"></i></span>
+                                <span id="dash-study-count" class="font-display font-bold text-2xl text-emerald-600">0</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Homework Left</h3>
+                            <p class="text-sm font-bold text-slate-500"><span id="dash-study-done">0</span> missions completed</p>
+                        </div>
+
+                        <div onclick="switchTab('rewards')" class="cursor-pointer bg-white rounded-3xl p-5 border-2 border-slate-200/80 shadow-bubbly hover:border-rose-400 transition">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl"><i class="fa-solid fa-medal"></i></span>
+                                <span id="dash-badge-count" class="font-display font-bold text-2xl text-rose-600">0/6</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Badges & Stickers</h3>
+                            <p class="text-sm font-bold text-slate-500">Spend your ⭐ in the shop!</p>
+                        </div>
+                    </div>
+
+                    <!-- Two-Column Today's Focus Preview -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Up Next in Routine -->
+                        <div class="bg-white rounded-3xl p-5 border-2 border-slate-200/80 shadow-bubbly">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
+                                    <span>⏰</span> Up Next in Routine
+                                </h3>
+                                <button onclick="switchTab('routine')" class="text-sm font-extrabold text-indigo-600 hover:underline">Manage →</button>
+                            </div>
+                            <div id="dash-routine-preview" class="space-y-2.5"></div>
+                        </div>
+
+                        <!-- Priority Homework -->
+                        <div class="bg-white rounded-3xl p-5 border-2 border-slate-200/80 shadow-bubbly">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
+                                    <span>📚</span> Homework Missions
+                                </h3>
+                                <button onclick="switchTab('study')" class="text-sm font-extrabold text-emerald-600 hover:underline">Open Hub →</button>
+                            </div>
+                            <div id="dash-study-preview" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Sparky AI Quick Launchpad -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-purple-200 shadow-bubbly">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-3xl">🤖</div>
+                            <div>
+                                <h3 class="font-display font-bold text-xl text-slate-800">Sparky AI Super Powers</h3>
+                                <p class="text-sm font-bold text-slate-500">Tap a mode to start your first chat with Sparky!</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <button onclick="launchSparkyMode('homework', 'Can you help me solve 3/4 + 1/2 step-by-step?')" class="p-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-200 text-left transition">
+                                <div class="text-2xl mb-1">🧠</div>
+                                <div class="font-display font-bold text-indigo-900 text-sm">Homework Helper</div>
+                                <div class="text-xs text-indigo-600 font-semibold">Step-by-step hints</div>
+                            </button>
+                            <button onclick="launchSparkyMode('eli5', 'Explain how volcanoes erupt using a fun analogy!')" class="p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 text-left transition">
+                                <div class="text-2xl mb-1">🎈</div>
+                                <div class="font-display font-bold text-amber-900 text-sm">Fun Explainer</div>
+                                <div class="text-xs text-amber-700 font-semibold">Easy analogies & emojis</div>
+                            </button>
+                            <button onclick="launchSparkyMode('quiz', 'Quiz me on Solar System planets!')" class="p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-200 text-left transition">
+                                <div class="text-2xl mb-1">🎯</div>
+                                <div class="font-display font-bold text-emerald-900 text-sm">Quiz Me!</div>
+                                <div class="text-xs text-emerald-700 font-semibold">Win bonus ⭐ Stars</div>
+                            </button>
+                            <button onclick="launchSparkyMode('story', 'Let us co-write an adventure story about a detective cat!')" class="p-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-left transition">
+                                <div class="text-2xl mb-1">📖</div>
+                                <div class="font-display font-bold text-rose-900 text-sm">Story Co-Writer</div>
+                                <div class="text-xs text-rose-700 font-semibold">Creative writing magic</div>
+                            </button>
+                            <button onclick="launchSparkyMode('planner', 'Create a 4-step study plan for my science test!')" class="p-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-left transition">
+                                <div class="text-2xl mb-1">🗓️</div>
+                                <div class="font-display font-bold text-sky-900 text-sm">Study Plan Maker</div>
+                                <div class="text-xs text-sky-700 font-semibold">1-click planner tasks</div>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 2: DAILY ROUTINE & HABIT TRACKER
+                     ========================================================= -->
+                <section id="view-routine" class="view-section hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border-2 border-slate-200/80 shadow-bubbly">
+                        <div>
+                            <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-800 flex items-center gap-2">
+                                <span>🌞</span> My Super Daily Routine
+                            </h2>
+                            <p class="text-slate-500 font-bold text-sm">Add your own habits and check them off for +10 ⭐ Stars and +20 XP each!</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="resetDailyRoutine()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> New Day Reset
+                            </button>
+                            <button onclick="openRoutineModal()" class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-sm shadow-bubbly-amber btn-bubbly">
+                                <i class="fa-solid fa-plus mr-1"></i> Add Habit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Time-of-day blocks -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                        <!-- Morning -->
+                        <div class="bg-white rounded-3xl p-5 border-2 border-amber-200 shadow-bubbly flex flex-col">
+                            <div class="flex items-center gap-2.5 pb-3 mb-3 border-b-2 border-amber-100">
+                                <span class="w-10 h-10 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center">🌅</span>
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-slate-800">Morning Power-Up</h3>
+                                    <p class="text-xs font-bold text-amber-600">Morning Routine</p>
+                                </div>
+                            </div>
+                            <div id="routine-list-morning" class="space-y-2.5 flex-1"></div>
+                        </div>
+
+                        <!-- After School -->
+                        <div class="bg-white rounded-3xl p-5 border-2 border-sky-200 shadow-bubbly flex flex-col">
+                            <div class="flex items-center gap-2.5 pb-3 mb-3 border-b-2 border-sky-100">
+                                <span class="w-10 h-10 rounded-2xl bg-sky-100 text-2xl flex items-center justify-center">🎒</span>
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-slate-800">After School Boost</h3>
+                                    <p class="text-xs font-bold text-sky-600">Afternoon Routine</p>
+                                </div>
+                            </div>
+                            <div id="routine-list-afternoon" class="space-y-2.5 flex-1"></div>
+                        </div>
+
+                        <!-- Evening / Bedtime -->
+                        <div class="bg-white rounded-3xl p-5 border-2 border-indigo-200 shadow-bubbly flex flex-col">
+                            <div class="flex items-center gap-2.5 pb-3 mb-3 border-b-2 border-indigo-100">
+                                <span class="w-10 h-10 rounded-2xl bg-indigo-100 text-2xl flex items-center justify-center">🌙</span>
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-slate-800">Evening Wind-Down</h3>
+                                    <p class="text-xs font-bold text-indigo-600">Evening Routine</p>
+                                </div>
+                            </div>
+                            <div id="routine-list-evening" class="space-y-2.5 flex-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 3: STUDY PLANNER & HOMEWORK HUB + FOCUS TIMER
+                     ========================================================= -->
+                <section id="view-study" class="view-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left 2 Columns: Homework & Study Missions -->
+                        <div class="lg:col-span-2 space-y-5">
+                            <div class="bg-white p-5 rounded-3xl border-2 border-slate-200/80 shadow-bubbly">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h2 class="font-display font-bold text-2xl text-slate-800 flex items-center gap-2">
+                                            <span>📚</span> Homework & Study Hub
+                                        </h2>
+                                        <p class="text-slate-500 font-bold text-sm">Create study missions or generate a plan with Sparky AI for +25 ⭐ & +40 XP!</p>
+                                    </div>
+                                    <button onclick="openStudyModal()" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-sm shadow-bubbly-emerald btn-bubbly shrink-0">
+                                        <i class="fa-solid fa-plus mr-1"></i> New Study Mission
+                                    </button>
+                                </div>
+
+                                <!-- Subject Filter Pills -->
+                                <div id="subject-filters" class="flex flex-wrap gap-2 mb-4">
+                                    <button onclick="setSubjectFilter('All')" data-subj="All" class="subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs bg-indigo-600 text-white">All Subjects</button>
+                                    <button onclick="setSubjectFilter('Math')" data-subj="Math" class="subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">➗ Math</button>
+                                    <button onclick="setSubjectFilter('Science')" data-subj="Science" class="subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">🔬 Science</button>
+                                    <button onclick="setSubjectFilter('Reading')" data-subj="Reading" class="subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">📖 Reading</button>
+                                    <button onclick="setSubjectFilter('Coding')" data-subj="Coding" class="subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">💻 Coding</button>
+                                    <button onclick="setSubjectFilter('Art')" data-subj="Art" class="subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs bg-slate-100 text-slate-600 hover:bg-slate-200">🎨 Art</button>
+                                </div>
+
+                                <!-- Tasks List -->
+                                <div id="study-tasks-list" class="space-y-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Kid-Friendly Pomodoro Focus Timer -->
+                        <div class="space-y-5">
+                            <div class="bg-gradient-to-b from-indigo-600 to-purple-700 text-white rounded-3xl p-6 shadow-bubbly text-center">
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold uppercase tracking-wider mb-3">
+                                    <i class="fa-solid fa-stopwatch"></i> Focus Rocket Timer
+                                </div>
+                                <h3 id="timer-mode-label" class="font-display font-bold text-xl mb-1">Super Study Blast 🚀</h3>
+                                <p id="timer-sub-label" class="text-xs text-indigo-200 font-semibold mb-4">Stay focused until liftoff to earn +15 ⭐!</p>
+
+                                <!-- Timer Clock Display -->
+                                <div class="w-44 h-44 mx-auto rounded-full bg-white/10 border-4 border-amber-300 flex flex-col items-center justify-center mb-5 shadow-inner">
+                                    <span id="timer-display" class="font-display font-bold text-4xl sm:text-5xl tracking-wider">25:00</span>
+                                    <span id="timer-status" class="text-xs font-extrabold text-amber-300 uppercase mt-1">Ready</span>
+                                </div>
+
+                                <!-- Preset Duration Buttons -->
+                                <div class="grid grid-cols-3 gap-2 mb-4">
+                                    <button onclick="setTimerPreset(15, 'Quick Focus ⚡')" class="py-2 rounded-xl bg-white/15 hover:bg-white/25 font-extrabold text-xs transition">15m Study</button>
+                                    <button onclick="setTimerPreset(25, 'Super Study 🚀')" class="py-2 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs transition">25m Study</button>
+                                    <button onclick="setTimerPreset(5, 'Fun Stretch Break 🎈')" class="py-2 rounded-xl bg-emerald-400 text-slate-900 font-extrabold text-xs transition">5m Break</button>
+                                </div>
+
+                                <!-- Start / Pause / Reset Controls -->
+                                <div class="flex items-center justify-center gap-3">
+                                    <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 py-3 rounded-2xl bg-amber-300 hover:bg-amber-200 text-slate-900 font-display font-bold text-base shadow-bubbly-amber btn-bubbly">
+                                        <i class="fa-solid fa-play mr-1"></i> Start
+                                    </button>
+                                    <button onclick="resetTimer()" class="px-4 py-3 rounded-2xl bg-white/20 hover:bg-white/30 text-white font-bold transition" title="Reset Timer">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Saved Sparky Study Notes Card -->
+                            <div class="bg-white rounded-3xl p-5 border-2 border-slate-200/80 shadow-bubbly">
+                                <h3 class="font-display font-bold text-lg text-slate-800 mb-2 flex items-center gap-2">
+                                    <span>📌</span> Saved Sparky Notes
+                                </h3>
+                                <div id="saved-notes-list" class="space-y-2 max-h-60 overflow-y-auto">
+                                    <p class="text-xs text-slate-400 font-bold">No saved notes yet! Click "Save Note" on any Sparky AI answer.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 4: SPARKY AI SUPER LEARNING COMPANION
+                     ========================================================= -->
+                <section id="view-sparky" class="view-section hidden">
+                    <div class="bg-white rounded-3xl border-2 border-purple-200 shadow-bubbly overflow-hidden flex flex-col h-[calc(100vh-11.5rem)] md:h-[calc(100vh-8.5rem)] min-h-[540px]">
+
+                        <!-- Sparky Header & Mode Selector Bar -->
+                        <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 p-4 text-white shrink-0">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-2xl bg-amber-300 text-2xl flex items-center justify-center shadow-sm animate-float">🤖</div>
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <h2 class="font-display font-bold text-xl leading-none">Sparky AI Buddy</h2>
+                                            <span id="sparky-grade-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white/20">Tailored for Grades 4-6</span>
+                                        </div>
+                                        <p class="text-xs text-indigo-100 font-semibold mt-0.5">Safe, encouraging & super smart learning sidekick!</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openAiKeyModal()" id="ai-key-status-btn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold transition flex items-center gap-1.5" title="Optional: Connect your Gemini API Key">
+                                        <i class="fa-solid fa-key text-amber-300"></i>
+                                        <span id="ai-key-status-label">Sparky Brain: Built-In</span>
+                                    </button>
+                                    <button onclick="clearChatHistory()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold transition">
+                                        <i class="fa-solid fa-broom mr-1"></i> Clear Chat
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 5 Interactive AI Mode Pills -->
+                            <div id="ai-mode-selector" class="flex gap-2 overflow-x-auto pb-1">
+                                <button onclick="selectAiMode('homework')" data-mode="homework" class="ai-mode-pill shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 bg-amber-300 text-slate-900 shadow-sm transition">
+                                    <span>🧠</span> Homework Helper
+                                </button>
+                                <button onclick="selectAiMode('eli5')" data-mode="eli5" class="ai-mode-pill shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white transition">
+                                    <span>🎈</span> Fun Explainer
+                                </button>
+                                <button onclick="selectAiMode('quiz')" data-mode="quiz" class="ai-mode-pill shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white transition">
+                                    <span>🎯</span> Quiz Me! (+Stars)
+                                </button>
+                                <button onclick="selectAiMode('story')" data-mode="story" class="ai-mode-pill shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white transition">
+                                    <span>📖</span> Story Co-Writer
+                                </button>
+                                <button onclick="selectAiMode('planner')" data-mode="planner" class="ai-mode-pill shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white transition">
+                                    <span>🗓️</span> Study Plan Maker
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages Stream -->
+                        <div id="sparky-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-slate-50/70">
+                            <!-- Messages dynamically rendered here -->
+                        </div>
+
+                        <!-- Quick-Start Prompt Chips (Changes dynamically per mode!) -->
+                        <div id="sparky-quick-chips" class="px-4 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto shrink-0">
+                            <!-- Chips injected by JS -->
+                        </div>
+
+                        <!-- Chat Input Box -->
+                        <form id="sparky-chat-form" class="p-3 sm:p-4 bg-white border-t-2 border-slate-200 flex items-center gap-2 shrink-0">
+                            <input type="text" id="sparky-input" autocomplete="off" placeholder="Ask Sparky anything about homework, science, stories..."
+                                class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 border-2 border-transparent focus:border-purple-500 focus:bg-white focus:outline-none font-bold text-slate-800 text-sm sm:text-base">
+                            <button type="submit" id="sparky-send-btn"
+                                class="px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-base shadow-bubbly-indigo btn-bubbly flex items-center gap-2 shrink-0">
+                                <span class="hidden sm:inline">Ask Sparky</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 5: REWARDS, BADGES & STICKER SHOP
+                     ========================================================= -->
+                <section id="view-rewards" class="view-section hidden space-y-6">
+                    <!-- Star Balance Header -->
+                    <div class="bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 rounded-3xl p-6 text-white shadow-bubbly flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-2xl sm:text-3xl">🏆 Star Rewards & Trophy Room</h2>
+                            <p class="font-bold text-amber-50 text-sm mt-1">Earn Stars from routines, homework, and Sparky Quizzes—then unlock cool stickers & badges!</p>
+                        </div>
+                        <div class="bg-white text-slate-900 px-5 py-3 rounded-2xl shadow-md flex items-center gap-2.5 shrink-0">
+                            <span class="text-3xl">⭐</span>
+                            <div>
+                                <div class="text-xs font-extrabold uppercase text-slate-400">Your Balance</div>
+                                <div id="shop-star-balance" class="font-display font-bold text-2xl text-amber-600">0 Stars</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unlockable Achievement Badges -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200/80 shadow-bubbly">
+                        <h3 class="font-display font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
+                            <span>🎖️</span> Explorer Achievement Badges
+                        </h3>
+                        <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Virtual Sticker & Avatar Shop -->
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200/80 shadow-bubbly">
+                        <h3 class="font-display font-bold text-xl text-slate-800 mb-1 flex items-center gap-2">
+                            <span>🛍️</span> Super Sticker & Avatar Shop
+                        </h3>
+                        <p class="text-sm font-bold text-slate-500 mb-4">Unlock special avatars and collectible stickers for your profile!</p>
+                        <div id="shop-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t-2 border-slate-200 px-2 py-1.5 flex justify-around items-center shadow-lg">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn flex flex-col items-center p-1.5 rounded-xl text-indigo-600 font-extrabold text-[11px]">
+                <i class="fa-solid fa-house text-lg mb-0.5"></i>
+                <span>Home</span>
+            </button>
+            <button onclick="switchTab('routine')" data-tab="routine" class="mobile-nav-btn flex flex-col items-center p-1.5 rounded-xl text-slate-500 font-extrabold text-[11px]">
+                <i class="fa-solid fa-sun text-lg mb-0.5"></i>
+                <span>Routine</span>
+            </button>
+            <button onclick="switchTab('sparky')" data-tab="sparky" class="mobile-nav-btn flex flex-col items-center -mt-5">
+                <span class="w-13 h-13 p-3 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-lg flex items-center justify-center text-xl border-2 border-white">
+                    🤖
+                </span>
+                <span class="text-[11px] font-extrabold text-purple-700 mt-0.5">Sparky AI</span>
+            </button>
+            <button onclick="switchTab('study')" data-tab="study" class="mobile-nav-btn flex flex-col items-center p-1.5 rounded-xl text-slate-500 font-extrabold text-[11px]">
+                <i class="fa-solid fa-book-open text-lg mb-0.5"></i>
+                <span>Study</span>
+            </button>
+            <button onclick="switchTab('rewards')" data-tab="rewards" class="mobile-nav-btn flex flex-col items-center p-1.5 rounded-xl text-slate-500 font-extrabold text-[11px]">
+                <i class="fa-solid fa-trophy text-lg mb-0.5"></i>
+                <span>Rewards</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- =====================================================================
+         3. MODALS (Add/Edit Routine, Add Study Task, Optional Gemini API Key)
+         ===================================================================== -->
+    <!-- Add/Edit Routine Modal -->
+    <div id="routine-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="routine-modal-title" class="font-display font-bold text-2xl text-slate-800">Add Routine Habit 🌟</h3>
+                <button onclick="closeModal('routine-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="routine-form" class="space-y-4">
+                <input type="hidden" id="routine-edit-id">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Habit Name</label>
+                    <input type="text" id="routine-title" required placeholder="e.g., Brush Teeth, Pack Backpack" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Time of Day</label>
+                        <select id="routine-period" class="w-full px-3 py-2.5 rounded-2xl border-2 border-slate-200 font-bold bg-white">
+                            <option value="morning">🌅 Morning</option>
+                            <option value="afternoon">🎒 After School</option>
+                            <option value="evening">🌙 Evening</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Time Slot</label>
+                        <input type="text" id="routine-time" placeholder="e.g., 7:30 AM" value="7:30 AM" class="w-full px-3 py-2.5 rounded-2xl border-2 border-slate-200 font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Pick an Icon</label>
+                    <div id="routine-icon-picker" class="flex flex-wrap gap-2"></div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-lg shadow-bubbly-amber btn-bubbly">
+                    Save Habit ✨
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Study Task Modal -->
+    <div id="study-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-emerald-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-display font-bold text-2xl text-slate-800">New Study Mission 📚</h3>
+                <button onclick="closeModal('study-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="study-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Assignment / Study Goal</label>
+                    <input type="text" id="study-title" required placeholder="e.g., Fractions Worksheet p. 14" class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Subject</label>
+                        <select id="study-subject" class="w-full px-3 py-2.5 rounded-2xl border-2 border-slate-200 font-bold bg-white">
+                            <option value="Math">➗ Math</option>
+                            <option value="Science">🔬 Science</option>
+                            <option value="Reading">📖 Reading</option>
+                            <option value="Coding">💻 Coding</option>
+                            <option value="Art">🎨 Art</option>
+                            <option value="Other">🌟 Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Priority</label>
+                        <select id="study-priority" class="w-full px-3 py-2.5 rounded-2xl border-2 border-slate-200 font-bold bg-white">
+                            <option value="High">🔥 Super Urgent</option>
+                            <option value="Medium" selected>⚡ Normal</option>
+                            <option value="Low">🌱 Chill</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Due Date</label>
+                    <input type="date" id="study-due" class="w-full px-3 py-2.5 rounded-2xl border-2 border-slate-200 font-bold">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg shadow-bubbly-emerald btn-bubbly">
+                    Add to Study Hub 🚀
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Optional Gemini API Key Modal -->
+    <div id="ai-key-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-purple-200">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-display font-bold text-2xl text-slate-800 flex items-center gap-2">
+                    <span>🔑</span> Sparky AI Brain Settings
+                </h3>
+                <button onclick="closeModal('ai-key-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs sm:text-sm font-bold text-slate-500 mb-4">
+                Sparky works right out-of-the-box with its built-in smart learning tutor! You can also paste an optional Google Gemini API key below.
+            </p>
+            <form id="ai-key-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Gemini API Key (Optional)</label>
+                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none font-bold">
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="clearCustomGeminiKey()" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        Use Built-In
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-base shadow-bubbly-indigo btn-bubbly">
+                        Save Key ✨
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         4. APPLICATION LOGIC, MULTI-ACCOUNT STORAGE & SPARKY AI ENGINE
+         ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // -----------------------------------------------------------------
+        // CONSTANTS & GAME CATALOGS
+        // -----------------------------------------------------------------
+        const BASE_AVATARS = ['🦊', '🐼', '🦁', '🦄', '🐸', '🐯', '🐶', '🐨'];
+        const ROUTINE_ICONS = ['🪥', '🛏️', '🥣', '🎒', '📚', '🍎', '⚽', '🎻', '🚿', '📖', '😴', '🧹'];
+        const ACCOUNTS_STORAGE_KEY = 'kidspark_accounts_v1';
+        const ACTIVE_SESSION_KEY = 'kidspark_active_username_v1';
+        const GEMINI_KEY_STORAGE = 'kidspark_gemini_api_key_v1';
+
+        const BADGES_CATALOG = [
+            { id: 'first_habit', name: 'First Spark', icon: '🌟', desc: 'Complete your first routine habit', check: (s) => s.routines.some(r => r.done) },
+            { id: 'early_bird', name: 'Early Bird', icon: '🌅', desc: 'Complete all Morning habits', check: (s) => {
+                const m = s.routines.filter(r => r.period === 'morning');
+                return m.length > 0 && m.every(r => r.done);
+            }},
+            { id: 'study_hero', name: 'Homework Hero', icon: '🦸', desc: 'Finish 3 study missions', check: (s) => s.stats.studyCompleted >= 3 },
+            { id: 'curious_mind', name: 'Curiosity Explorer', icon: '🧠', desc: 'Ask Sparky AI 3 questions', check: (s) => s.stats.aiQuestions >= 3 },
+            { id: 'quiz_whiz', name: 'Quiz Whiz', icon: '🎯', desc: 'Answer 2 Sparky quiz questions right', check: (s) => s.stats.quizzesWon >= 2 },
+            { id: 'star_collector', name: 'Star Collector', icon: '💫', desc: 'Earn 150 total Stars', check: (s) => s.stats.totalStarsEarned >= 150 },
+        ];
+
+        const SHOP_ITEMS = [
+            { id: 'av_astro', type: 'avatar', emoji: '🧑‍🚀', name: 'Space Astronaut', cost: 40 },
+            { id: 'av_dino', type: 'avatar', emoji: '🦖', name: 'Dino Genius', cost: 50 },
+            { id: 'av_wizard', type: 'avatar', emoji: '🧙', name: 'Math Wizard', cost: 65 },
+            { id: 'av_robot', type: 'avatar', emoji: '🤖', name: 'Mini Sparky', cost: 80 },
+            { id: 'st_rocket', type: 'sticker', emoji: '🚀', name: 'Galaxy Rocket Sticker', cost: 25 },
+            { id: 'st_rainbow', type: 'sticker', emoji: '🌈', name: 'Double Rainbow Sticker', cost: 30 },
+            { id: 'st_crown', type: 'sticker', emoji: '👑', name: 'Study Royalty Crown', cost: 75 },
+            { id: 'st_dragon', type: 'sticker', emoji: '🐉', name: 'Friendly Dragon Sticker', cost: 100 },
+        ];
+
+        const SPARKY_MODES = {
+            homework: {
+                label: 'Homework Helper',
+                chips: [
+                    'Help me solve 3/4 + 1/2 step by step',
+                    'How do I find the main idea of a story?',
+                    'Help me solve 24 * 6 step by step',
+                    'How do I write a strong paragraph?'
+                ],
+                systemPrompt: (grade) => `You are Sparky AI, a warm, super encouraging, kid-safe homework tutor for a student in ${grade}.
+CRITICAL RULE: Do NOT just give away the final homework answer right away! Instead, act like a friendly Socratic coach: break the problem into 2-3 fun, bite-sized steps, give a helpful clue, and ask the student a guiding question to help them solve it themselves. Use clear formatting, bullet points, and cheerful emojis.`
+            },
+            eli5: {
+                label: 'Fun Explainer',
+                chips: [
+                    'Why is the sky blue? 🌤️',
+                    'How do black holes work? 🕳️',
+                    'Explain photosynthesis like a recipe 🌱',
+                    'How do airplanes stay in the air? ✈️'
+                ],
+                systemPrompt: (grade) => `You are Sparky AI, an enthusiastic science & world explainer for a kid in ${grade}.
+Explain any topic using fun, relatable everyday analogies (like pizza, LEGOs, video games, or animals), simple vocabulary tailored to ${grade}, vivid emojis, and a "Did You Know? 🤯" fun fact at the end!`
+            },
+            quiz: {
+                label: 'Quiz Me!',
+                chips: [
+                    'Quiz me on Multiplication! ✖️',
+                    'Space & Planets trivia 🚀',
+                    'Animal Kingdom quiz 🦁',
+                    'World Geography challenge 🌍'
+                ],
+                systemPrompt: (grade) => `You are Sparky AI running an interactive game-show quiz for a kid in ${grade}.
+Generate ONE fun, age-appropriate multiple-choice question on the user's requested topic (or a surprise fun topic if none given).
+You MUST respond with valid JSON ONLY in this exact structure:
+{
+  "intro": "Short cheerful game-show intro with emojis",
+  "question": "The quiz question",
+  "options": ["Option A", "Option B", "Option C", "Option D"],
+  "correctIndex": 0,
+  "explanation": "Fun explanation of why the answer is right!"
+}`
+            },
+            story: {
+                label: 'Story Co-Writer',
+                chips: [
+                    'Start a story about a detective cat 🐱',
+                    'Help me brainstorm a science fair project 🔬',
+                    'Write a funny poem about broccoli 🥦',
+                    'Create a superhero character with me 🦸'
+                ],
+                systemPrompt: (grade) => `You are Sparky AI, an imaginative creative writing partner for a kid in ${grade}.
+Co-write fun, kid-safe, wholesome stories, poems, or science fair ideas. Write 2 short, vivid paragraphs and then ask the kid "What happens next?" with 2 fun plot twist ideas they can pick from!`
+            },
+            planner: {
+                label: 'Study Plan Maker',
+                chips: [
+                    'Make a study plan for my Math test ➗',
+                    'Help me organize my afternoon after school 🎒',
+                    '3-step plan to read a chapter book 📖',
+                    'Weekend science project checklist 🧪'
+                ],
+                systemPrompt: (grade) => `You are Sparky AI, an encouraging study coach for a kid in ${grade}.
+Create a clear, doable 3-to-4 step study or routine checklist for their goal.
+You MUST respond with valid JSON ONLY in this exact structure:
+{
+  "message": "Cheerful encouraging intro message",
+  "subject": "Math or Science or Reading or Coding or Art or Other",
+  "tasks": [
+    "Short actionable step 1",
+    "Short actionable step 2",
+    "Short actionable step 3"
+  ]
+}`
+            }
+        };
+
+        // -----------------------------------------------------------------
+        // BUILT-IN SMART SPARKY AI KNOWLEDGE & INTERACTIVE ENGINE
+        // -----------------------------------------------------------------
+        const BUILTIN_QUIZ_BANK = [
+            { topic: 'math', intro: '✖️ Welcome to the Super Math Lightning Round!', question: 'What is 7 × 8?', options: ['54', '56', '64', '48'], correctIndex: 1, explanation: '7 × 8 = 56! A fun trick to remember: 5, 6, 7, 8 → 56 = 7 × 8!' },
+            { topic: 'math', intro: '🍕 Fraction Pizza Party Question!', question: 'If you eat 1/2 of a pizza and your friend eats 1/4 of it, how much pizza did you eat together?', options: ['2/6', '3/4', '1/4', '2/4'], correctIndex: 1, explanation: '1/2 is the same as 2/4. Add 2/4 + 1/4 and you get 3/4 of the pizza!' },
+            { topic: 'math', intro: '📐 Geometry Shape Challenge!', question: 'How many sides does a hexagon have?', options: ['5', '6', '7', '8'], correctIndex: 1, explanation: 'A hexagon has 6 sides—just like the cells inside a beehive! 🐝' },
+            { topic: 'math', intro: '⚡ Quick Mental Math!', question: 'What is 144 ÷ 12?', options: ['11', '12', '14', '10'], correctIndex: 1, explanation: '12 × 12 = 144, so 144 ÷ 12 = 12!' },
+            { topic: 'space', intro: '🚀 Blast off into Space Trivia!', question: 'Which planet in our Solar System is famous for its giant, bright icy rings?', options: ['Mars', 'Jupiter', 'Saturn', 'Venus'], correctIndex: 2, explanation: 'Saturn has dazzling rings made of billions of chunks of ice and rock!' },
+            { topic: 'space', intro: '☀️ Cosmic Explorer Question!', question: 'Which planet is closest to the Sun?', options: ['Mercury', 'Venus', 'Earth', 'Mars'], correctIndex: 0, explanation: 'Mercury is the closest planet to the Sun and zooms around it in just 88 Earth days!' },
+            { topic: 'space', intro: '🌕 Moon & Stars Challenge!', question: 'Why does the Moon shine at night?', options: ['It makes its own fire', 'It reflects sunlight like a giant mirror', 'Glow-in-the-dark moon rocks', 'Lightning storms'], correctIndex: 1, explanation: 'The Moon does not make its own light—it bounces sunlight back to Earth!' },
+            { topic: 'science', intro: '🔬 Mad Scientist Trivia!', question: 'What gas do plants breathe IN to make food during photosynthesis?', options: ['Oxygen', 'Carbon Dioxide', 'Helium', 'Nitrogen'], correctIndex: 1, explanation: 'Plants take in Carbon Dioxide (CO₂), water, and sunlight to make sugar and release fresh Oxygen!' },
+            { topic: 'animals', intro: '🦁 Wild Animal Kingdom Quiz!', question: 'How many hearts does an octopus have?', options: ['1', '2', '3', '4'], correctIndex: 2, explanation: 'An octopus has THREE hearts—two pump blood to its gills, and one pumps blood to the rest of its body! 🐙' },
+            { topic: 'animals', intro: '🐾 Creature Feature Trivia!', question: 'What is the fastest land animal on Earth?', options: ['Lion', 'Cheetah', 'Peregrine Falcon', 'Kangaroo'], correctIndex: 1, explanation: 'The Cheetah can sprint up to 70 mph (112 km/h) in short bursts!' },
+            { topic: 'geography', intro: '🌍 Around the World in 1 Question!', question: 'Which is the largest ocean on Earth?', options: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], correctIndex: 2, explanation: 'The Pacific Ocean covers more than 30% of Earth’s entire surface!' },
+            { topic: 'geography', intro: '🗺️ Continent Explorer Challenge!', question: 'On which continent would you find the Sahara Desert and the Nile River?', options: ['Asia', 'South America', 'Africa', 'Australia'], correctIndex: 2, explanation: 'Both the mighty Nile River and the vast Sahara Desert are in Africa!' }
+        ];
+
+        const BUILTIN_EXPLAINERS = {
+            sky: {
+                title: 'Why is the Sky Blue? 🌤️',
+                analogy: 'Imagine sunlight is a box of rainbow crayons flying through space! When sunlight hits Earth’s atmosphere, tiny air molecules act like pinball bumpers.',
+                points: [
+                    '**Blue light travels in short, choppy waves** that bounce off air molecules in every direction.',
+                    'Because blue light scatters all across the sky, when you look up during the day, you see a bright blue blanket!',
+                    'At sunset, sunlight travels through more air, letting **reds and oranges** shine through instead! 🌅'
+                ],
+                fact: 'On Mars, the sky looks butterscotch-pink during the day and blue at sunset—the exact opposite of Earth!'
+            },
+            'black hole': {
+                title: 'How Do Black Holes Work? 🕳️',
+                analogy: 'Imagine placing a heavy bowling ball on a stretched-out trampoline—it creates a deep dip that marbles roll into!',
+                points: [
+                    'A black hole forms when a gigantic star runs out of fuel and squishes into a super tiny space.',
+                    'Its **gravity** is so strong that even the fastest thing in the universe—**light**—cannot escape once it gets too close!',
+                    'Scientists spot black holes by watching nearby stars dance around invisible partners in space. 🔭'
+                ],
+                fact: 'If you could somehow shrink Earth down to the size of a marble, it would have the density of a black hole!'
+            },
+            photosynthesis: {
+                title: 'Photosynthesis: A Plant’s Kitchen Recipe 🌱',
+                analogy: 'Think of every green leaf as a tiny solar-powered bakery making yummy plant sugar!',
+                points: [
+                    '**Ingredient 1 (Sunlight):** Green chlorophyll inside leaves acts like solar panels to catch sunbeams. ☀️',
+                    '**Ingredient 2 (Water):** Roots drink water from the soil like straws. 💧',
+                    '**Ingredient 3 (Carbon Dioxide):** Tiny pores on leaves breathe in CO₂ from the air, baking it into glucose (plant energy) and releasing **Oxygen** for us to breathe!'
+                ],
+                fact: 'A single large leafy tree can produce enough oxygen in one day for up to 4 people!'
+            },
+            airplane: {
+                title: 'How Do Heavy Airplanes Fly? ✈️',
+                analogy: 'Stick your flat hand out a moving car window and tilt it slightly up—feel the wind push your hand upward? Airplane wings do that on a giant scale!',
+                points: [
+                    '**Thrust:** Powerful jet engines or propellers push the plane forward fast.',
+                    '**Lift:** Airplane wings are curved on top so air moves faster over the top than underneath, creating an upward push called **Lift**.',
+                    'When **Lift** is stronger than **Gravity**, up into the clouds you go! ☁️'
+                ],
+                fact: 'The Wright brothers’ very first airplane flight in 1903 lasted 12 seconds—shorter than the wingspan of a modern Boeing 747!'
+            },
+            volcano: {
+                title: 'How Do Volcanoes Erupt? 🌋',
+                analogy: 'Imagine shaking a warm bottle of fizzy soda—bubbles build up pressure until POP, it fizzes out the top!',
+                points: [
+                    'Deep underground, Earth is so hot that rocks melt into thick, gooey liquid rock called **magma**.',
+                    'Trapped gases inside the magma push upward toward cracks in Earth’s crust.',
+                    'When magma reaches the surface, we call it **lava**, which cools down to build brand-new islands and mountains!'
+                ],
+                fact: 'More than 80% of Earth’s surface—both above and below the ocean—was created by volcanic activity!'
+            }
+        };
+
+        function generateLocalSparkyResponse(userText, mode, grade) {
+            const qLower = userText.toLowerCase();
+
+            if (mode === 'quiz') {
+                let pool = BUILTIN_QUIZ_BANK;
+                if (qLower.includes('math') || qLower.includes('multipl') || qLower.includes('number') || qLower.includes('fraction')) {
+                    pool = BUILTIN_QUIZ_BANK.filter(q => q.topic === 'math');
+                } else if (qLower.includes('space') || qLower.includes('planet') || qLower.includes('star') || qLower.includes('moon')) {
+                    pool = BUILTIN_QUIZ_BANK.filter(q => q.topic === 'space');
+                } else if (qLower.includes('animal') || qLower.includes('wild') || qLower.includes('creature')) {
+                    pool = BUILTIN_QUIZ_BANK.filter(q => q.topic === 'animals');
+                } else if (qLower.includes('geo') || qLower.includes('world') || qLower.includes('ocean') || qLower.includes('country')) {
+                    pool = BUILTIN_QUIZ_BANK.filter(q => q.topic === 'geography');
+                } else if (qLower.includes('science') || qLower.includes('plant')) {
+                    pool = BUILTIN_QUIZ_BANK.filter(q => q.topic === 'science');
+                }
+                if (pool.length === 0) pool = BUILTIN_QUIZ_BANK;
+
+                const usedQuestions = new Set(
+                    (appState.chatHistory || [])
+                        .filter(m => m.quizData && m.quizData.question)
+                        .map(m => m.quizData.question)
+                );
+                const fresh = pool.filter(q => !usedQuestions.has(q.question));
+                const pickFrom = fresh.length > 0 ? fresh : pool;
+                const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+                return JSON.stringify(chosen);
+            }
+
+            if (mode === 'planner') {
+                let subject = 'Other';
+                if (qLower.includes('math') || qLower.includes('fraction') || qLower.includes('algebra')) subject = 'Math';
+                else if (qLower.includes('science') || qLower.includes('experiment') || qLower.includes('bio')) subject = 'Science';
+                else if (qLower.includes('read') || qLower.includes('book') || qLower.includes('english') || qLower.includes('essay')) subject = 'Reading';
+                else if (qLower.includes('code') || qLower.includes('coding') || qLower.includes('program')) subject = 'Coding';
+                else if (qLower.includes('art') || qLower.includes('draw')) subject = 'Art';
+
+                const cleanGoal = userText.replace(/make a study plan for|create a|help me organize|plan for/gi, '').trim() || 'your study goal';
+                return JSON.stringify({
+                    message: `Awesome! Here is a super doable 4-step game plan for **${cleanGoal}** (${grade}) 🚀:`,
+                    subject,
+                    tasks: [
+                        `Step 1 (5 mins): Gather notes, pencils, and review key vocabulary for ${cleanGoal}`,
+                        `Step 2 (15 mins): Do a Focus Rocket session practicing the main concepts`,
+                        `Step 3 (10 mins): Test yourself with 3 practice questions without peeking`,
+                        `Step 4 (5 mins): Do a quick recap & celebrate your hard work! ⭐`
+                    ]
+                });
+            }
+
+            if (mode === 'eli5') {
+                for (const [key, item] of Object.entries(BUILTIN_EXPLAINERS)) {
+                    if (qLower.includes(key)) {
+                        return `### ${item.title}\n${item.analogy}\n- ${item.points.join('\n- ')}\n\n**Did You Know? 🤯** ${item.fact}`;
+                    }
+                }
+                const topicClean = userText.replace(/explain|what is|how does|how do|why is|tell me about|\?/gi, '').trim() || 'this awesome topic';
+                return `### Let's Explore: ${topicClean}! 🎈\nImagine **${topicClean}** is like a giant LEGO set where every tiny piece has an important job to do!\n- **Step 1 — The Big Picture:** Everything starts with energy and building blocks working together in harmony.\n- **Step 2 — How It Moves:** Just like gears inside a clock, one part triggers the next part in a smooth chain reaction.\n- **Step 3 — Why It Matters (${grade}):** Understanding **${topicClean}** helps scientists and inventors solve real-world puzzles every day!\n\n**Did You Know? 🤯** Asking curious questions like yours activates your brain's memory superpower—want to try a quick quiz on this next? 🚀`;
+            }
+
+            if (mode === 'story') {
+                const promptClean = userText.replace(/start a story about|write a|co-write|story about/gi, '').trim() || 'a brave space explorer';
+                return `### Chapter 1: The Mysterious Spark ✨\nIt started on an ordinary Tuesday afternoon when **${promptClean}** discovered a glowing brass compass hidden beneath an old oak tree. Instead of pointing North, the needle spun like a helicopter blade and pointed straight toward a shimmering doorway in the clouds!\n\nWith a deep breath and a backpack full of snacks, they stepped through—only to find a bustling sky-city run by friendly clockwork owls who desperately needed help solving a riddle before sundown. 🦉⏰\n\n**What happens next?** Pick a plot twist or type your own idea:\n- **Twist A:** The head owl hands over a map with a missing puzzle piece! 🗺️\n- **Twist B:** A mischievous cloud-fox zooms past with the glowing compass! 🦊`;
+            }
+
+            // Homework Helper (Socratic coach + math/fraction hints)
+            const fracMatch = userText.match(/(\d+)\s*\/\s*(\d+)\s*\+\s*(\d+)\s*\/\s*(\d+)/);
+            if (fracMatch) {
+                const n1 = parseInt(fracMatch[1], 10), d1 = parseInt(fracMatch[2], 10);
+                const n2 = parseInt(fracMatch[3], 10), d2 = parseInt(fracMatch[4], 10);
+                const commonDenom = (d1 === d2) ? d1 : (Math.max(d1, d2) % Math.min(d1, d2) === 0 ? Math.max(d1, d2) : d1 * d2);
+                return `### Let's Crack That Fraction Puzzle Together! 🧠🍕\nGreat question! When adding **${n1}/${d1} + ${n2}/${d2}**, we can't add the top numbers yet because the slices are different sizes!\n- **Step 1 (Match the Bottoms):** Find a common denominator that both **${d1}** and **${d2}** divide into evenly (hint: try **${commonDenom}**!).\n- **Step 2 (Convert Numerators):** Rewrite each fraction so its bottom number is **${commonDenom}**.\n- **Step 3 (Add the Tops):** Keep **${commonDenom}** on the bottom and add the new top numbers!\n\n**Your Turn! 🚀** What do you get when you rewrite both fractions with **${commonDenom}** on the bottom?`;
+            }
+
+            const mathMatch = userText.match(/(\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(\d+(?:\.\d+)?)/);
+            if (mathMatch) {
+                const a = parseFloat(mathMatch[1]);
+                const op = mathMatch[2];
+                const b = parseFloat(mathMatch[3]);
+                if (op === '*' || op === 'x' || op === '×') {
+                    const tens = Math.floor(a / 10) * 10;
+                    const ones = a % 10;
+                    if (a >= 10 && ones > 0) {
+                        return `### Let's Break Down ${a} × ${b} Step-by-Step! ✖️⚡\nInstead of doing big numbers all at once, let's use the **Split & Conquer** trick:\n- **Step 1:** Split **${a}** into **${tens} + ${ones}**.\n- **Step 2:** Multiply the tens part first: **${tens} × ${b} = ${tens * b}**.\n- **Step 3:** Now multiply the ones part: what is **${ones} × ${b}**?\n\n**Your Turn! 🌟** Add **${tens * b}** plus your answer from Step 3—what total do you get?`;
+                    }
+                    return `### Multiplication Coach: ${a} × ${b} ✖️\nThink of **${a} × ${b}** as **${a} groups of ${b}**!\n- **Hint:** Try skip-counting by **${b}** (or break it into smaller doubles you already know).\n- Halfway check: **${Math.floor(a / 2)} × ${b} = ${Math.floor(a / 2) * b}**.\n\n**Your Turn! 🚀** What is your final answer for **${a} × ${b}**?`;
+                }
+                if (op === '+') {
+                    return `### Addition Power-Up: ${a} + ${b} ➕\nLet's solve this cleanly by place value:\n- **Step 1:** Add the ones digits first!\n- **Step 2:** Add the tens (and hundreds if there are any), carrying over if a column makes 10 or more.\n\n**Your Turn! 🌟** Type what you get for **${a} + ${b}** and I'll check your work!`;
+                }
+                if (op === '-') {
+                    return `### Subtraction Detective: ${a} − ${b} ➖\n- **Step 1:** Line up the ones and tens columns.\n- **Step 2:** Check if the top digit is smaller than the bottom digit—if so, borrow 1 ten from the neighbor!\n\n**Your Turn! 🚀** What difference do you get when you subtract **${b}** from **${a}**?`;
+                }
+                if (op === '/' || op === '÷') {
+                    return `### Division Coach: ${a} ÷ ${b} ➗\nDivision is just backwards multiplication! Ask yourself:\n- **"What number multiplied by ${b} equals ${a}?"** (\`? × ${b} = ${a}\`)\n- **Hint:** Try counting up by **${b}s** until you land on **${a}**.\n\n**Your Turn! 🌟** How many groups of **${b}** fit inside **${a}**?`;
+                }
+            }
+
+            if (qLower.includes('main idea') || qLower.includes('story') || qLower.includes('paragraph') || qLower.includes('essay') || qLower.includes('grammar')) {
+                return `### Reading & Writing Super Coach 📖✨\nLet's tackle this like a detective (${grade}):\n- **Step 1 (The Umbrella Rule):** Look at the first and last sentences—the **Main Idea** is like a big umbrella that covers all the smaller details underneath it.\n- **Step 2 (Find 2 Clues):** Pick two supporting facts or examples from the passage that prove your point.\n- **Step 3 (Your Own Words):** Try summarizing it in one short sentence as if explaining it to a friend!\n\n**Your Turn! 🚀** Paste the sentence or topic you're working on, and tell me what you think the main point is!`;
+            }
+
+            return `### Sparky Homework Coach (${grade}) 🧠✨\nLet's solve **"${userText}"** step-by-step together!\n- **Step 1 (Spot the Clues):** Underline the most important words or numbers in the question so we know exactly what it's asking.\n- **Step 2 (Choose Your Tool):** Decide whether this needs a formula, a quick sketch/diagram, or breaking the topic into 2 smaller parts.\n- **Step 3 (Test Your Idea):** Try writing down your first guess—making a brave first try is how every great scientist learns!\n\n**Your Turn! 🌟** Tell me what you've tried so far (or share more details from your assignment), and I'll give you your next hint!`;
+        }
+
+        // -----------------------------------------------------------------
+        // COMPLETELY EMPTY INITIAL STATE FOR NEW ACCOUNTS
+        // -----------------------------------------------------------------
+        function createEmptyAccountState(username, passwordHash, avatar, grade, theme) {
+            return {
+                auth: {
+                    username: username.toLowerCase(),
+                    displayName: username,
+                    passwordHash: passwordHash,
+                    createdAt: new Date().toISOString()
+                },
+                profile: {
+                    name: username,
+                    avatar: avatar,
+                    grade: grade,
+                    theme: theme
+                },
+                xp: 0,
+                level: 1,
+                stars: 0,
+                streak: 0,
+                lastActiveDate: null,
+                unlockedBadges: [],
+                ownedItems: [],
+                routines: [],
+                studyTasks: [],
+                savedNotes: [],
+                chatHistory: [],
+                stats: {
+                    studyCompleted: 0,
+                    aiQuestions: 0,
+                    quizzesWon: 0,
+                    totalStarsEarned: 0
+                }
+            };
+        }
+
+        let appState = createEmptyAccountState('', '', '🦊', 'Grades 4-6', 'indigo');
+        let currentTab = 'dashboard';
+        let currentSubjectFilter = 'All';
+        let currentAiMode = 'homework';
+        let selectedSetupAvatar = '🦊';
+        let selectedSetupGrade = 'Grades 4-6';
+        let selectedSetupTheme = 'indigo';
+        let selectedRoutineIcon = '🪥';
+
+        // Timer State
+        let timerSeconds = 25 * 60;
+        let timerInitialSeconds = 25 * 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        // Firebase References (optional cloud backup)
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'kidspark-ai-app';
+
+        function simpleHashPassword(pw) {
+            // Deterministic lightweight hash for client-side account verification
+            let hash = 2166136261;
+            for (let i = 0; i < pw.length; i++) {
+                hash ^= pw.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return (hash >>> 0).toString(16);
+        }
+
+        function loadAccountsMap() {
+            try {
+                const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveAccountsMap(map) {
+            try {
+                localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(map));
+            } catch (e) {
+                console.warn('Local account storage warning:', e.message);
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // FIREBASE INITIALIZATION & SESSION RESTORE
+        // -----------------------------------------------------------------
+        async function initFirebaseAndLoad() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                }
+            } catch (err) {
+                // Single-session/local mode active
+            }
+
+            renderSetupPickers();
+            renderSavedAccountsChips();
+
+            const activeUsername = sessionStorage.getItem(ACTIVE_SESSION_KEY);
+            const accountsMap = loadAccountsMap();
+            if (activeUsername && accountsMap[activeUsername]) {
+                appState = accountsMap[activeUsername];
+                launchMainApp();
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('app-shell').classList.add('hidden');
+            }
+        }
+
+        async function saveStateToCloud() {
+            if (!appState.auth || !appState.auth.username) return;
+            const uname = appState.auth.username.toLowerCase();
+            const payload = {
+                ...appState,
+                chatHistory: (appState.chatHistory || []).slice(-40)
+            };
+
+            const accountsMap = loadAccountsMap();
+            accountsMap[uname] = payload;
+            saveAccountsMap(accountsMap);
+
+            try {
+                if (!db || !currentUser) return;
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'kidspark_accounts', uname);
+                await setDoc(userDocRef, payload);
+            } catch (err) {
+                // Local persistence already succeeded
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // AUTH UI: SIGN UP, LOGIN, PASSWORD TOGGLE & STRENGTH METER
+        // -----------------------------------------------------------------
+        window.setAuthMode = (mode) => {
+            const isSignup = mode === 'signup';
+            document.getElementById('signup-form').classList.toggle('hidden', !isSignup);
+            document.getElementById('login-form').classList.toggle('hidden', isSignup);
+
+            document.getElementById('auth-tab-signup').className = `py-2.5 rounded-xl font-display font-bold text-sm sm:text-base transition ${
+                isSignup ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'
+            }`;
+            document.getElementById('auth-tab-login').className = `py-2.5 rounded-xl font-display font-bold text-sm sm:text-base transition ${
+                !isSignup ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70'
+            }`;
+            hideAuthMessage();
+        };
+
+        window.togglePasswordVisibility = (inputId, iconId) => {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!inp || !icon) return;
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        };
+
+        function showAuthMessage(text, isError = true) {
+            const box = document.getElementById('auth-message-box');
+            box.textContent = text;
+            box.className = `mb-4 p-3 rounded-2xl text-sm font-extrabold border-2 ${
+                isError ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            }`;
+            box.classList.remove('hidden');
+        }
+
+        function hideAuthMessage() {
+            document.getElementById('auth-message-box').classList.add('hidden');
+        }
+
+        document.getElementById('signup-password').addEventListener('input', (e) => {
+            const pw = e.target.value;
+            const bar = document.getElementById('password-strength-bar');
+            const label = document.getElementById('password-strength-label');
+            if (!pw) {
+                bar.style.width = '0%';
+                bar.className = 'h-full w-0 bg-rose-500 transition-all duration-300';
+                label.textContent = 'Enter a password';
+                label.className = 'text-slate-400';
+                return;
+            }
+            let score = 0;
+            if (pw.length >= 4) score += 35;
+            if (pw.length >= 7) score += 35;
+            if (/[A-Z0-9!@#$%^&*]/.test(pw)) score += 30;
+
+            bar.style.width = `${score}%`;
+            if (score < 45) {
+                bar.className = 'h-full bg-rose-500 transition-all duration-300';
+                label.textContent = 'Starter';
+                label.className = 'text-rose-600';
+            } else if (score < 80) {
+                bar.className = 'h-full bg-amber-400 transition-all duration-300';
+                label.textContent = 'Good';
+                label.className = 'text-amber-600';
+            } else {
+                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                label.textContent = 'Super Strong!';
+                label.className = 'text-emerald-600';
+            }
+        });
+
+        function renderSavedAccountsChips() {
+            const accountsMap = loadAccountsMap();
+            const usernames = Object.keys(accountsMap);
+            const bar = document.getElementById('saved-accounts-bar');
+            const chips = document.getElementById('saved-accounts-chips');
+
+            if (usernames.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            chips.innerHTML = usernames.map(u => {
+                const acc = accountsMap[u];
+                const av = acc?.profile?.avatar || '🦊';
+                const nm = acc?.profile?.name || u;
+                return `
+                    <button type="button" onclick="quickSelectAccount('${escapeHtml(u).replace(/'/g, "\\'")}')"
+                        class="px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-100 border border-indigo-200 text-slate-800 font-extrabold text-xs flex items-center gap-1.5 transition shadow-2xs">
+                        <span>${av}</span>
+                        <span>${escapeHtml(nm)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.quickSelectAccount = (username) => {
+            setAuthMode('login');
+            document.getElementById('login-username').value = username;
+            document.getElementById('login-password').focus();
+        };
+
+        function renderSetupPickers() {
+            const avatarContainer = document.getElementById('avatar-picker');
+            avatarContainer.innerHTML = BASE_AVATARS.map(av => `
+                <button type="button" onclick="selectAvatar('${av}')"
+                    class="avatar-choice text-2xl p-2 rounded-2xl border-2 transition ${selectedSetupAvatar === av ? 'border-indigo-600 bg-indigo-100 scale-105 shadow-sm' : 'border-slate-200 bg-slate-50 hover:border-indigo-300'}">
+                    ${av}
+                </button>
+            `).join('');
+
+            document.querySelectorAll('.grade-btn').forEach(btn => {
+                const isSelected = btn.dataset.grade === selectedSetupGrade;
+                btn.className = `grade-btn p-3 rounded-2xl border-2 text-left transition ${isSelected ? 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200' : 'border-slate-200 bg-slate-50 hover:border-indigo-400'}`;
+            });
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const isSelected = btn.dataset.theme === selectedSetupTheme;
+                btn.classList.toggle('ring-4', isSelected);
+                btn.classList.toggle('ring-offset-1', isSelected);
+            });
+        }
+
+        window.selectAvatar = (av) => {
+            selectedSetupAvatar = av;
+            renderSetupPickers();
+        };
+
+        document.querySelectorAll('.grade-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedSetupGrade = btn.dataset.grade;
+                renderSetupPickers();
+            });
+        });
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedSetupTheme = btn.dataset.theme;
+                renderSetupPickers();
+            });
+        });
+
+        // SIGN UP SUBMIT (Creates a 100% empty account)
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAuthMessage();
+
+            const rawName = document.getElementById('signup-username').value.trim();
+            const pw = document.getElementById('signup-password').value;
+
+            if (!rawName || rawName.length < 2) {
+                showAuthMessage('Please enter an explorer username with at least 2 characters!');
+                return;
+            }
+            if (!pw || pw.length < 4) {
+                showAuthMessage('Please choose a secret password with at least 4 characters!');
+                return;
+            }
+
+            const key = rawName.toLowerCase();
+            const accountsMap = loadAccountsMap();
+            if (accountsMap[key]) {
+                showAuthMessage(`That username "${rawName}" is already taken! Try another name or switch to Log In.`);
+                return;
+            }
+
+            const freshEmptyState = createEmptyAccountState(
+                rawName,
+                simpleHashPassword(pw),
+                selectedSetupAvatar,
+                selectedSetupGrade,
+                selectedSetupTheme
+            );
+
+            appState = freshEmptyState;
+            sessionStorage.setItem(ACTIVE_SESSION_KEY, key);
+            await saveStateToCloud();
+
+            document.getElementById('signup-form').reset();
+            document.getElementById('password-strength-bar').style.width = '0%';
+            document.getElementById('password-strength-label').textContent = 'Enter a password';
+
+            launchMainApp();
+            triggerCelebration(`Empty account created for ${rawName}! 🎉`);
+        });
+
+        // LOGIN SUBMIT
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAuthMessage();
+
+            const rawName = document.getElementById('login-username').value.trim();
+            const pw = document.getElementById('login-password').value;
+            const key = rawName.toLowerCase();
+
+            const accountsMap = loadAccountsMap();
+            let accountData = accountsMap[key];
+
+            // Optional Firestore lookup if not yet in local map
+            if (!accountData && db && currentUser) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'kidspark_accounts', key);
+                    const snap = await getDoc(docRef);
+                    if (snap.exists()) {
+                        accountData = snap.data();
+                        accountsMap[key] = accountData;
+                        saveAccountsMap(accountsMap);
+                    }
+                } catch (err) {}
+            }
+
+            if (!accountData) {
+                showAuthMessage(`No explorer account found for "${rawName}". Check spelling or create a new account!`);
+                return;
+            }
+
+            if (accountData.auth?.passwordHash !== simpleHashPassword(pw)) {
+                showAuthMessage('Incorrect secret password! Please try again.');
+                return;
+            }
+
+            appState = accountData;
+            sessionStorage.setItem(ACTIVE_SESSION_KEY, key);
+            document.getElementById('login-form').reset();
+            launchMainApp();
+            showToast(`Welcome back, ${appState.profile.name}! 🌟`);
+        });
+
+        window.logoutAccount = () => {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            sessionStorage.removeItem(ACTIVE_SESSION_KEY);
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            renderSavedAccountsChips();
+            setAuthMode('login');
+            showToast('Logged out safely! 👋');
+        };
+
+        function launchMainApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            applyTheme(appState.profile.theme || 'indigo');
+            updateAiKeyStatusBadge();
+            currentTab = 'dashboard';
+            refreshAllUI();
+            switchTab('dashboard');
+        }
+
+        function applyTheme(theme) {
+            const hero = document.getElementById('hero-banner');
+            const gradients = {
+                indigo: 'from-indigo-600 via-purple-600 to-pink-500',
+                emerald: 'from-emerald-600 via-teal-600 to-cyan-500',
+                coral: 'from-rose-500 via-pink-600 to-amber-500',
+                sky: 'from-sky-500 via-blue-600 to-indigo-600'
+            };
+            hero.className = `rounded-3xl bg-gradient-to-r ${gradients[theme] || gradients.indigo} p-6 sm:p-7 text-white shadow-bubbly relative overflow-hidden`;
+        }
+
+        // -----------------------------------------------------------------
+        // GAMIFICATION: XP, LEVELS, STARS & BADGES
+        // -----------------------------------------------------------------
+        function awardRewards(starsEarned, xpEarned, reasonText) {
+            appState.stars += starsEarned;
+            appState.stats.totalStarsEarned += starsEarned;
+            appState.xp += xpEarned;
+
+            const todayStr = new Date().toDateString();
+            if (appState.lastActiveDate !== todayStr) {
+                appState.streak = (appState.streak || 0) + 1;
+                appState.lastActiveDate = todayStr;
+            }
+
+            const xpNeeded = appState.level * 100;
+            let leveledUp = false;
+            while (appState.xp >= appState.level * 100) {
+                appState.xp -= appState.level * 100;
+                appState.level += 1;
+                leveledUp = true;
+            }
+
+            checkBadges();
+            refreshAllUI();
+            saveStateToCloud();
+
+            if (leveledUp) {
+                triggerCelebration(`LEVEL UP! You reached Level ${appState.level}! 🏆`);
+            } else {
+                showToast(`+${starsEarned} ⭐ & +${xpEarned} XP — ${reasonText}`);
+            }
+        }
+
+        function checkBadges() {
+            BADGES_CATALOG.forEach(badge => {
+                if (!appState.unlockedBadges.includes(badge.id) && badge.check(appState)) {
+                    appState.unlockedBadges.push(badge.id);
+                    showToast(`🏅 New Badge Unlocked: ${badge.name}!`);
+                }
+            });
+        }
+
+        function triggerCelebration(message) {
+            if (message) showToast(message);
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 75,
+                    spread: 70,
+                    origin: { y: 0.65 }
+                });
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl font-bold text-sm flex items-center gap-2 border-2 border-amber-400';
+            el.innerHTML = `<span>✨</span><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.remove();
+            }, 3400);
+        }
+
+        // -----------------------------------------------------------------
+        // NAVIGATION TABS
+        // -----------------------------------------------------------------
+        window.switchTab = (tabName) => {
+            currentTab = tabName;
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`view-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-left transition ${
+                    isActive ? 'bg-indigo-600 text-white shadow-bubbly-indigo' : 'text-slate-600 hover:bg-slate-100'
+                }`;
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === 'sparky') return;
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('text-indigo-600', isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+            });
+
+            if (tabName === 'sparky') {
+                scrollChatToBottom();
+            }
+        };
+
+        // -----------------------------------------------------------------
+        // REFRESH ALL UI VIEWS
+        // -----------------------------------------------------------------
+        function refreshAllUI() {
+            if (!appState.profile) return;
+
+            document.getElementById('hud-avatar').textContent = appState.profile.avatar;
+            document.getElementById('hud-name').textContent = appState.profile.name;
+            document.getElementById('hud-grade-badge').textContent = appState.profile.grade;
+            document.getElementById('hud-level').textContent = appState.level;
+            const xpNext = appState.level * 100;
+            document.getElementById('hud-xp').textContent = appState.xp;
+            document.getElementById('hud-xp-next').textContent = xpNext;
+            document.getElementById('hud-xp-bar').style.width = `${Math.min(100, Math.round((appState.xp / xpNext) * 100))}%`;
+            document.getElementById('hud-stars').textContent = appState.stars;
+            document.getElementById('hud-streak').textContent = appState.streak;
+
+            const titles = ['Curious Cub', 'Star Scout', 'Knowledge Ninja', 'Brainiac Hero', 'Galaxy Master'];
+            document.getElementById('hud-title').textContent = titles[Math.min(titles.length - 1, Math.max(0, appState.level - 1))];
+
+            document.getElementById('dash-greeting-name').textContent = appState.profile.name;
+            document.getElementById('dash-date-badge').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+            const routineDone = appState.routines.filter(r => r.done).length;
+            const routineTotal = appState.routines.length;
+            const routinePct = routineTotal ? Math.round((routineDone / routineTotal) * 100) : 0;
+            document.getElementById('dash-routine-pct').textContent = `${routinePct}%`;
+            document.getElementById('dash-routine-done').textContent = routineDone;
+            document.getElementById('dash-routine-total').textContent = routineTotal;
+
+            const studyLeft = appState.studyTasks.filter(t => !t.done).length;
+            const studyDone = appState.studyTasks.filter(t => t.done).length;
+            document.getElementById('dash-study-count').textContent = studyLeft;
+            document.getElementById('dash-study-done').textContent = studyDone;
+            document.getElementById('dash-badge-count').textContent = `${appState.unlockedBadges.length}/${BADGES_CATALOG.length}`;
+
+            document.getElementById('sparky-grade-pill').textContent = `Tailored for ${appState.profile.grade}`;
+
+            renderDashboardPreviews();
+            renderRoutines();
+            renderStudyTasks();
+            renderSavedNotes();
+            renderChatHistory();
+            renderQuickChips();
+            renderRewardsAndShop();
+        }
+
+        function renderDashboardPreviews() {
+            const nextRoutines = appState.routines.filter(r => !r.done).slice(0, 3);
+            const rPreview = document.getElementById('dash-routine-preview');
+            if (appState.routines.length === 0) {
+                rPreview.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-2">
+                    <p class="text-xs font-bold text-slate-500">Your daily routine is empty right now.</p>
+                    <button onclick="openRoutineModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs">+ Add Your First Habit</button>
+                </div>`;
+            } else if (nextRoutines.length === 0) {
+                rPreview.innerHTML = `<div class="p-4 rounded-2xl bg-amber-50 text-amber-800 font-bold text-sm text-center">🎉 All daily habits completed! Superstar!</div>`;
+            } else {
+                rPreview.innerHTML = nextRoutines.map(r => `
+                    <div onclick="toggleRoutine('${r.id}')" class="cursor-pointer flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-amber-50 border border-slate-200 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">${r.icon}</span>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">${escapeHtml(r.title)}</div>
+                                <div class="text-xs font-bold text-slate-400">${escapeHtml(r.time)}</div>
+                            </div>
+                        </div>
+                        <span class="w-7 h-7 rounded-xl border-2 border-amber-400 flex items-center justify-center text-amber-500 hover:bg-amber-400 hover:text-white transition">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </span>
+                    </div>
+                `).join('');
+            }
+
+            const nextStudies = appState.studyTasks.filter(t => !t.done).slice(0, 3);
+            const sPreview = document.getElementById('dash-study-preview');
+            if (appState.studyTasks.length === 0) {
+                sPreview.innerHTML = `<div class="p-4 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 text-center space-y-2">
+                    <p class="text-xs font-bold text-slate-500">No homework missions yet.</p>
+                    <button onclick="openStudyModal()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs">+ Add a Study Mission</button>
+                </div>`;
+            } else if (nextStudies.length === 0) {
+                sPreview.innerHTML = `<div class="p-4 rounded-2xl bg-emerald-50 text-emerald-800 font-bold text-sm text-center">🏆 Zero homework left! Time to celebrate!</div>`;
+            } else {
+                sPreview.innerHTML = nextStudies.map(t => `
+                    <div onclick="toggleStudyTask('${t.id}')" class="cursor-pointer flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-emerald-50 border border-slate-200 transition">
+                        <div>
+                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700">${escapeHtml(t.subject)}</span>
+                            <div class="font-bold text-slate-800 text-sm mt-1">${escapeHtml(t.title)}</div>
+                        </div>
+                        <span class="w-7 h-7 rounded-xl border-2 border-emerald-400 flex items-center justify-center text-emerald-500 hover:bg-emerald-500 hover:text-white transition">
+                            <i class="fa-solid fa-check text-xs"></i>
+                        </span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // ROUTINE & HABIT TRACKER LOGIC
+        // -----------------------------------------------------------------
+        function renderRoutines() {
+            ['morning', 'afternoon', 'evening'].forEach(period => {
+                const container = document.getElementById(`routine-list-${period}`);
+                const items = appState.routines.filter(r => r.period === period);
+                if (items.length === 0) {
+                    container.innerHTML = `<div class="text-xs text-slate-400 font-bold text-center py-6 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+                        Empty! Tap "+ Add Habit" to create one here.
+                    </div>`;
+                    return;
+                }
+                container.innerHTML = items.map(item => `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border-2 transition ${item.done ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200/80 hover:border-amber-300'}">
+                        <button onclick="toggleRoutine('${item.id}')" class="flex items-center gap-3 text-left flex-1 min-w-0">
+                            <span class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${item.done ? 'bg-emerald-500 text-white' : 'bg-white border-2 border-slate-300'}">
+                                ${item.done ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                            </span>
+                            <span class="text-2xl shrink-0">${item.icon}</span>
+                            <div class="truncate">
+                                <div class="font-bold text-sm truncate ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.title)}</div>
+                                <div class="text-xs font-bold text-slate-400">${escapeHtml(item.time)}</div>
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="editRoutine('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600" title="Edit"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="deleteRoutine('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        window.toggleRoutine = (id) => {
+            const item = appState.routines.find(r => r.id === id);
+            if (!item) return;
+            item.done = !item.done;
+            if (item.done) {
+                triggerCelebration();
+                awardRewards(10, 20, `Completed "${item.title}"`);
+            } else {
+                refreshAllUI();
+                saveStateToCloud();
+            }
+        };
+
+        window.resetDailyRoutine = () => {
+            appState.routines.forEach(r => r.done = false);
+            refreshAllUI();
+            saveStateToCloud();
+            showToast('Routine reset for a fresh day! 🌅');
+        };
+
+        window.openRoutineModal = () => {
+            document.getElementById('routine-modal-title').textContent = 'Add Routine Habit 🌟';
+            document.getElementById('routine-edit-id').value = '';
+            document.getElementById('routine-title').value = '';
+            selectedRoutineIcon = '🪥';
+            renderRoutineIconPicker();
+            document.getElementById('routine-modal').classList.remove('hidden');
+            document.getElementById('routine-modal').classList.add('flex');
+        };
+
+        window.editRoutine = (id) => {
+            const item = appState.routines.find(r => r.id === id);
+            if (!item) return;
+            document.getElementById('routine-modal-title').textContent = 'Edit Routine Habit ✏️';
+            document.getElementById('routine-edit-id').value = item.id;
+            document.getElementById('routine-title').value = item.title;
+            document.getElementById('routine-period').value = item.period;
+            document.getElementById('routine-time').value = item.time;
+            selectedRoutineIcon = item.icon;
+            renderRoutineIconPicker();
+            document.getElementById('routine-modal').classList.remove('hidden');
+            document.getElementById('routine-modal').classList.add('flex');
+        };
+
+        window.deleteRoutine = (id) => {
+            appState.routines = appState.routines.filter(r => r.id !== id);
+            refreshAllUI();
+            saveStateToCloud();
+        };
+
+        function renderRoutineIconPicker() {
+            const box = document.getElementById('routine-icon-picker');
+            box.innerHTML = ROUTINE_ICONS.map(ic => `
+                <button type="button" onclick="selectedRoutineIcon='${ic}'; renderRoutineIconPicker()"
+                    class="text-xl p-2 rounded-xl border-2 ${selectedRoutineIcon === ic ? 'border-amber-400 bg-amber-100' : 'border-slate-200 bg-slate-50'}">
+                    ${ic}
+                </button>
+            `).join('');
+        }
+        window.renderRoutineIconPicker = renderRoutineIconPicker;
+
+        document.getElementById('routine-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('routine-edit-id').value;
+            const title = document.getElementById('routine-title').value.trim();
+            const period = document.getElementById('routine-period').value;
+            const time = document.getElementById('routine-time').value.trim() || 'Anytime';
+
+            if (editId) {
+                const existing = appState.routines.find(r => r.id === editId);
+                if (existing) {
+                    existing.title = title;
+                    existing.period = period;
+                    existing.time = time;
+                    existing.icon = selectedRoutineIcon;
+                }
+            } else {
+                appState.routines.push({
+                    id: 'r_' + Date.now(),
+                    title,
+                    period,
+                    time,
+                    icon: selectedRoutineIcon,
+                    done: false
+                });
+            }
+
+            closeModal('routine-modal');
+            refreshAllUI();
+            saveStateToCloud();
+            showToast('Routine saved! 🌟');
+        });
+
+        // -----------------------------------------------------------------
+        // STUDY PLANNER & HOMEWORK HUB + FOCUS TIMER
+        // -----------------------------------------------------------------
+        window.setSubjectFilter = (subj) => {
+            currentSubjectFilter = subj;
+            document.querySelectorAll('.subj-filter-btn').forEach(btn => {
+                const active = btn.dataset.subj === subj;
+                btn.className = `subj-filter-btn px-3 py-1.5 rounded-xl font-extrabold text-xs transition ${
+                    active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`;
+            });
+            renderStudyTasks();
+        };
+
+        function renderStudyTasks() {
+            const list = document.getElementById('study-tasks-list');
+            const filtered = currentSubjectFilter === 'All'
+                ? appState.studyTasks
+                : appState.studyTasks.filter(t => t.subject === currentSubjectFilter);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                    <div class="text-3xl mb-1">📚</div>
+                    <p class="font-bold text-slate-500 text-sm">No study missions here yet! Tap "+ New Study Mission" or ask Sparky AI to build a study plan.</p>
+                </div>`;
+                return;
+            }
+
+            const subjColors = {
+                Math: 'bg-blue-100 text-blue-700',
+                Science: 'bg-emerald-100 text-emerald-700',
+                Reading: 'bg-amber-100 text-amber-800',
+                Coding: 'bg-purple-100 text-purple-700',
+                Art: 'bg-pink-100 text-pink-700',
+                Other: 'bg-slate-200 text-slate-700'
+            };
+
+            const prioBadges = {
+                High: '🔥 Urgent',
+                Medium: '⚡ Normal',
+                Low: '🌱 Chill'
+            };
+
+            list.innerHTML = filtered.map(task => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border-2 transition ${task.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200 hover:border-indigo-300'}">
+                    <div class="flex items-start gap-3">
+                        <button onclick="toggleStudyTask('${task.id}')" class="mt-0.5 w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition ${task.done ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 hover:border-emerald-500'}">
+                            ${task.done ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                        </button>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg ${subjColors[task.subject] || subjColors.Other}">${escapeHtml(task.subject)}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">${prioBadges[task.priority] || '⚡ Normal'}</span>
+                                ${task.due ? `<span class="text-[11px] font-bold text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(task.due)}</span>` : ''}
+                            </div>
+                            <div class="font-bold text-base ${task.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(task.title)}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                        ${!task.done ? `<button onclick="askSparkyAboutTask('${escapeHtml(task.title).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-700 font-extrabold text-xs transition">
+                            🤖 Ask Sparky
+                        </button>` : ''}
+                        <button onclick="deleteStudyTask('${task.id}')" class="p-2 text-slate-400 hover:text-rose-600" title="Remove">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.toggleStudyTask = (id) => {
+            const task = appState.studyTasks.find(t => t.id === id);
+            if (!task) return;
+            task.done = !task.done;
+            if (task.done) {
+                appState.stats.studyCompleted += 1;
+                triggerCelebration();
+                awardRewards(25, 40, `Completed "${task.title}"`);
+            } else {
+                refreshAllUI();
+                saveStateToCloud();
+            }
+        };
+
+        window.deleteStudyTask = (id) => {
+            appState.studyTasks = appState.studyTasks.filter(t => t.id !== id);
+            refreshAllUI();
+            saveStateToCloud();
+        };
+
+        window.openStudyModal = () => {
+            document.getElementById('study-title').value = '';
+            document.getElementById('study-due').value = new Date().toISOString().split('T')[0];
+            document.getElementById('study-modal').classList.remove('hidden');
+            document.getElementById('study-modal').classList.add('flex');
+        };
+
+        document.getElementById('study-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('study-title').value.trim();
+            const subject = document.getElementById('study-subject').value;
+            const priority = document.getElementById('study-priority').value;
+            const due = document.getElementById('study-due').value;
+
+            appState.studyTasks.unshift({
+                id: 's_' + Date.now(),
+                title,
+                subject,
+                priority,
+                due,
+                done: false
+            });
+
+            closeModal('study-modal');
+            refreshAllUI();
+            saveStateToCloud();
+            showToast('Study mission added! 📚');
+        });
+
+        // Pomodoro Focus Timer Logic
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+        }
+
+        window.setTimerPreset = (minutes, label) => {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSeconds = minutes * 60;
+            timerInitialSeconds = minutes * 60;
+            document.getElementById('timer-mode-label').textContent = label;
+            document.getElementById('timer-status').textContent = 'Ready';
+            document.getElementById('timer-toggle-btn').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Start';
+            updateTimerDisplay();
+        };
+
+        window.toggleTimer = () => {
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                document.getElementById('timer-status').textContent = 'Paused';
+                document.getElementById('timer-toggle-btn').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Resume';
+            } else {
+                isTimerRunning = true;
+                document.getElementById('timer-status').textContent = 'Focusing...';
+                document.getElementById('timer-toggle-btn').innerHTML = '<i class="fa-solid fa-pause mr-1"></i> Pause';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        document.getElementById('timer-status').textContent = 'Blast Off! 🎉';
+                        document.getElementById('timer-toggle-btn').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Start';
+                        triggerCelebration();
+                        awardRewards(15, 30, 'Completed Focus Timer session!');
+                    }
+                }, 1000);
+            }
+        };
+
+        window.resetTimer = () => {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSeconds = timerInitialSeconds;
+            document.getElementById('timer-status').textContent = 'Ready';
+            document.getElementById('timer-toggle-btn').innerHTML = '<i class="fa-solid fa-play mr-1"></i> Start';
+            updateTimerDisplay();
+        };
+
+        function renderSavedNotes() {
+            const container = document.getElementById('saved-notes-list');
+            if (!appState.savedNotes || appState.savedNotes.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 font-bold">No saved notes yet! Click "Save Note" on any Sparky AI answer.</p>`;
+                return;
+            }
+            container.innerHTML = appState.savedNotes.map((note, idx) => `
+                <div class="p-3 rounded-2xl bg-purple-50 border border-purple-200 text-xs relative">
+                    <button onclick="deleteSavedNote(${idx})" class="absolute top-2 right-2 text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+                    <div class="font-extrabold text-purple-800 mb-1">✨ Sparky Note #${idx + 1}</div>
+                    <div class="text-slate-700 font-semibold line-clamp-4">${escapeHtml(note)}</div>
+                </div>
+            `).join('');
+        }
+
+        window.deleteSavedNote = (idx) => {
+            appState.savedNotes.splice(idx, 1);
+            renderSavedNotes();
+            saveStateToCloud();
+        };
+
+        // -----------------------------------------------------------------
+        // SPARKY AI SUPER LEARNING COMPANION
+        // -----------------------------------------------------------------
+        function getSavedGeminiKey() {
+            try {
+                return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function updateAiKeyStatusBadge() {
+            const label = document.getElementById('ai-key-status-label');
+            if (!label) return;
+            const hasKey = getSavedGeminiKey().length > 10;
+            label.textContent = hasKey ? 'Sparky Brain: Cloud + Built-In' : 'Sparky Brain: Built-In';
+        }
+
+        window.openAiKeyModal = () => {
+            const inp = document.getElementById('gemini-api-key-input');
+            if (inp) inp.value = getSavedGeminiKey();
+            document.getElementById('ai-key-modal').classList.remove('hidden');
+            document.getElementById('ai-key-modal').classList.add('flex');
+        };
+
+        window.clearCustomGeminiKey = () => {
+            try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+            updateAiKeyStatusBadge();
+            closeModal('ai-key-modal');
+            showToast('Switched to Sparky Built-In AI Brain! 🤖');
+        };
+
+        document.getElementById('ai-key-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('gemini-api-key-input').value.trim();
+            try {
+                if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+                else localStorage.removeItem(GEMINI_KEY_STORAGE);
+            } catch (err) {}
+            updateAiKeyStatusBadge();
+            closeModal('ai-key-modal');
+            showToast(val ? 'Cloud AI Key saved! 🚀' : 'Using Sparky Built-In Brain! 🤖');
+        });
+
+        window.selectAiMode = (mode) => {
+            currentAiMode = mode;
+            document.querySelectorAll('.ai-mode-pill').forEach(btn => {
+                const isSelected = btn.dataset.mode === mode;
+                btn.className = `ai-mode-pill shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-xs flex items-center gap-1.5 transition ${
+                    isSelected ? 'bg-amber-300 text-slate-900 shadow-sm' : 'bg-white/15 hover:bg-white/25 text-white'
+                }`;
+            });
+            renderQuickChips();
+        };
+
+        function renderQuickChips() {
+            const chipsBox = document.getElementById('sparky-quick-chips');
+            const modeConfig = SPARKY_MODES[currentAiMode];
+            chipsBox.innerHTML = modeConfig.chips.map(chip => `
+                <button type="button" onclick="sendPromptToSparky('${chip.replace(/'/g, "\\'")}')"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 font-bold text-xs transition">
+                    ${escapeHtml(chip)}
+                </button>
+            `).join('');
+        }
+
+        window.launchSparkyMode = (mode, starterPrompt) => {
+            switchTab('sparky');
+            selectAiMode(mode);
+            if (starterPrompt) {
+                sendPromptToSparky(starterPrompt);
+            }
+        };
+
+        window.askSparkyAboutTask = (taskTitle) => {
+            switchTab('sparky');
+            selectAiMode('homework');
+            sendPromptToSparky(`Can you help me get started on my homework mission: "${taskTitle}"?`);
+        };
+
+        window.clearChatHistory = () => {
+            appState.chatHistory = [];
+            renderChatHistory();
+            saveStateToCloud();
+            showToast('Chat cleared! Ready for a new question. 🤖');
+        };
+
+        document.getElementById('sparky-chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('sparky-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            sendPromptToSparky(text);
+        });
+
+        window.sendPromptToSparky = async (userText) => {
+            const sendBtn = document.getElementById('sparky-send-btn');
+            sendBtn.disabled = true;
+            sendBtn.classList.add('opacity-60');
+
+            appState.chatHistory.push({ role: 'user', text: userText });
+            appState.stats.aiQuestions += 1;
+            checkBadges();
+            renderChatHistory();
+            scrollChatToBottom();
+
+            const typingId = 'typing-' + Date.now();
+            const chatBox = document.getElementById('sparky-chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = typingId;
+            typingDiv.className = 'flex items-start gap-3';
+            typingDiv.innerHTML = `
+                <div class="w-9 h-9 rounded-2xl bg-amber-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                <div class="bg-white border-2 border-purple-100 rounded-2xl rounded-tl-none px-4 py-3 shadow-xs text-sm font-bold text-purple-700 flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles animate-spin"></i>
+                    <span>Sparky is thinking...</span>
+                </div>
+            `;
+            chatBox.appendChild(typingDiv);
+            scrollChatToBottom();
+
+            const grade = appState.profile?.grade || 'Grades 4-6';
+            const modeCfg = SPARKY_MODES[currentAiMode];
+            const isStructuredJson = (currentAiMode === 'quiz' || currentAiMode === 'planner');
+
+            try {
+                const responseText = await callSparkyBrain(userText, modeCfg.systemPrompt(grade), isStructuredJson, currentAiMode, grade);
+                document.getElementById(typingId)?.remove();
+
+                if (currentAiMode === 'quiz') {
+                    const quizObj = JSON.parse(extractJsonObject(responseText));
+                    appState.chatHistory.push({
+                        role: 'model',
+                        mode: 'quiz',
+                        quizData: quizObj,
+                        answeredIndex: null
+                    });
+                } else if (currentAiMode === 'planner') {
+                    const planObj = JSON.parse(extractJsonObject(responseText));
+                    appState.chatHistory.push({
+                        role: 'model',
+                        mode: 'planner',
+                        planData: planObj,
+                        added: false
+                    });
+                } else {
+                    appState.chatHistory.push({
+                        role: 'model',
+                        mode: currentAiMode,
+                        text: responseText
+                    });
+                }
+
+                awardRewards(5, 10, 'Explored with Sparky AI!');
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                const fallbackRaw = generateLocalSparkyResponse(userText, currentAiMode, grade);
+                if (currentAiMode === 'quiz') {
+                    appState.chatHistory.push({
+                        role: 'model',
+                        mode: 'quiz',
+                        quizData: JSON.parse(fallbackRaw),
+                        answeredIndex: null
+                    });
+                } else if (currentAiMode === 'planner') {
+                    appState.chatHistory.push({
+                        role: 'model',
+                        mode: 'planner',
+                        planData: JSON.parse(fallbackRaw),
+                        added: false
+                    });
+                } else {
+                    appState.chatHistory.push({
+                        role: 'model',
+                        mode: currentAiMode,
+                        text: fallbackRaw
+                    });
+                }
+                awardRewards(5, 10, 'Explored with Sparky AI!');
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.classList.remove('opacity-60');
+                saveStateToCloud();
+                scrollChatToBottom();
+            }
+        };
+
+        function extractJsonObject(rawText) {
+            if (!rawText) return '{}';
+            const trimmed = rawText.trim().replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+            const firstBrace = trimmed.indexOf('{');
+            const lastBrace = trimmed.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+                return trimmed.slice(firstBrace, lastBrace + 1);
+            }
+            return trimmed;
+        }
+
+        async function callSparkyBrain(userQuery, systemInstruction, expectJson = false, mode = 'homework', grade = 'Grades 4-6') {
+            const apiKey = getSavedGeminiKey();
+
+            if (!apiKey) {
+                await new Promise(r => setTimeout(r, 380));
+                return generateLocalSparkyResponse(userQuery, mode, grade);
+            }
+
+            const recentTurns = appState.chatHistory.slice(-6).map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text || JSON.stringify(m.quizData || m.planData || '') }]
+            }));
+
+            const payload = {
+                contents: recentTurns,
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                }
+            };
+
+            if (expectJson) {
+                payload.generationConfig = {
+                    responseMimeType: "application/json"
+                };
+            }
+
+            const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+            for (const modelName of modelsToTry) {
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return text;
+                } catch (error) {
+                    // Try next model or fall back to built-in engine
+                }
+            }
+
+            return generateLocalSparkyResponse(userQuery, mode, grade);
+        }
+
+        function renderChatHistory() {
+            const chatBox = document.getElementById('sparky-chat-messages');
+            if (!appState.chatHistory || appState.chatHistory.length === 0) {
+                chatBox.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center p-6">
+                        <div class="w-16 h-16 rounded-3xl bg-amber-300 text-3xl flex items-center justify-center shadow-sm mb-3 animate-float">🤖</div>
+                        <h3 class="font-display font-bold text-xl text-slate-800">Sparky AI Chat Is Ready!</h3>
+                        <p class="text-sm font-bold text-slate-500 max-w-md mt-1">
+                            Your chat starts clean for every new account. Pick a mode above, tap a quick question chip, or type your own question below!
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            chatBox.innerHTML = appState.chatHistory.map((msg, idx) => {
+                if (msg.role === 'user') {
+                    return `
+                        <div class="flex items-start justify-end gap-2.5">
+                            <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-[82%] shadow-xs font-bold text-sm sm:text-base">
+                                ${escapeHtml(msg.text)}
+                            </div>
+                            <div class="w-9 h-9 rounded-2xl bg-indigo-100 flex items-center justify-center text-lg shrink-0">
+                                ${appState.profile?.avatar || '🦊'}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (msg.mode === 'quiz' && msg.quizData) {
+                    const q = msg.quizData;
+                    const answered = msg.answeredIndex !== null && msg.answeredIndex !== undefined;
+                    return `
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-amber-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                            <div class="bg-white border-2 border-emerald-200 rounded-2xl rounded-tl-none p-4 max-w-[88%] shadow-xs space-y-3">
+                                <div class="text-xs font-extrabold uppercase text-emerald-600">🎯 Sparky Quiz Challenge</div>
+                                <p class="text-sm font-bold text-slate-600">${escapeHtml(q.intro)}</p>
+                                <div class="font-display font-bold text-base sm:text-lg text-slate-800">${escapeHtml(q.question)}</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    ${q.options.map((opt, oIdx) => {
+                                        let btnClass = 'bg-slate-50 hover:bg-indigo-50 border-slate-200 text-slate-800';
+                                        if (answered) {
+                                            if (oIdx === q.correctIndex) btnClass = 'bg-emerald-500 border-emerald-600 text-white';
+                                            else if (oIdx === msg.answeredIndex) btnClass = 'bg-rose-500 border-rose-600 text-white';
+                                            else btnClass = 'bg-slate-100 border-slate-200 text-slate-400';
+                                        }
+                                        return `
+                                            <button ${answered ? 'disabled' : ''} onclick="answerSparkyQuiz(${idx}, ${oIdx})"
+                                                class="p-3 rounded-xl border-2 text-left font-bold text-sm transition ${btnClass}">
+                                                ${escapeHtml(opt)}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${answered ? `
+                                    <div class="p-3 rounded-xl ${msg.answeredIndex === q.correctIndex ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'} text-xs font-bold">
+                                        ${msg.answeredIndex === q.correctIndex ? '🎉 Spot on! +15 Bonus Stars! ' : '💡 Nice try! '} ${escapeHtml(q.explanation)}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (msg.mode === 'planner' && msg.planData) {
+                    const p = msg.planData;
+                    return `
+                        <div class="flex items-start gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-amber-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                            <div class="bg-white border-2 border-sky-200 rounded-2xl rounded-tl-none p-4 max-w-[88%] shadow-xs space-y-3">
+                                <div class="text-xs font-extrabold uppercase text-sky-600">🗓️ Sparky Study Plan</div>
+                                <p class="text-sm font-bold text-slate-700">${escapeHtml(p.message)}</p>
+                                <ul class="space-y-1.5">
+                                    ${p.tasks.map(t => `<li class="flex items-center gap-2 text-sm font-bold text-slate-800 bg-sky-50 px-3 py-2 rounded-xl"><span>✅</span><span>${escapeHtml(t)}</span></li>`).join('')}
+                                </ul>
+                                <button ${msg.added ? 'disabled' : ''} onclick="importSparkyPlan(${idx})"
+                                    class="px-4 py-2 rounded-xl font-extrabold text-xs transition ${msg.added ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-500 hover:bg-sky-600 text-white shadow-sm'}">
+                                    ${msg.added ? '✔ Added to Your Study Hub!' : '+ Add All Steps to Study Hub'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-amber-300 flex items-center justify-center text-lg shrink-0">🤖</div>
+                        <div class="bg-white border-2 border-purple-100 rounded-2xl rounded-tl-none p-4 max-w-[88%] shadow-xs">
+                            <div class="ai-prose text-sm sm:text-base text-slate-700 font-semibold">
+                                ${formatRichText(msg.text || '')}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-100">
+                                <button onclick="saveSparkyNote(${idx})" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 font-extrabold text-xs transition">
+                                    📌 Save Note
+                                </button>
+                                <button onclick="turnMessageIntoTask(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-extrabold text-xs transition">
+                                    ➕ Turn into Task
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.answerSparkyQuiz = (msgIdx, optionIdx) => {
+            const msg = appState.chatHistory[msgIdx];
+            if (!msg || msg.answeredIndex !== null) return;
+            msg.answeredIndex = optionIdx;
+            if (optionIdx === msg.quizData.correctIndex) {
+                appState.stats.quizzesWon += 1;
+                triggerCelebration();
+                awardRewards(15, 25, 'Quiz Correct Answer!');
+            } else {
+                renderChatHistory();
+                saveStateToCloud();
+            }
+        };
+
+        window.importSparkyPlan = (msgIdx) => {
+            const msg = appState.chatHistory[msgIdx];
+            if (!msg || !msg.planData || msg.added) return;
+            msg.added = true;
+            const today = new Date().toISOString().split('T')[0];
+            msg.planData.tasks.forEach((taskTitle, i) => {
+                appState.studyTasks.unshift({
+                    id: 'sp_' + Date.now() + '_' + i,
+                    title: taskTitle,
+                    subject: msg.planData.subject || 'Other',
+                    priority: 'Medium',
+                    due: today,
+                    done: false
+                });
+            });
+            refreshAllUI();
+            saveStateToCloud();
+            showToast(`Added ${msg.planData.tasks.length} tasks to your Study Hub! 🚀`);
+        };
+
+        window.saveSparkyNote = (msgIdx) => {
+            const msg = appState.chatHistory[msgIdx];
+            if (!msg || !msg.text) return;
+            appState.savedNotes.unshift(msg.text);
+            renderSavedNotes();
+            saveStateToCloud();
+            showToast('Saved to your Study Hub Notes! 📌');
+        };
+
+        window.turnMessageIntoTask = (msgIdx) => {
+            const msg = appState.chatHistory[msgIdx];
+            if (!msg || !msg.text) return;
+            const shortTitle = msg.text.replace(/[#*`]/g, '').split('\n')[0].slice(0, 60);
+            appState.studyTasks.unshift({
+                id: 'st_' + Date.now(),
+                title: `Review: ${shortTitle}...`,
+                subject: 'Other',
+                priority: 'Medium',
+                due: new Date().toISOString().split('T')[0],
+                done: false
+            });
+            refreshAllUI();
+            saveStateToCloud();
+            showToast('Added to Study Hub! 📚');
+        };
+
+        function scrollChatToBottom() {
+            const chatBox = document.getElementById('sparky-chat-messages');
+            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // -----------------------------------------------------------------
+        // REWARDS, BADGES & STICKER SHOP LOGIC
+        // -----------------------------------------------------------------
+        function renderRewardsAndShop() {
+            document.getElementById('shop-star-balance').textContent = `${appState.stars} Stars`;
+
+            const badgesGrid = document.getElementById('badges-grid');
+            badgesGrid.innerHTML = BADGES_CATALOG.map(b => {
+                const unlocked = appState.unlockedBadges.includes(b.id);
+                return `
+                    <div class="p-4 rounded-2xl border-2 text-center transition ${unlocked ? 'bg-amber-50 border-amber-300 shadow-xs' : 'bg-slate-50 border-slate-200 opacity-60 grayscale'}">
+                        <div class="text-4xl mb-2">${b.icon}</div>
+                        <div class="font-display font-bold text-sm text-slate-800">${b.name}</div>
+                        <div class="text-[11px] font-bold text-slate-500 mt-0.5">${b.desc}</div>
+                        <div class="mt-2 inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${unlocked ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}">
+                            ${unlocked ? 'Unlocked!' : 'Locked'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const shopGrid = document.getElementById('shop-grid');
+            shopGrid.innerHTML = SHOP_ITEMS.map(item => {
+                const owned = appState.ownedItems.includes(item.id);
+                const canAfford = appState.stars >= item.cost;
+                return `
+                    <div class="p-4 rounded-2xl border-2 flex flex-col items-center text-center transition ${owned ? 'bg-indigo-50/70 border-indigo-300' : 'bg-white border-slate-200'}">
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full mb-2 ${item.type === 'avatar' ? 'bg-purple-100 text-purple-700' : 'bg-amber-100 text-amber-800'}">
+                            ${item.type === 'avatar' ? 'Profile Avatar' : 'Collectible Sticker'}
+                        </span>
+                        <div class="text-5xl my-2">${item.emoji}</div>
+                        <div class="font-display font-bold text-base text-slate-800 mb-3">${item.name}</div>
+                        ${owned ? `
+                            <button onclick="${item.type === 'avatar' ? `equipShopAvatar('${item.emoji}')` : ''}"
+                                class="mt-auto w-full py-2 rounded-xl font-extrabold text-xs ${item.type === 'avatar' ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-emerald-100 text-emerald-700 cursor-default'}">
+                                ${item.type === 'avatar' ? (appState.profile.avatar === item.emoji ? '✔ Equipped' : 'Equip Avatar') : '✔ Collected'}
+                            </button>
+                        ` : `
+                            <button onclick="buyShopItem('${item.id}')" ${!canAfford ? 'disabled' : ''}
+                                class="mt-auto w-full py-2.5 rounded-xl font-display font-bold text-sm transition ${canAfford ? 'bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-bubbly-amber btn-bubbly' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+                                ⭐ ${item.cost} Stars
+                            </button>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.buyShopItem = (itemId) => {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item || appState.ownedItems.includes(item.id)) return;
+            if (appState.stars < item.cost) {
+                showToast('Keep completing tasks to earn more Stars! ⭐');
+                return;
+            }
+            appState.stars -= item.cost;
+            appState.ownedItems.push(item.id);
+            if (item.type === 'avatar') {
+                appState.profile.avatar = item.emoji;
+            }
+            triggerCelebration(`Unlocked ${item.name}! 🎉`);
+            refreshAllUI();
+            saveStateToCloud();
+        };
+
+        window.equipShopAvatar = (emoji) => {
+            appState.profile.avatar = emoji;
+            refreshAllUI();
+            saveStateToCloud();
+            showToast(`Equipped ${emoji} avatar!`);
+        };
+
+        // -----------------------------------------------------------------
+        // UTILITY HELPERS
+        // -----------------------------------------------------------------
+        window.closeModal = (id) => {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatRichText(raw) {
+            let safe = escapeHtml(raw);
+            safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+            const lines = safe.split('\n');
+            let html = '';
+            let inList = false;
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                    if (!inList) { html += '<ul>'; inList = true; }
+                    html += `<li>${trimmed.substring(2)}</li>`;
+                } else {
+                    if (inList) { html += '</ul>'; inList = false; }
+                    if (trimmed.startsWith('### ')) {
+                        html += `<h3>${trimmed.substring(4)}</h3>`;
+                    } else if (trimmed.length > 0) {
+                        html += `<p>${trimmed}</p>`;
+                    }
+                }
+            });
+            if (inList) html += '</ul>';
+            return html;
+        }
+
+        // Boot App
+        initFirebaseAndLoad();
+    </script>
+</body>
+</html>
