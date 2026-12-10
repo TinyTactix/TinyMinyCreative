@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinyTrack — Personal Finance, Expenses & Assets</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean fintech look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.6);
+        }
+        .tab-active {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .dark .tab-active {
+            background-color: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+        }
+        body {
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== 1. UPFRONT AUTHENTICATION GATE ==================== -->
+    <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-indigo-50/50 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden">
+
+            <!-- Left Brand & Feature Showcase Panel -->
+            <div class="lg:col-span-2 bg-gradient-to-br from-brand-600 via-brand-700 to-violet-800 p-7 sm:p-9 text-white flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -left-10 top-20 w-36 h-36 rounded-full bg-indigo-400/20 blur-xl"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shadow-lg">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-extrabold text-2xl tracking-tight leading-none">Tiny<span class="text-brand-200">Track</span></h1>
+                            <p class="text-xs text-brand-100/80 mt-1">Wealth & Expense OS</p>
+                        </div>
+                    </div>
+
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl leading-tight mb-3">Your personal wealth command center.</h2>
+                    <p class="text-xs sm:text-sm text-brand-100/90 leading-relaxed">
+                        Every new account starts as a clean zero-data workspace. Track accounts, cashflow, investments, budgets, and goals with complete isolation.
+                    </p>
+                </div>
+
+                <div class="relative z-10 space-y-3 mt-8 pt-6 border-t border-white/15 text-xs text-brand-100">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+                        <span>6-digit OTP verification for account security</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="layers" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                        <span>Isolated per-user workspaces with zero pre-filled items</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="hard-drive" class="w-4 h-4 text-sky-300 shrink-0"></i>
+                        <span>Local browser storage with CSV & JSON export</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Auth Forms Panel -->
+            <div class="lg:col-span-3 p-6 sm:p-9 flex flex-col justify-center">
+                <!-- Auth Mode Switcher -->
+                <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-6">
+                    <button type="button" id="tab-signup-btn" onclick="switchAuthTab('signup')" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-xs transition cursor-pointer">
+                        Create Account
+                    </button>
+                    <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer">
+                        Sign In
+                    </button>
+                </div>
+
+                <!-- REGISTRATION FORM -->
+                <form id="form-signup" onsubmit="initiateSignup(event)" class="space-y-4">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">Create your TinyTrack account</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Starts completely blank: 0 accounts, 0 transactions, 0 assets, 0 budgets, 0 goals.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Full Name</label>
+                            <input type="text" id="reg-name" required placeholder="e.g., Riya Mehta" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="riya@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Account Tier</label>
+                            <select id="reg-tier" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                                <option value="Personal">Personal</option>
+                                <option value="Business">Business</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Default Currency</label>
+                            <select id="reg-currency" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                                <option value="INR">INR (₹)</option>
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="JPY">JPY (¥)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" id="reg-password" oninput="validatePasswordLive(this.value)" required placeholder="Create a strong password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Toggle password visibility">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <!-- Live Strong Password Rules -->
+                        <div class="grid grid-cols-2 gap-1.5 mt-2.5 text-[11px]">
+                            <div id="rule-len" class="flex items-center gap-1.5 text-slate-400">
+                                <i data-lucide="circle" class="w-3 h-3"></i><span>8+ characters</span>
+                            </div>
+                            <div id="rule-upper" class="flex items-center gap-1.5 text-slate-400">
+                                <i data-lucide="circle" class="w-3 h-3"></i><span>1 uppercase letter</span>
+                            </div>
+                            <div id="rule-lower" class="flex items-center gap-1.5 text-slate-400">
+                                <i data-lucide="circle" class="w-3 h-3"></i><span>1 lowercase letter</span>
+                            </div>
+                            <div id="rule-num" class="flex items-center gap-1.5 text-slate-400">
+                                <i data-lucide="circle" class="w-3 h-3"></i><span>1 number</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="signup-error" class="text-xs font-semibold text-rose-600 hidden"></p>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <span>Continue to 6-Digit OTP</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- 6-DIGIT SIGNUP OTP VERIFICATION STEP -->
+                <div id="form-signup-otp" class="hidden space-y-5">
+                    <div>
+                        <button type="button" onclick="cancelSignupOtp()" class="text-xs font-semibold text-slate-500 hover:text-brand-600 flex items-center gap-1 mb-3 cursor-pointer">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <span>Back to registration</span>
+                        </button>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">6-Digit OTP Verification</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Enter the verification code generated for <span id="otp-target-email" class="font-semibold text-slate-800 dark:text-slate-200"></span>.</p>
+                    </div>
+
+                    <!-- OTP Display Box + Auto-fill Helper -->
+                    <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-brand-600 text-white shrink-0">
+                                <i data-lucide="key-round" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300">Your One-Time Code</p>
+                                <p id="simulated-signup-otp" class="font-display font-extrabold text-xl tracking-[0.25em] text-brand-900 dark:text-white">000000</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="autofillSignupOtp()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-brand-200 dark:border-slate-700 text-xs font-semibold text-brand-600 dark:text-brand-400 hover:bg-brand-50 transition cursor-pointer shrink-0">
+                            Auto-fill OTP
+                        </button>
+                    </div>
+
+                    <form onsubmit="verifySignupOtp(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Enter 6-Digit OTP</label>
+                            <input type="text" id="signup-otp-input" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-display font-extrabold text-2xl text-center tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <p id="signup-otp-error" class="text-xs font-semibold text-rose-600 hidden"></p>
+                        <div class="flex items-center justify-between text-xs">
+                            <button type="button" onclick="resendSignupOtp()" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">Regenerate OTP</button>
+                            <span class="text-slate-400">Blank workspace on completion</span>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Verify & Create Account</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- SIGN IN FORM -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-4">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">Sign in to TinyTrack</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Access your isolated personal or business finance workspace.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="Enter your registered email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" id="login-password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer" aria-label="Toggle password visibility">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="login-error" class="text-xs font-semibold text-rose-600 hidden"></p>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <span>Sign In</span>
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Quick-Switch Pills for Already-Registered Local Accounts -->
+                    <div id="saved-profiles-section" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Registered Local Accounts (Quick Fill)</p>
+                        <div id="saved-profiles-list" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto"></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. MAIN TINYTRACK APPLICATION SHELL ==================== -->
+    <div id="app-shell" class="min-h-screen hidden flex-col lg:flex-row">
+
+        <!-- Mobile Header -->
+        <header class="lg:hidden sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-lg tracking-tight leading-none">Tiny<span class="text-brand-600 dark:text-brand-400">Track</span></span>
+                    <p id="mobile-header-user" class="text-[10px] text-slate-400 truncate max-w-[140px]">User</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="openTransactionModal()" class="p-2 rounded-xl bg-brand-600 text-white shadow-sm hover:bg-brand-700 transition cursor-pointer" aria-label="Add Transaction">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+                <button onclick="logoutUser()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 transition cursor-pointer" aria-label="Sign Out">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+                <button onclick="toggleMobileSidebar()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Menu">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sidebar Backdrop (Mobile) -->
+        <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 overflow-y-auto">
+            <div>
+                <!-- Brand Logo -->
+                <div class="p-5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-display font-extrabold text-xl tracking-tight leading-none">Tiny<span class="text-brand-600 dark:text-brand-400">Track</span></h1>
+                            <p class="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1">Wealth & Expense OS</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Active User Profile Card -->
+                <div class="mx-4 mb-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70">
+                    <div class="flex items-center gap-2.5">
+                        <div id="sidebar-user-avatar" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+                            U
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <p id="sidebar-user-name" class="text-xs font-bold text-slate-900 dark:text-white truncate">User Name</p>
+                                <span id="sidebar-user-tier" class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 shrink-0">Personal</span>
+                            </div>
+                            <p id="sidebar-user-email" class="text-[11px] text-slate-400 truncate">user@example.com</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutUser()" class="mt-2.5 w-full py-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-300 dark:hover:border-rose-500/40 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="px-4 mb-4">
+                    <button onclick="openTransactionModal()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-brand-600/20 transition cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>New Transaction</span>
+                    </button>
+                </div>
+
+                <!-- Nav Links -->
+                <nav class="px-3 space-y-1">
+                    <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('accounts')" data-nav="accounts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer">
+                        <i data-lucide="landmark" class="w-4 h-4"></i>
+                        <span>Accounts & Cards</span>
+                    </button>
+                    <button onclick="switchTab('transactions')" data-nav="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        <span>Transactions</span>
+                    </button>
+                    <button onclick="switchTab('assets')" data-nav="assets" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer">
+                        <i data-lucide="gem" class="w-4 h-4"></i>
+                        <span>Assets & Net Worth</span>
+                    </button>
+                    <button onclick="switchTab('budgets')" data-nav="budgets" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer">
+                        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+                        <span>Budgets & Goals</span>
+                    </button>
+                    <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition cursor-pointer">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <span>Data & Settings</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer: Currency & Theme -->
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div class="flex items-center justify-between bg-slate-100 dark:bg-slate-800/80 p-2 rounded-xl">
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 pl-1">Currency</span>
+                    <select id="sidebar-currency-select" onchange="changeCurrency(this.value)" class="bg-white dark:bg-slate-900 text-xs font-semibold rounded-lg px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="JPY">JPY (¥)</option>
+                    </select>
+                </div>
+                <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-brand-500"></i>
+                        <span id="theme-label">Dark Mode</span>
+                    </span>
+                    <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700">Switch</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 min-w-0 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+
+            <!-- Top Context Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="page-title" class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">Financial Overview</h2>
+                        <span id="top-user-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 border border-brand-200/70 dark:border-brand-500/30">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                            <span id="top-user-label">User • Personal</span>
+                        </span>
+                    </div>
+                    <p id="page-subtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">Here's your complete wealth and cashflow snapshot.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                    <div class="hidden sm:flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 shadow-2xs">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-brand-500"></i>
+                        <span id="current-month-badge">December 2026</span>
+                    </div>
+                    <button onclick="openTransactionModal('transfer')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                        <i data-lucide="repeat" class="w-3.5 h-3.5 text-brand-500"></i>
+                        <span>Transfer</span>
+                    </button>
+                    <button onclick="openTransactionModal('expense')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-brand-600 hover:bg-slate-800 dark:hover:bg-brand-700 text-xs font-semibold text-white flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add Entry</span>
+                    </button>
+                    <button onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer" title="Sign Out">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">Sign Out</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+            <section id="view-dashboard" class="space-y-6">
+                <!-- KPI Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Net Worth -->
+                    <div class="bg-gradient-to-br from-brand-600 via-brand-700 to-violet-800 rounded-2xl p-5 text-white shadow-lg shadow-brand-600/15 relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-medium uppercase tracking-wider text-brand-100">Total Net Worth</span>
+                            <div class="p-2 rounded-xl bg-white/15">
+                                <i data-lucide="trending-up" class="w-4 h-4 text-white"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-net-worth" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">₹0</div>
+                        <p id="kpi-net-worth-sub" class="text-xs text-brand-100/90 mt-2 flex items-center gap-1">
+                            <span>Accounts + Assets - Liabilities</span>
+                        </p>
+                    </div>
+
+                    <!-- Liquid Cash / Accounts -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Liquid Balance</span>
+                            <div class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-liquid-balance" class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-white">₹0</div>
+                        <p id="kpi-accounts-count" class="text-xs text-slate-500 dark:text-slate-400 mt-2">Across 0 active accounts</p>
+                    </div>
+
+                    <!-- Monthly Income -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Monthly Income</span>
+                            <div class="p-2 rounded-xl bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-monthly-income" class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-emerald-600 dark:text-emerald-400">₹0</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">This month's inflows</p>
+                    </div>
+
+                    <!-- Monthly Expenses -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Monthly Expenses</span>
+                            <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="kpi-monthly-expense" class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-rose-600 dark:text-rose-400">₹0</div>
+                        <p id="kpi-savings-rate" class="text-xs text-slate-500 dark:text-slate-400 mt-2">Savings rate: 0%</p>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- 6-Month Cashflow Chart -->
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Income vs. Expenses Trend</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">6-month cashflow comparison</p>
+                            </div>
+                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Last 6 Months</span>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="cashflowChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Category Spending Doughnut -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Spending by Category</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Current month expense distribution</p>
+                        </div>
+                        <div class="relative h-52 w-full my-3 flex items-center justify-center">
+                            <canvas id="expenseCategoryChart"></canvas>
+                        </div>
+                        <div id="expense-legend-mini" class="grid grid-cols-2 gap-1.5 text-xs pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+                    </div>
+                </div>
+
+                <!-- Bottom Dashboard Grid: Quick Accounts + Asset Allocation Summary + Recent Transactions -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="space-y-6">
+                        <!-- Quick Accounts List -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-base">Quick Accounts</h3>
+                                <button onclick="switchTab('accounts')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">Manage all</button>
+                            </div>
+                            <div id="dashboard-accounts-list" class="space-y-3"></div>
+                        </div>
+
+                        <!-- Asset Allocation Summary -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-display font-bold text-base">Asset Allocation</h3>
+                                <button onclick="switchTab('assets')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">Details</button>
+                            </div>
+                            <div class="flex items-baseline justify-between mb-3">
+                                <span class="text-xs text-slate-500">Total Asset Value</span>
+                                <span id="dashboard-assets-total" class="font-display font-bold text-lg text-slate-900 dark:text-white">₹0</span>
+                            </div>
+                            <div id="dashboard-assets-bars" class="space-y-2.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-base">Recent Transactions</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Latest activity across your accounts</p>
+                            </div>
+                            <button onclick="switchTab('transactions')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">View all history</button>
+                        </div>
+                        <div id="dashboard-recent-tx" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 2: ACCOUNTS & CARDS ==================== -->
+            <section id="view-accounts" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                    <div class="flex items-center gap-6">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Positive Balances</p>
+                            <p id="acc-total-positive" class="font-display font-bold text-xl text-emerald-600 dark:text-emerald-400">₹0</p>
+                        </div>
+                        <div class="h-8 w-px bg-slate-200 dark:bg-slate-800"></div>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Credit / Negative Balance</p>
+                            <p id="acc-total-credit" class="font-display font-bold text-xl text-rose-600 dark:text-rose-400">₹0</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="openTransactionModal('transfer')" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-brand-500"></i>
+                            <span>Transfer Funds</span>
+                        </button>
+                        <button onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Add Account</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Accounts Grid -->
+                <div id="accounts-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- ==================== VIEW 3: TRANSACTIONS ==================== -->
+            <section id="view-transactions" class="hidden space-y-6">
+                <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                        <div class="lg:col-span-2 relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="tx-search" oninput="renderTransactions()" placeholder="Search notes, payee, category..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <select id="tx-filter-type" onchange="renderTransactions()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="all">All Types</option>
+                            <option value="expense">Expenses Only</option>
+                            <option value="income">Income Only</option>
+                            <option value="transfer">Transfers Only</option>
+                        </select>
+                        <select id="tx-filter-account" onchange="renderTransactions()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="all">All Accounts</option>
+                        </select>
+                        <select id="tx-filter-category" onchange="renderTransactions()" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="all">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-1.5">
+                                <span>From:</span>
+                                <input type="date" id="tx-filter-from" onchange="renderTransactions()" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                            </label>
+                            <label class="flex items-center gap-1.5">
+                                <span>To:</span>
+                                <input type="date" id="tx-filter-to" onchange="renderTransactions()" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                            </label>
+                            <button onclick="resetTxFilters()" class="text-brand-600 dark:text-brand-400 font-semibold hover:underline cursor-pointer">Reset Filters</button>
+                        </div>
+                        <div id="tx-summary-bar" class="font-medium text-slate-700 dark:text-slate-300">Showing 0 transactions</div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 bg-slate-50/60 dark:bg-slate-800/40">
+                                    <th class="py-3.5 px-5">Date</th>
+                                    <th class="py-3.5 px-5">Description & Category</th>
+                                    <th class="py-3.5 px-5">Account</th>
+                                    <th class="py-3.5 px-5 text-right">Amount</th>
+                                    <th class="py-3.5 px-5 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 4: ASSETS & NET WORTH ==================== -->
+            <section id="view-assets" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-400">Accounts Balance</span>
+                        <p id="nw-cash-val" class="font-display font-bold text-xl mt-1 text-slate-900 dark:text-white">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-400">Total Assets</span>
+                        <p id="nw-assets-val" class="font-display font-bold text-xl mt-1 text-emerald-600 dark:text-emerald-400">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                        <span class="text-xs font-medium text-slate-400">Total Liabilities & Loans</span>
+                        <p id="nw-liabilities-val" class="font-display font-bold text-xl mt-1 text-rose-600 dark:text-rose-400">₹0</p>
+                    </div>
+                    <div class="bg-gradient-to-r from-brand-600 to-violet-600 p-5 rounded-2xl text-white shadow-md">
+                        <span class="text-xs font-medium text-brand-100">Net Worth</span>
+                        <p id="nw-total-val" class="font-display font-extrabold text-2xl mt-1">₹0</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-base">Asset Allocation</h3>
+                            <p class="text-xs text-slate-500">Portfolio breakdown by asset class</p>
+                        </div>
+                        <div class="relative h-56 my-4">
+                            <canvas id="assetAllocationChart"></canvas>
+                        </div>
+                        <div id="asset-gain-summary" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400">Unrealized Gain / Loss</span>
+                            <span id="asset-unrealized-badge" class="font-bold text-slate-600 dark:text-slate-300">₹0 (0.0%)</span>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                            <div>
+                                <h3 class="font-display font-bold text-base">Assets & Liabilities</h3>
+                                <p class="text-xs text-slate-500">Track invested cost vs. current market value or loan balance</p>
+                            </div>
+                            <button onclick="openAssetModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Add Asset / Liability</span>
+                            </button>
+                        </div>
+                        <div id="assets-list-container" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 5: BUDGETS & GOALS ==================== -->
+            <section id="view-budgets" class="hidden space-y-8">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg">Monthly Category Budgets</h3>
+                            <p class="text-xs text-slate-500">Set spending limits and monitor current month utilization</p>
+                        </div>
+                        <button onclick="openBudgetModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Set Budget</span>
+                        </button>
+                    </div>
+                    <div id="budgets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <div class="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-display font-bold text-lg">Savings Goals</h3>
+                            <p class="text-xs text-slate-500">Create, top-up, edit, and track savings targets</p>
+                        </div>
+                        <button onclick="openGoalModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                            <i data-lucide="target" class="w-4 h-4"></i>
+                            <span>New Savings Goal</span>
+                        </button>
+                    </div>
+                    <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 6: DATA & SETTINGS ==================== -->
+            <section id="view-settings" class="hidden space-y-6 max-w-4xl">
+                <!-- Preferences Card -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-5">
+                    <h3 class="font-display font-bold text-lg">Preferences & Appearance</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold text-sm">Currency</p>
+                                <p class="text-xs text-slate-500">Switch between INR, USD, EUR, GBP, JPY</p>
+                            </div>
+                            <select id="settings-currency-select" onchange="changeCurrency(this.value)" class="bg-white dark:bg-slate-900 text-sm font-semibold rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                                <option value="INR">INR (₹)</option>
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="JPY">JPY (¥)</option>
+                            </select>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold text-sm">Theme Mode</p>
+                                <p class="text-xs text-slate-500">Toggle between Light and Dark mode</p>
+                            </div>
+                            <button onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-semibold hover:border-brand-500 transition cursor-pointer">
+                                Toggle Theme
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories Manager -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-lg">Categories</h3>
+                            <p class="text-xs text-slate-500">Add or remove income and expense categories</p>
+                        </div>
+                        <form onsubmit="addCustomCategory(event)" class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="new-cat-name" required placeholder="Category name..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                            <select id="new-cat-type" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                            <input type="color" id="new-cat-color" value="#6366f1" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent">
+                            <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 cursor-pointer">Add</button>
+                        </form>
+                    </div>
+                    <div id="categories-list" class="flex flex-wrap gap-2 pt-2"></div>
+                </div>
+
+                <!-- Account & Security Card -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-lg">Account & Security</h3>
+                            <p class="text-xs text-slate-500">Sign out or permanently delete this account after verifying a 6-digit OTP.</p>
+                        </div>
+                        <span id="settings-account-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-300">Personal</span>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p id="settings-profile-name" class="font-semibold text-sm text-slate-900 dark:text-white">User Name</p>
+                            <p id="settings-profile-email" class="text-xs text-slate-500">user@example.com</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-brand-400 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5 text-brand-500"></i>
+                                <span>Sign Out</span>
+                            </button>
+                            <button onclick="openDeleteAccountModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+                                <span>Delete Account (OTP)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export & Reset Workspace Card -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 space-y-4">
+                    <h3 class="font-display font-bold text-lg">Export & Reset Workspace</h3>
+                    <p class="text-xs text-slate-500">Export your workspace data as CSV or JSON, or reset your workspace to an empty slate.</p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Export CSV</span>
+                        </button>
+                        <button onclick="exportJSON()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-2 cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4 text-brand-500"></i>
+                            <span>Export JSON</span>
+                        </button>
+                        <button onclick="openResetConfirmModal()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2 cursor-pointer ml-auto">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset Workspace to Empty</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Transaction Modal -->
+    <div id="modal-transaction" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="tx-modal-title" class="font-display font-bold text-lg">New Transaction</h3>
+                <button onclick="closeModal('modal-transaction')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="tx-form" onsubmit="saveTransaction(event)" class="space-y-4">
+                <input type="hidden" id="tx-id">
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button type="button" onclick="setTxType('expense')" id="btn-type-expense" class="tx-type-btn py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Expense</button>
+                    <button type="button" onclick="setTxType('income')" id="btn-type-income" class="tx-type-btn py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Income</button>
+                    <button type="button" onclick="setTxType('transfer')" id="btn-type-transfer" class="tx-type-btn py-2 rounded-lg text-xs font-semibold transition cursor-pointer">Transfer</button>
+                </div>
+                <input type="hidden" id="tx-type" value="expense">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Amount</label>
+                    <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-display font-bold text-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="tx-account-label" class="block text-xs font-semibold text-slate-500 mb-1">Account</label>
+                        <select id="tx-account" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                    </div>
+                    <div id="tx-to-account-wrap" class="hidden">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">To Account</label>
+                        <select id="tx-to-account" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                    </div>
+                    <div id="tx-category-wrap">
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Category</label>
+                        <select id="tx-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Date</label>
+                        <input type="date" id="tx-date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Note / Payee</label>
+                        <input type="text" id="tx-note" required placeholder="e.g., Groceries, Rent" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Save Transaction</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Account Modal -->
+    <div id="modal-account" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="acc-modal-title" class="font-display font-bold text-lg">Add Account</h3>
+                <button onclick="closeModal('modal-account')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveAccount(event)" class="space-y-4">
+                <input type="hidden" id="acc-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Account Name</label>
+                    <input type="text" id="acc-name" required placeholder="e.g., Primary Checking, Savings, Cash" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Account Type</label>
+                        <select id="acc-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Checking">Checking</option>
+                            <option value="Savings">Savings</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Investment">Investment</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Opening / Current Balance</label>
+                        <input type="number" id="acc-balance" step="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Card Color</label>
+                    <div class="flex items-center gap-2.5">
+                        <input type="color" id="acc-color" value="#4f46e5" class="w-10 h-10 rounded-xl cursor-pointer border-0 bg-transparent">
+                        <span class="text-xs text-slate-400">Choose a color accent for this account</span>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-account')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer">Save Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Asset / Liability Modal -->
+    <div id="modal-asset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h3 id="asset-modal-title" class="font-display font-bold text-lg">Add Asset or Liability</h3>
+                <button onclick="closeModal('modal-asset')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveAsset(event)" class="space-y-4">
+                <input type="hidden" id="asset-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Type</label>
+                        <select id="asset-kind" onchange="toggleAssetKindFields()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="asset">Asset</option>
+                            <option value="liability">Liability / Loan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Category</label>
+                        <select id="asset-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                            <option value="Stocks & Mutual Funds">Stocks & Mutual Funds</option>
+                            <option value="Real Estate">Real Estate</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Crypto">Crypto</option>
+                            <option value="Vehicles">Vehicles</option>
+                            <option value="Other">Other</option>
+                            <option value="Loans & Liabilities">Loans & Liabilities</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Name</label>
+                    <input type="text" id="asset-name" required placeholder="e.g., Index Fund, Gold Coins, Home Loan" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="asset-purchase-label" class="block text-xs font-semibold text-slate-500 mb-1">Purchase / Principal Cost</label>
+                        <input type="number" id="asset-purchase" step="0.01" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label id="asset-current-label" class="block text-xs font-semibold text-slate-500 mb-1">Current Market Value</label>
+                        <input type="number" id="asset-current" step="0.01" min="0" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-asset')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Budget Modal -->
+    <div id="modal-budget" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-lg">Set Monthly Budget</h3>
+                <button onclick="closeModal('modal-budget')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveBudget(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Expense Category</label>
+                    <select id="budget-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Monthly Limit</label>
+                    <input type="number" id="budget-limit" step="1" min="1" required placeholder="10000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-budget')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold cursor-pointer">Save Budget</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Goal Modal -->
+    <div id="modal-goal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="goal-modal-title" class="font-display font-bold text-lg">New Savings Goal</h3>
+                <button onclick="closeModal('modal-goal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveGoal(event)" class="space-y-4">
+                <input type="hidden" id="goal-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Goal Name</label>
+                    <input type="text" id="goal-name" required placeholder="e.g., Emergency Fund, Vacation" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Current Saved</label>
+                        <input type="number" id="goal-saved" step="0.01" min="0" required value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Target Amount</label>
+                        <input type="number" id="goal-target" step="0.01" min="1" required placeholder="100000" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Target Date</label>
+                    <input type="date" id="goal-deadline" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-goal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer">Save Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Reset Workspace Confirmation Modal -->
+    <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/10">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Reset Workspace to Empty?</h3>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                This permanently clears all accounts, transactions, assets, liabilities, budgets, and savings goals in your current workspace back to zero.
+            </p>
+            <div class="flex flex-col gap-2 pt-2">
+                <button onclick="clearAllData()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Yes, Reset to Empty Workspace</button>
+                <button onclick="closeModal('modal-reset')" class="w-full py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. OTP-Protected Permanent Account Deletion Modal -->
+    <div id="modal-delete-account" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5 text-rose-600">
+                    <div class="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">Delete Account (6-Digit OTP)</h3>
+                </div>
+                <button onclick="closeModal('modal-delete-account')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                Verify the 6-digit OTP below to permanently delete your profile and all isolated financial records.
+            </p>
+
+            <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/70 flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Deletion Verification OTP</p>
+                    <p id="simulated-delete-otp" class="font-display font-extrabold text-xl tracking-[0.25em] text-rose-900 dark:text-white">000000</p>
+                </div>
+                <button type="button" onclick="autofillDeleteOtp()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-rose-200 dark:border-slate-700 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 cursor-pointer shrink-0">
+                    Auto-fill OTP
+                </button>
+            </div>
+
+            <form onsubmit="confirmDeleteAccountWithOtp(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Enter 6-Digit OTP</label>
+                    <input type="text" id="delete-otp-input" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required placeholder="••••••" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-display font-extrabold text-xl text-center tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-rose-500">
+                </div>
+                <p id="delete-otp-error" class="text-xs font-semibold text-rose-600 hidden"></p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-delete-account')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Confirm & Delete Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        const USERS_REGISTRY_KEY = 'tinytrack_users_v1';
+        const ACTIVE_SESSION_KEY = 'tinytrack_session_user_id_v1';
+        const USER_WORKSPACE_PREFIX = 'tinytrack_workspace_';
+
+        const CURRENCIES = {
+            INR: { symbol: '₹', locale: 'en-IN' },
+            USD: { symbol: '$', locale: 'en-US' },
+            EUR: { symbol: '€', locale: 'de-DE' },
+            GBP: { symbol: '£', locale: 'en-GB' },
+            JPY: { symbol: '¥', locale: 'ja-JP' }
+        };
+
+        function getRelativeDate(daysOffset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            return d.toISOString().split('T')[0];
+        }
+
+        // Default category catalog (does NOT create fake balances, transactions, or assets)
+        function getDefaultCategories() {
+            return [
+                { id: 'cat-food', name: 'Food & Dining', type: 'expense', color: '#f97316', icon: 'utensils' },
+                { id: 'cat-housing', name: 'Housing', type: 'expense', color: '#6366f1', icon: 'home' },
+                { id: 'cat-transport', name: 'Transport', type: 'expense', color: '#06b6d4', icon: 'car' },
+                { id: 'cat-utilities', name: 'Utilities', type: 'expense', color: '#eab308', icon: 'zap' },
+                { id: 'cat-shopping', name: 'Shopping', type: 'expense', color: '#ec4899', icon: 'shopping-bag' },
+                { id: 'cat-health', name: 'Health', type: 'expense', color: '#14b8a6', icon: 'heart-pulse' },
+                { id: 'cat-salary', name: 'Salary', type: 'income', color: '#10b981', icon: 'briefcase' },
+                { id: 'cat-freelance', name: 'Freelance', type: 'income', color: '#3b82f6', icon: 'laptop' }
+            ];
+        }
+
+        // Completely empty workspace with zero pre-populated financial items
+        function createBlankWorkspace(currency = 'INR', theme = 'light') {
+            return {
+                settings: {
+                    currency: currency || 'INR',
+                    theme: theme || 'light'
+                },
+                categories: getDefaultCategories(),
+                accounts: [],
+                transactions: [],
+                assets: [],
+                budgets: [],
+                goals: []
+            };
+        }
+
+        let currentUser = null;
+        let state = null;
+        let pendingSignup = null;
+        let generatedSignupOtp = null;
+        let generatedDeleteOtp = null;
+
+        let charts = {
+            cashflow: null,
+            expenseCat: null,
+            assetAlloc: null
+        };
+
+        // ==================== STORAGE & USER ISOLATION ====================
+        function getRegisteredUsers() {
+            try {
+                const raw = localStorage.getItem(USERS_REGISTRY_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                console.error('Error reading users registry:', err);
+                return [];
+            }
+        }
+
+        function saveRegisteredUsers(users) {
+            localStorage.setItem(USERS_REGISTRY_KEY, JSON.stringify(users));
+        }
+
+        function getUserWorkspaceKey(userId) {
+            return `${USER_WORKSPACE_PREFIX}${userId}`;
+        }
+
+        function loadWorkspaceForUser(user) {
+            const key = getUserWorkspaceKey(user.id);
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw) return JSON.parse(raw);
+            } catch (err) {
+                console.error('Error reading user workspace:', err);
+            }
+            const blank = createBlankWorkspace(user.currency || 'INR', 'light');
+            localStorage.setItem(key, JSON.stringify(blank));
+            return blank;
+        }
+
+        function saveState() {
+            if (!currentUser || !state) return;
+            try {
+                localStorage.setItem(getUserWorkspaceKey(currentUser.id), JSON.stringify(state));
+            } catch (err) {
+                console.error('Error saving workspace state:', err);
+            }
+        }
+
+        function generateOtpCode() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        // ==================== AUTHENTICATION FLOW ====================
+        function switchAuthTab(mode) {
+            const isSignup = mode === 'signup';
+            const signupBtn = document.getElementById('tab-signup-btn');
+            const loginBtn = document.getElementById('tab-login-btn');
+
+            signupBtn.className = isSignup
+                ? 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-xs transition cursor-pointer'
+                : 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer';
+
+            loginBtn.className = !isSignup
+                ? 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-xs transition cursor-pointer'
+                : 'py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition cursor-pointer';
+
+            document.getElementById('auth-tabs').classList.remove('hidden');
+            document.getElementById('form-signup').classList.toggle('hidden', !isSignup);
+            document.getElementById('form-signup-otp').classList.add('hidden');
+            document.getElementById('form-login').classList.toggle('hidden', isSignup);
+
+            document.getElementById('signup-error').classList.add('hidden');
+            document.getElementById('login-error').classList.add('hidden');
+
+            if (!isSignup) {
+                renderQuickSwitchPills();
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const showText = input.type === 'password';
+            input.type = showText ? 'text' : 'password';
+            btn.innerHTML = `<i data-lucide="${showText ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+            lucide.createIcons();
+        }
+
+        function evaluatePasswordRules(password) {
+            return {
+                length: password.length >= 8,
+                upper: /[A-Z]/.test(password),
+                lower: /[a-z]/.test(password),
+                number: /[0-9]/.test(password)
+            };
+        }
+
+        function validatePasswordLive(password) {
+            const r = evaluatePasswordRules(password);
+            const items = [
+                ['rule-len', r.length],
+                ['rule-upper', r.upper],
+                ['rule-lower', r.lower],
+                ['rule-num', r.number]
+            ];
+            items.forEach(([id, ok]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = `flex items-center gap-1.5 ${ok ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-400'}`;
+                const icon = el.querySelector('i');
+                if (icon) icon.setAttribute('data-lucide', ok ? 'check-circle-2' : 'circle');
+            });
+            lucide.createIcons();
+        }
+
+        function initiateSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const tier = document.getElementById('reg-tier').value;
+            const currency = document.getElementById('reg-currency').value;
+            const password = document.getElementById('reg-password').value;
+            const errEl = document.getElementById('signup-error');
+            errEl.classList.add('hidden');
+
+            const rules = evaluatePasswordRules(password);
+            if (!rules.length || !rules.upper || !rules.lower || !rules.number) {
+                errEl.textContent = 'Password must have 8+ characters, at least 1 uppercase letter, 1 lowercase letter, and 1 number.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const users = getRegisteredUsers();
+            if (users.some(u => u.email.toLowerCase() === email)) {
+                errEl.textContent = 'An account with this email already exists. Switch to Sign In.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            pendingSignup = { name, email, tier, currency, password };
+            generatedSignupOtp = generateOtpCode();
+
+            document.getElementById('otp-target-email').textContent = email;
+            document.getElementById('simulated-signup-otp').textContent = generatedSignupOtp;
+            document.getElementById('signup-otp-input').value = '';
+            document.getElementById('signup-otp-error').classList.add('hidden');
+
+            document.getElementById('auth-tabs').classList.add('hidden');
+            document.getElementById('form-signup').classList.add('hidden');
+            document.getElementById('form-signup-otp').classList.remove('hidden');
+            lucide.createIcons();
+            showToast(`6-digit OTP generated: ${generatedSignupOtp}`);
+        }
+
+        function autofillSignupOtp() {
+            if (generatedSignupOtp) {
+                document.getElementById('signup-otp-input').value = generatedSignupOtp;
+            }
+        }
+
+        function resendSignupOtp() {
+            generatedSignupOtp = generateOtpCode();
+            document.getElementById('simulated-signup-otp').textContent = generatedSignupOtp;
+            document.getElementById('signup-otp-input').value = '';
+            document.getElementById('signup-otp-error').classList.add('hidden');
+            showToast(`New 6-digit OTP: ${generatedSignupOtp}`);
+        }
+
+        function cancelSignupOtp() {
+            pendingSignup = null;
+            generatedSignupOtp = null;
+            switchAuthTab('signup');
+        }
+
+        function verifySignupOtp(e) {
+            e.preventDefault();
+            const entered = document.getElementById('signup-otp-input').value.trim();
+            const errEl = document.getElementById('signup-otp-error');
+            errEl.classList.add('hidden');
+
+            if (!pendingSignup || entered !== generatedSignupOtp) {
+                errEl.textContent = 'Incorrect 6-digit OTP. Please try again or use Auto-fill OTP.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const createdUser = {
+                id: 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                name: pendingSignup.name,
+                email: pendingSignup.email,
+                tier: pendingSignup.tier,
+                currency: pendingSignup.currency,
+                password: pendingSignup.password,
+                createdAt: new Date().toISOString()
+            };
+
+            const users = getRegisteredUsers();
+            users.push(createdUser);
+            saveRegisteredUsers(users);
+
+            // Create an isolated blank workspace with 0 accounts, 0 transactions, 0 assets, 0 budgets, 0 goals
+            const blankWorkspace = createBlankWorkspace(createdUser.currency, 'light');
+            localStorage.setItem(getUserWorkspaceKey(createdUser.id), JSON.stringify(blankWorkspace));
+
+            pendingSignup = null;
+            generatedSignupOtp = null;
+
+            activateSession(createdUser);
+            showToast(`Account created for ${createdUser.name} — starting fresh!`);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+
+            const users = getRegisteredUsers();
+            const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+            if (!user) {
+                errEl.textContent = 'Invalid email or password.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            activateSession(user);
+            showToast(`Welcome back, ${user.name}!`);
+        }
+
+        function renderQuickSwitchPills() {
+            const users = getRegisteredUsers();
+            const section = document.getElementById('saved-profiles-section');
+            const list = document.getElementById('saved-profiles-list');
+            if (!users.length) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            list.innerHTML = users.map(u => `
+                <button type="button" onclick="selectQuickAccountPill('${u.email.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-500/15 border border-slate-200 dark:border-slate-700 hover:border-brand-400 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                    <span>${u.name}</span>
+                    <span class="text-[10px] text-slate-400">(${u.tier})</span>
+                </button>
+            `).join('');
+        }
+
+        function selectQuickAccountPill(email) {
+            document.getElementById('login-email').value = email;
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-password').focus();
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function activateSession(user) {
+            currentUser = user;
+            localStorage.setItem(ACTIVE_SESSION_KEY, user.id);
+            state = loadWorkspaceForUser(user);
+
+            // Sync active user profile into sidebar, header, and settings
+            const initials = user.name.trim().split(/\s+/).map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'U';
+            document.getElementById('sidebar-user-avatar').textContent = initials;
+            document.getElementById('sidebar-user-name').textContent = user.name;
+            document.getElementById('sidebar-user-tier').textContent = user.tier;
+            document.getElementById('sidebar-user-email').textContent = user.email;
+            document.getElementById('mobile-header-user').textContent = `${user.name} (${user.tier})`;
+            document.getElementById('top-user-label').textContent = `${user.name} • ${user.tier}`;
+
+            document.getElementById('settings-profile-name').textContent = user.name;
+            document.getElementById('settings-profile-email').textContent = user.email;
+            document.getElementById('settings-account-badge').textContent = `${user.tier} Account`;
+
+            document.getElementById('sidebar-currency-select').value = state.settings.currency;
+            document.getElementById('settings-currency-select').value = state.settings.currency;
+
+            document.getElementById('auth-gate').classList.add('hidden');
+            const shell = document.getElementById('app-shell');
+            shell.classList.remove('hidden');
+            shell.classList.add('flex');
+
+            applyTheme();
+            switchTab('dashboard');
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            state = null;
+            localStorage.removeItem(ACTIVE_SESSION_KEY);
+
+            const shell = document.getElementById('app-shell');
+            shell.classList.add('hidden');
+            shell.classList.remove('flex');
+            document.getElementById('auth-gate').classList.remove('hidden');
+
+            document.getElementById('login-password').value = '';
+            const users = getRegisteredUsers();
+            switchAuthTab(users.length ? 'login' : 'signup');
+            lucide.createIcons();
+            showToast('Signed out');
+        }
+
+        // OTP-Protected Permanent Account Deletion
+        function openDeleteAccountModal() {
+            if (!currentUser) return;
+            generatedDeleteOtp = generateOtpCode();
+            document.getElementById('simulated-delete-otp').textContent = generatedDeleteOtp;
+            document.getElementById('delete-otp-input').value = '';
+            document.getElementById('delete-otp-error').classList.add('hidden');
+            openModal('modal-delete-account');
+            showToast(`Deletion OTP: ${generatedDeleteOtp}`);
+        }
+
+        function autofillDeleteOtp() {
+            if (generatedDeleteOtp) {
+                document.getElementById('delete-otp-input').value = generatedDeleteOtp;
+            }
+        }
+
+        function confirmDeleteAccountWithOtp(e) {
+            e.preventDefault();
+            const entered = document.getElementById('delete-otp-input').value.trim();
+            const errEl = document.getElementById('delete-otp-error');
+            errEl.classList.add('hidden');
+
+            if (!currentUser || entered !== generatedDeleteOtp) {
+                errEl.textContent = 'Invalid 6-digit OTP. Account was not deleted.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const targetId = currentUser.id;
+            const targetName = currentUser.name;
+
+            const remainingUsers = getRegisteredUsers().filter(u => u.id !== targetId);
+            saveRegisteredUsers(remainingUsers);
+            localStorage.removeItem(getUserWorkspaceKey(targetId));
+
+            generatedDeleteOtp = null;
+            closeModal('modal-delete-account');
+            logoutUser();
+            showToast(`Permanently deleted account "${targetName}"`);
+        }
+
+        // ==================== FORMATTING & UI HELPERS ====================
+        function formatMoney(amount) {
+            const cfg = CURRENCIES[state?.settings?.currency] || CURRENCIES.INR;
+            const num = Number(amount) || 0;
+            const absFormatted = new Intl.NumberFormat(cfg.locale, {
+                maximumFractionDigits: 2
+            }).format(Math.abs(num));
+            const sign = num < 0 ? '-' : '';
+            return `${sign}${cfg.symbol}${absFormatted}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+            toast.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 ${type === 'error' ? 'text-white' : 'text-emerald-400'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function applyTheme() {
+            if (!state) return;
+            const isDark = state.settings.theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('theme-icon');
+            const label = document.getElementById('theme-label');
+            if (icon && label) {
+                icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+                label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            }
+            lucide.createIcons();
+        }
+
+        function toggleTheme() {
+            if (!state) return;
+            state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+            saveState();
+            applyTheme();
+            renderAll();
+        }
+
+        function changeCurrency(code) {
+            if (!state || !CURRENCIES[code]) return;
+            state.settings.currency = code;
+            if (currentUser) {
+                currentUser.currency = code;
+                const users = getRegisteredUsers().map(u => u.id === currentUser.id ? { ...u, currency: code } : u);
+                saveRegisteredUsers(users);
+            }
+            saveState();
+            document.getElementById('sidebar-currency-select').value = code;
+            document.getElementById('settings-currency-select').value = code;
+            renderAll();
+            showToast(`Currency set to ${code}`);
+        }
+
+        const TAB_HEADERS = {
+            dashboard: { title: 'Dashboard', subtitle: 'Net worth, cashflow, category spending, accounts, assets, and recent activity.' },
+            accounts: { title: 'Accounts & Cards', subtitle: 'Manage Checking, Savings, Credit Card, Cash, and Investment accounts.' },
+            transactions: { title: 'Transactions', subtitle: 'Record, filter, search, edit, and delete expenses, income, and transfers.' },
+            assets: { title: 'Assets & Net Worth', subtitle: 'Track assets, liabilities, unrealized gains/losses, and portfolio allocation.' },
+            budgets: { title: 'Budgets & Goals', subtitle: 'Monitor monthly category budgets and track progress on savings goals.' },
+            settings: { title: 'Data & Settings', subtitle: 'Currency, theme, categories, exports, workspace reset, and account security.' }
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            const sec = document.getElementById(`view-${tabName}`);
+            if (sec) sec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.toggle('tab-active', btn.dataset.nav === tabName);
+            });
+
+            if (TAB_HEADERS[tabName]) {
+                document.getElementById('page-title').textContent = TAB_HEADERS[tabName].title;
+                document.getElementById('page-subtitle').textContent = TAB_HEADERS[tabName].subtitle;
+            }
+
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileSidebar();
+            }
+
+            renderAll();
+        }
+
+        function toggleMobileSidebar() {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        }
+
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        // ==================== FINANCIAL CALCULATIONS ====================
+        function computeTotals() {
+            const accountsBalance = state.accounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
+            const assetsTotal = state.assets
+                .filter(a => a.kind === 'asset')
+                .reduce((sum, a) => sum + Number(a.currentValue || 0), 0);
+            const liabilitiesTotal = state.assets
+                .filter(a => a.kind === 'liability')
+                .reduce((sum, a) => sum + Number(a.currentValue || 0), 0);
+
+            const netWorth = accountsBalance + assetsTotal - liabilitiesTotal;
+
+            const now = new Date();
+            const curMonth = now.getMonth();
+            const curYear = now.getFullYear();
+
+            const monthTransactions = state.transactions.filter(tx => {
+                const d = new Date(tx.date);
+                return d.getMonth() === curMonth && d.getFullYear() === curYear;
+            });
+
+            const monthlyIncome = monthTransactions
+                .filter(tx => tx.type === 'income')
+                .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
+            const monthlyExpenses = monthTransactions
+                .filter(tx => tx.type === 'expense')
+                .reduce((sum, tx) => sum + Number(tx.amount || 0), 0);
+
+            const savingsRate = monthlyIncome > 0
+                ? Math.round(((monthlyIncome - monthlyExpenses) / monthlyIncome) * 100)
+                : 0;
+
+            return {
+                accountsBalance,
+                assetsTotal,
+                liabilitiesTotal,
+                netWorth,
+                monthlyIncome,
+                monthlyExpenses,
+                savingsRate,
+                monthTransactions
+            };
+        }
+
+        // ==================== DASHBOARD RENDERING ====================
+        function renderDashboard() {
+            const t = computeTotals();
+
+            document.getElementById('kpi-net-worth').textContent = formatMoney(t.netWorth);
+            document.getElementById('kpi-liquid-balance').textContent = formatMoney(t.accountsBalance);
+            document.getElementById('kpi-accounts-count').textContent = `Across ${state.accounts.length} account${state.accounts.length === 1 ? '' : 's'}`;
+            document.getElementById('kpi-monthly-income').textContent = formatMoney(t.monthlyIncome);
+            document.getElementById('kpi-monthly-expense').textContent = formatMoney(t.monthlyExpenses);
+            document.getElementById('kpi-savings-rate').textContent = `Savings rate: ${t.savingsRate}%`;
+
+            // Quick Accounts List
+            const accList = document.getElementById('dashboard-accounts-list');
+            accList.innerHTML = state.accounts.slice(0, 4).map(acc => `
+                <div onclick="jumpToAccountLedger('${acc.id}')" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shrink-0" style="background-color: ${acc.color}">
+                            ${acc.name.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div class="truncate">
+                            <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${acc.name}</p>
+                            <p class="text-[11px] text-slate-400">${acc.type}</p>
+                        </div>
+                    </div>
+                    <span class="font-display font-bold text-sm shrink-0 ${acc.balance < 0 ? 'text-rose-500' : 'text-slate-900 dark:text-white'}">${formatMoney(acc.balance)}</span>
+                </div>
+            `).join('') || `
+                <div class="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-2">
+                    <p class="text-xs text-slate-400">0 accounts added yet.</p>
+                    <button onclick="openAccountModal()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">+ Add an account</button>
+                </div>
+            `;
+
+            // Asset Allocation Summary
+            document.getElementById('dashboard-assets-total').textContent = formatMoney(t.assetsTotal);
+            const assetOnly = state.assets.filter(a => a.kind === 'asset');
+            const catTotals = {};
+            assetOnly.forEach(a => {
+                catTotals[a.category] = (catTotals[a.category] || 0) + Number(a.currentValue || 0);
+            });
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            document.getElementById('dashboard-assets-bars').innerHTML = sortedCats.map(([cat, val]) => {
+                const pct = t.assetsTotal > 0 ? Math.round((val / t.assetsTotal) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-600 dark:text-slate-300 font-medium">${cat}</span>
+                            <span class="font-semibold">${formatMoney(val)} (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full bg-brand-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('') || `
+                <p class="text-xs text-slate-400 text-center pt-1">0 assets tracked. <button onclick="openAssetModal()" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">Add asset →</button></p>
+            `;
+
+            // Recent Transactions
+            const recent = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 6);
+            document.getElementById('dashboard-recent-tx').innerHTML = recent.map(tx => {
+                const cat = state.categories.find(c => c.id === tx.categoryId);
+                const acc = state.accounts.find(a => a.id === tx.accountId);
+                const toAcc = tx.toAccountId ? state.accounts.find(a => a.id === tx.toAccountId) : null;
+                const color = tx.type === 'transfer' ? '#6366f1' : (cat?.color || '#64748b');
+                const subtitle = tx.type === 'transfer'
+                    ? `${acc?.name || 'Account'} → ${toAcc?.name || 'Account'} • ${tx.date}`
+                    : `${cat?.name || 'Category'} • ${acc?.name || 'Account'} • ${tx.date}`;
+                const sign = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '-' : '');
+                const amtColor = tx.type === 'income'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : (tx.type === 'transfer' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-900 dark:text-white');
+
+                return `
+                    <div class="py-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${color}18; color: ${color}">
+                                <i data-lucide="${tx.type === 'transfer' ? 'repeat' : (cat?.icon || 'tag')}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${tx.note}</p>
+                                <p class="text-xs text-slate-400 truncate">${subtitle}</p>
+                            </div>
+                        </div>
+                        <span class="font-display font-bold text-sm shrink-0 ${amtColor}">${sign}${formatMoney(tx.amount)}</span>
+                    </div>
+                `;
+            }).join('') || `
+                <div class="py-10 text-center space-y-2.5">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                        <i data-lucide="inbox" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No transactions yet</p>
+                    <p class="text-xs text-slate-400 max-w-xs mx-auto">Add an account first, then log your expenses, income, or transfers.</p>
+                </div>
+            `;
+
+            renderDashboardCharts(t);
+        }
+
+        function jumpToAccountLedger(accId) {
+            switchTab('transactions');
+            document.getElementById('tx-filter-account').value = accId;
+            renderTransactions();
+        }
+
+        function renderDashboardCharts(totals) {
+            const isDark = state.settings.theme === 'dark';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(148, 163, 184, 0.16)';
+
+            // 6-Month Cashflow Chart
+            const labels = [];
+            const incSeries = [];
+            const expSeries = [];
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const m = d.getMonth();
+                const y = d.getFullYear();
+                labels.push(d.toLocaleString('default', { month: 'short' }));
+
+                const matching = state.transactions.filter(tx => {
+                    const td = new Date(tx.date);
+                    return td.getMonth() === m && td.getFullYear() === y;
+                });
+                incSeries.push(matching.filter(tx => tx.type === 'income').reduce((s, tx) => s + Number(tx.amount || 0), 0));
+                expSeries.push(matching.filter(tx => tx.type === 'expense').reduce((s, tx) => s + Number(tx.amount || 0), 0));
+            }
+
+            const cfCanvas = document.getElementById('cashflowChart');
+            if (cfCanvas) {
+                if (charts.cashflow) charts.cashflow.destroy();
+                charts.cashflow = new Chart(cfCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            { label: 'Income', data: incSeries, backgroundColor: '#10b981', borderRadius: 6, barPercentage: 0.55 },
+                            { label: 'Expenses', data: expSeries, backgroundColor: '#6366f1', borderRadius: 6, barPercentage: 0.55 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top', align: 'end', labels: { color: textColor, boxWidth: 10, usePointStyle: true, font: { size: 11 } } }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+                            y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            // Monthly Category Spending Doughnut
+            const expByCat = {};
+            totals.monthTransactions.filter(tx => tx.type === 'expense').forEach(tx => {
+                expByCat[tx.categoryId] = (expByCat[tx.categoryId] || 0) + Number(tx.amount || 0);
+            });
+            const catNames = [];
+            const catVals = [];
+            const catCols = [];
+            Object.entries(expByCat).forEach(([catId, val]) => {
+                const c = state.categories.find(item => item.id === catId);
+                catNames.push(c ? c.name : 'Uncategorized');
+                catVals.push(val);
+                catCols.push(c ? c.color : '#94a3b8');
+            });
+
+            const expCanvas = document.getElementById('expenseCategoryChart');
+            if (expCanvas) {
+                if (charts.expenseCat) charts.expenseCat.destroy();
+                charts.expenseCat = new Chart(expCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catNames.length ? catNames : ['No Expenses'],
+                        datasets: [{
+                            data: catVals.length ? catVals : [1],
+                            backgroundColor: catCols.length ? catCols : (isDark ? ['#1e293b'] : ['#e2e8f0']),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            document.getElementById('expense-legend-mini').innerHTML = catNames.slice(0, 4).map((name, idx) => `
+                <div class="flex items-center gap-1.5 truncate">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catCols[idx]}"></span>
+                    <span class="truncate text-slate-600 dark:text-slate-300">${name}</span>
+                </div>
+            `).join('') || '<span class="text-slate-400 col-span-2">No monthly expenses yet</span>';
+        }
+
+        // ==================== ACCOUNTS & CARDS ====================
+        function renderAccounts() {
+            const posSum = state.accounts.filter(a => a.balance > 0).reduce((s, a) => s + Number(a.balance), 0);
+            const negSum = state.accounts.filter(a => a.balance < 0).reduce((s, a) => s + Math.abs(Number(a.balance)), 0);
+
+            document.getElementById('acc-total-positive').textContent = formatMoney(posSum);
+            document.getElementById('acc-total-credit').textContent = formatMoney(negSum);
+
+            const grid = document.getElementById('accounts-grid');
+            grid.innerHTML = state.accounts.map(acc => {
+                const count = state.transactions.filter(tx => tx.accountId === acc.id || tx.toAccountId === acc.id).length;
+                const iconName = acc.type === 'Credit Card' ? 'credit-card' : (acc.type === 'Cash' ? 'banknote' : (acc.type === 'Investment' ? 'line-chart' : 'landmark'));
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-2xs flex flex-col justify-between">
+                        <div class="p-5">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-sm" style="background-color: ${acc.color}">
+                                        <i data-lucide="${iconName}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">${acc.name}</h4>
+                                        <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${acc.type}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="openAccountModal('${acc.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Edit">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteAccount('${acc.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Delete">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <p class="text-[11px] uppercase tracking-wider font-semibold text-slate-400">Current Balance</p>
+                                <p class="font-display font-extrabold text-2xl mt-0.5 ${acc.balance < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}">${formatMoney(acc.balance)}</p>
+                            </div>
+                        </div>
+                        <div class="px-5 py-3 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">${count} transaction${count === 1 ? '' : 's'}</span>
+                            <button onclick="jumpToAccountLedger('${acc.id}')" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">View Ledger →</button>
+                        </div>
+                    </div>
+                `;
+            }).join('') || `
+                <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-500/10 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto">
+                        <i data-lucide="landmark" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-display font-bold text-base">No Accounts Yet</h4>
+                    <p class="text-xs text-slate-500 max-w-sm mx-auto">Your account list is empty. Add a Checking, Savings, Credit Card, Cash, or Investment account to get started.</p>
+                    <button onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Add Account</span>
+                    </button>
+                </div>
+            `;
+        }
+
+        function openAccountModal(accId = null) {
+            const title = document.getElementById('acc-modal-title');
+            if (accId) {
+                const acc = state.accounts.find(a => a.id === accId);
+                if (!acc) return;
+                title.textContent = 'Edit Account';
+                document.getElementById('acc-id').value = acc.id;
+                document.getElementById('acc-name').value = acc.name;
+                document.getElementById('acc-type').value = acc.type;
+                document.getElementById('acc-balance').value = acc.balance;
+                document.getElementById('acc-color').value = acc.color;
+            } else {
+                title.textContent = 'Add Account';
+                document.getElementById('acc-id').value = '';
+                document.getElementById('acc-name').value = '';
+                document.getElementById('acc-type').value = 'Checking';
+                document.getElementById('acc-balance').value = '';
+                document.getElementById('acc-color').value = '#4f46e5';
+            }
+            openModal('modal-account');
+        }
+
+        function saveAccount(e) {
+            e.preventDefault();
+            const id = document.getElementById('acc-id').value;
+            const name = document.getElementById('acc-name').value.trim();
+            const type = document.getElementById('acc-type').value;
+            const balance = parseFloat(document.getElementById('acc-balance').value) || 0;
+            const color = document.getElementById('acc-color').value;
+
+            if (id) {
+                const idx = state.accounts.findIndex(a => a.id === id);
+                if (idx > -1) state.accounts[idx] = { ...state.accounts[idx], name, type, balance, color };
+                showToast('Account updated');
+            } else {
+                state.accounts.push({ id: 'acc_' + Date.now(), name, type, balance, color });
+                showToast('Account added');
+            }
+            saveState();
+            closeModal('modal-account');
+            renderAll();
+        }
+
+        function deleteAccount(accId) {
+            state.accounts = state.accounts.filter(a => a.id !== accId);
+            saveState();
+            renderAll();
+            showToast('Account deleted');
+        }
+
+        // ==================== TRANSACTIONS ====================
+        function syncTransactionFilters() {
+            const accSel = document.getElementById('tx-filter-account');
+            const prevAcc = accSel.value;
+            accSel.innerHTML = '<option value="all">All Accounts</option>' +
+                state.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            if (state.accounts.some(a => a.id === prevAcc)) accSel.value = prevAcc;
+            else accSel.value = 'all';
+
+            const catSel = document.getElementById('tx-filter-category');
+            const prevCat = catSel.value;
+            catSel.innerHTML = '<option value="all">All Categories</option>' +
+                state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            if (state.categories.some(c => c.id === prevCat)) catSel.value = prevCat;
+            else catSel.value = 'all';
+        }
+
+        function resetTxFilters() {
+            document.getElementById('tx-search').value = '';
+            document.getElementById('tx-filter-type').value = 'all';
+            document.getElementById('tx-filter-account').value = 'all';
+            document.getElementById('tx-filter-category').value = 'all';
+            document.getElementById('tx-filter-from').value = '';
+            document.getElementById('tx-filter-to').value = '';
+            renderTransactions();
+        }
+
+        function renderTransactions() {
+            syncTransactionFilters();
+            const q = document.getElementById('tx-search').value.trim().toLowerCase();
+            const typeFilter = document.getElementById('tx-filter-type').value;
+            const accFilter = document.getElementById('tx-filter-account').value;
+            const catFilter = document.getElementById('tx-filter-category').value;
+            const from = document.getElementById('tx-filter-from').value;
+            const to = document.getElementById('tx-filter-to').value;
+
+            const rows = state.transactions.filter(tx => {
+                if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+                if (accFilter !== 'all' && tx.accountId !== accFilter && tx.toAccountId !== accFilter) return false;
+                if (catFilter !== 'all' && tx.categoryId !== catFilter) return false;
+                if (from && tx.date < from) return false;
+                if (to && tx.date > to) return false;
+                if (q) {
+                    const cat = state.categories.find(c => c.id === tx.categoryId);
+                    const acc = state.accounts.find(a => a.id === tx.accountId);
+                    const hay = `${tx.note} ${cat?.name || ''} ${acc?.name || ''} ${tx.type}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            }).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            document.getElementById('tx-summary-bar').textContent = `Showing ${rows.length} transaction${rows.length === 1 ? '' : 's'}`;
+
+            const tbody = document.getElementById('transactions-table-body');
+            tbody.innerHTML = rows.map(tx => {
+                const cat = state.categories.find(c => c.id === tx.categoryId);
+                const acc = state.accounts.find(a => a.id === tx.accountId);
+                const toAcc = tx.toAccountId ? state.accounts.find(a => a.id === tx.toAccountId) : null;
+                const dotColor = tx.type === 'transfer' ? '#6366f1' : (cat?.color || '#64748b');
+
+                const accLabel = tx.type === 'transfer'
+                    ? `${acc?.name || 'Account'} → ${toAcc?.name || 'Account'}`
+                    : (acc?.name || 'Account');
+                const sign = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '-' : '');
+                const amtClass = tx.type === 'income'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : (tx.type === 'transfer' ? 'text-brand-600 dark:text-brand-400' : 'text-slate-900 dark:text-white');
+
+                return `
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-500 font-medium">${tx.date}</td>
+                        <td class="py-3.5 px-5">
+                            <div class="flex items-center gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${dotColor}"></span>
+                                <div>
+                                    <p class="font-semibold text-slate-900 dark:text-white">${tx.note}</p>
+                                    <p class="text-xs text-slate-400">${tx.type === 'transfer' ? 'Transfer' : (cat?.name || 'Uncategorized')}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-5 text-xs text-slate-600 dark:text-slate-300">${accLabel}</td>
+                        <td class="py-3.5 px-5 text-right font-display font-bold whitespace-nowrap ${amtClass}">${sign}${formatMoney(tx.amount)}</td>
+                        <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                            <button onclick="openTransactionModal(null, '${tx.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteTransaction('${tx.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Delete">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('') || `
+                <tr>
+                    <td colspan="5" class="py-12 text-center text-xs text-slate-400">
+                        No transactions to display. Click <strong>Add Entry</strong> or <strong>New Transaction</strong> to record one.
+                    </td>
+                </tr>
+            `;
+            lucide.createIcons();
+        }
+
+        function setTxType(type) {
+            document.getElementById('tx-type').value = type;
+            document.querySelectorAll('.tx-type-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-brand-600', 'dark:text-brand-400', 'shadow-xs');
+                btn.classList.add('text-slate-500');
+            });
+            const active = document.getElementById(`btn-type-${type}`);
+            if (active) {
+                active.classList.add('bg-white', 'dark:bg-slate-900', 'text-brand-600', 'dark:text-brand-400', 'shadow-xs');
+                active.classList.remove('text-slate-500');
+            }
+
+            const isTransfer = type === 'transfer';
+            document.getElementById('tx-to-account-wrap').classList.toggle('hidden', !isTransfer);
+            document.getElementById('tx-category-wrap').classList.toggle('hidden', isTransfer);
+            document.getElementById('tx-account-label').textContent = isTransfer ? 'From Account' : 'Account';
+
+            if (!isTransfer) {
+                const catSel = document.getElementById('tx-category');
+                const cats = state.categories.filter(c => c.type === type);
+                catSel.innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            }
+        }
+
+        function openTransactionModal(defaultType = 'expense', txId = null) {
+            if (!state.accounts.length) {
+                showToast('Add an account first before recording transactions.', 'error');
+                openAccountModal();
+                return;
+            }
+            if (defaultType === 'transfer' && state.accounts.length < 2) {
+                showToast('Add at least 2 accounts to transfer funds between them.', 'error');
+                openAccountModal();
+                return;
+            }
+
+            const accOpts = state.accounts.map(a => `<option value="${a.id}">${a.name} (${formatMoney(a.balance)})</option>`).join('');
+            document.getElementById('tx-account').innerHTML = accOpts;
+            document.getElementById('tx-to-account').innerHTML = accOpts;
+
+            if (txId) {
+                const tx = state.transactions.find(t => t.id === txId);
+                if (!tx) return;
+                document.getElementById('tx-modal-title').textContent = 'Edit Transaction';
+                document.getElementById('tx-id').value = tx.id;
+                setTxType(tx.type);
+                document.getElementById('tx-amount').value = tx.amount;
+                document.getElementById('tx-account').value = tx.accountId;
+                if (tx.toAccountId) document.getElementById('tx-to-account').value = tx.toAccountId;
+                if (tx.categoryId) document.getElementById('tx-category').value = tx.categoryId;
+                document.getElementById('tx-date').value = tx.date;
+                document.getElementById('tx-note').value = tx.note;
+            } else {
+                document.getElementById('tx-modal-title').textContent = 'New Transaction';
+                document.getElementById('tx-id').value = '';
+                setTxType(defaultType || 'expense');
+                document.getElementById('tx-amount').value = '';
+                document.getElementById('tx-date').value = getRelativeDate(0);
+                document.getElementById('tx-note').value = '';
+                if (state.accounts.length > 1) {
+                    document.getElementById('tx-to-account').selectedIndex = 1;
+                }
+            }
+            openModal('modal-transaction');
+        }
+
+        function mutateAccountBalances(tx, dir = 1) {
+            const amt = Number(tx.amount || 0) * dir;
+            const src = state.accounts.find(a => a.id === tx.accountId);
+            if (!src) return;
+
+            if (tx.type === 'income') {
+                src.balance = Number(src.balance || 0) + amt;
+            } else if (tx.type === 'expense') {
+                src.balance = Number(src.balance || 0) - amt;
+            } else if (tx.type === 'transfer') {
+                src.balance = Number(src.balance || 0) - amt;
+                const dest = state.accounts.find(a => a.id === tx.toAccountId);
+                if (dest) dest.balance = Number(dest.balance || 0) + amt;
+            }
+        }
+
+        function saveTransaction(e) {
+            e.preventDefault();
+            const id = document.getElementById('tx-id').value;
+            const type = document.getElementById('tx-type').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const accountId = document.getElementById('tx-account').value;
+            const toAccountId = type === 'transfer' ? document.getElementById('tx-to-account').value : null;
+            const categoryId = type !== 'transfer' ? document.getElementById('tx-category').value : null;
+            const date = document.getElementById('tx-date').value;
+            const note = document.getElementById('tx-note').value.trim();
+
+            if (type === 'transfer' && accountId === toAccountId) {
+                showToast('Select two different accounts for a transfer.', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = state.transactions.findIndex(t => t.id === id);
+                if (idx > -1) {
+                    mutateAccountBalances(state.transactions[idx], -1);
+                    const updated = { id, type, amount, accountId, toAccountId, categoryId, date, note };
+                    state.transactions[idx] = updated;
+                    mutateAccountBalances(updated, 1);
+                }
+                showToast('Transaction updated');
+            } else {
+                const entry = { id: 'tx_' + Date.now(), type, amount, accountId, toAccountId, categoryId, date, note };
+                state.transactions.push(entry);
+                mutateAccountBalances(entry, 1);
+                showToast('Transaction recorded');
+            }
+
+            saveState();
+            closeModal('modal-transaction');
+            renderAll();
+        }
+
+        function deleteTransaction(txId) {
+            const idx = state.transactions.findIndex(t => t.id === txId);
+            if (idx > -1) {
+                mutateAccountBalances(state.transactions[idx], -1);
+                state.transactions.splice(idx, 1);
+                saveState();
+                renderAll();
+                showToast('Transaction deleted');
+            }
+        }
+
+        // ==================== ASSETS & NET WORTH ====================
+        function renderAssets() {
+            const t = computeTotals();
+            document.getElementById('nw-cash-val').textContent = formatMoney(t.accountsBalance);
+            document.getElementById('nw-assets-val').textContent = formatMoney(t.assetsTotal);
+            document.getElementById('nw-liabilities-val').textContent = formatMoney(t.liabilitiesTotal);
+            document.getElementById('nw-total-val').textContent = formatMoney(t.netWorth);
+
+            const positiveAssets = state.assets.filter(a => a.kind === 'asset');
+            const totalPurchase = positiveAssets.reduce((s, a) => s + Number(a.purchaseValue || 0), 0);
+            const unrealized = t.assetsTotal - totalPurchase;
+            const gainPct = totalPurchase > 0 ? ((unrealized / totalPurchase) * 100).toFixed(1) : '0.0';
+
+            const badge = document.getElementById('asset-unrealized-badge');
+            const prefix = unrealized > 0 ? '+' : (unrealized < 0 ? '-' : '');
+            badge.textContent = `${prefix}${formatMoney(Math.abs(unrealized))} (${prefix}${Math.abs(gainPct)}%)`;
+            badge.className = `font-bold ${unrealized > 0 ? 'text-emerald-600 dark:text-emerald-400' : (unrealized < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300')}`;
+
+            const listEl = document.getElementById('assets-list-container');
+            listEl.innerHTML = state.assets.map(item => {
+                const isDebt = item.kind === 'liability';
+                const diff = Number(item.currentValue || 0) - Number(item.purchaseValue || 0);
+                const pct = Number(item.purchaseValue) > 0 ? ((diff / Number(item.purchaseValue)) * 100).toFixed(1) : '0.0';
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start sm:items-center gap-3.5">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isDebt ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-600' : 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600'}">
+                                <i data-lucide="${isDebt ? 'file-minus' : 'gem'}" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-semibold text-sm text-slate-900 dark:text-white">${item.name}</h4>
+                                    <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-700">${item.category}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    ${isDebt ? 'Principal: ' + formatMoney(item.purchaseValue) : 'Cost Basis: ' + formatMoney(item.purchaseValue)}
+                                    ${!isDebt && Number(item.purchaseValue) > 0 ? `<span class="ml-2 font-semibold ${diff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">(${diff >= 0 ? '+' : ''}${pct}%)</span>` : ''}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200 dark:border-slate-700">
+                            <div class="text-left sm:text-right">
+                                <p class="text-[10px] uppercase text-slate-400 font-semibold">${isDebt ? 'Balance Owed' : 'Market Value'}</p>
+                                <p class="font-display font-bold text-base ${isDebt ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}">${formatMoney(item.currentValue)}</p>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openAssetModal('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-white dark:hover:bg-slate-900 cursor-pointer" title="Edit">
+                                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteAsset('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-white dark:hover:bg-slate-900 cursor-pointer" title="Delete">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') || `
+                <div class="py-10 text-center space-y-2">
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-300">No assets or liabilities recorded</p>
+                    <p class="text-xs text-slate-400">Add stocks, mutual funds, real estate, gold, crypto, vehicles, or loans.</p>
+                </div>
+            `;
+
+            // Portfolio Doughnut
+            const allocMap = {};
+            positiveAssets.forEach(a => {
+                allocMap[a.category] = (allocMap[a.category] || 0) + Number(a.currentValue || 0);
+            });
+            const aLabels = Object.keys(allocMap);
+            const aVals = Object.values(allocMap);
+            const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6'];
+
+            const aCanvas = document.getElementById('assetAllocationChart');
+            if (aCanvas) {
+                if (charts.assetAlloc) charts.assetAlloc.destroy();
+                charts.assetAlloc = new Chart(aCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: aLabels.length ? aLabels : ['No Assets'],
+                        datasets: [{
+                            data: aVals.length ? aVals : [1],
+                            backgroundColor: aLabels.length ? colors : (state.settings.theme === 'dark' ? ['#1e293b'] : ['#e2e8f0']),
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: state.settings.theme === 'dark' ? '#94a3b8' : '#64748b', boxWidth: 10, font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function toggleAssetKindFields() {
+            const isDebt = document.getElementById('asset-kind').value === 'liability';
+            document.getElementById('asset-purchase-label').textContent = isDebt ? 'Original Loan Amount' : 'Purchase / Cost Basis';
+            document.getElementById('asset-current-label').textContent = isDebt ? 'Current Liability Balance' : 'Current Market Value';
+        }
+
+        function openAssetModal(assetId = null) {
+            if (assetId) {
+                const item = state.assets.find(a => a.id === assetId);
+                if (!item) return;
+                document.getElementById('asset-modal-title').textContent = 'Edit Asset / Liability';
+                document.getElementById('asset-id').value = item.id;
+                document.getElementById('asset-kind').value = item.kind;
+                document.getElementById('asset-category').value = item.category;
+                document.getElementById('asset-name').value = item.name;
+                document.getElementById('asset-purchase').value = item.purchaseValue;
+                document.getElementById('asset-current').value = item.currentValue;
+            } else {
+                document.getElementById('asset-modal-title').textContent = 'Add Asset or Liability';
+                document.getElementById('asset-id').value = '';
+                document.getElementById('asset-kind').value = 'asset';
+                document.getElementById('asset-category').value = 'Stocks & Mutual Funds';
+                document.getElementById('asset-name').value = '';
+                document.getElementById('asset-purchase').value = '';
+                document.getElementById('asset-current').value = '';
+            }
+            toggleAssetKindFields();
+            openModal('modal-asset');
+        }
+
+        function saveAsset(e) {
+            e.preventDefault();
+            const id = document.getElementById('asset-id').value;
+            const kind = document.getElementById('asset-kind').value;
+            const category = document.getElementById('asset-category').value;
+            const name = document.getElementById('asset-name').value.trim();
+            const purchaseValue = parseFloat(document.getElementById('asset-purchase').value) || 0;
+            const currentValue = parseFloat(document.getElementById('asset-current').value) || 0;
+
+            if (id) {
+                const idx = state.assets.findIndex(a => a.id === id);
+                if (idx > -1) state.assets[idx] = { id, kind, category, name, purchaseValue, currentValue };
+                showToast('Updated');
+            } else {
+                state.assets.push({ id: 'ast_' + Date.now(), kind, category, name, purchaseValue, currentValue });
+                showToast(kind === 'liability' ? 'Liability added' : 'Asset added');
+            }
+            saveState();
+            closeModal('modal-asset');
+            renderAll();
+        }
+
+        function deleteAsset(assetId) {
+            state.assets = state.assets.filter(a => a.id !== assetId);
+            saveState();
+            renderAll();
+            showToast('Removed');
+        }
+
+        // ==================== BUDGETS & SAVINGS GOALS ====================
+        function renderBudgetsAndGoals() {
+            const t = computeTotals();
+            const budgetsEl = document.getElementById('budgets-grid');
+
+            budgetsEl.innerHTML = state.budgets.map(b => {
+                const cat = state.categories.find(c => c.id === b.categoryId);
+                const spent = t.monthTransactions
+                    .filter(tx => tx.type === 'expense' && tx.categoryId === b.categoryId)
+                    .reduce((s, tx) => s + Number(tx.amount || 0), 0);
+                const pct = b.limit > 0 ? Math.min(100, Math.round((spent / b.limit) * 100)) : 0;
+                const over = spent > b.limit;
+                const barColor = over ? 'bg-rose-500' : (pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500');
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border ${over ? 'border-rose-300 dark:border-rose-500/40' : 'border-slate-200/80 dark:border-slate-800'} shadow-2xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-3 h-3 rounded-full" style="background-color: ${cat?.color || '#6366f1'}"></span>
+                                <h4 class="font-semibold text-sm">${cat?.name || 'Category'}</h4>
+                            </div>
+                            <button onclick="deleteBudget('${b.categoryId}')" class="text-slate-400 hover:text-rose-500 cursor-pointer" title="Delete Budget">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-baseline justify-between text-xs">
+                            <span class="font-display font-bold text-base ${over ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatMoney(spent)}</span>
+                            <span class="text-slate-400">of ${formatMoney(b.limit)}</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full ${barColor} transition-all" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="${over ? 'text-rose-600 font-bold' : 'text-slate-400'}">
+                                ${over ? `Over budget by ${formatMoney(spent - b.limit)}` : `${formatMoney(b.limit - spent)} left`}
+                            </span>
+                            <span class="font-semibold text-slate-500">${pct}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="col-span-full text-xs text-slate-400">No monthly budgets set yet.</p>';
+
+            const goalsEl = document.getElementById('goals-grid');
+            goalsEl.innerHTML = state.goals.map(g => {
+                const pct = g.target > 0 ? Math.min(100, Math.round((g.saved / g.target) * 100)) : 0;
+                return `
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">${g.name}</h4>
+                                    <p class="text-xs text-slate-400 mt-0.5">Target Date: ${g.deadline}</p>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="openGoalModal('${g.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Edit">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="deleteGoal('${g.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Delete">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-bold text-emerald-600 dark:text-emerald-400">${formatMoney(g.saved)}</span>
+                                    <span class="text-slate-400">Target: ${formatMoney(g.target)}</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">${pct}%</span>
+                            <button onclick="topUpGoal('${g.id}', 1000)" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer">+ Top-up (${formatMoney(1000)})</button>
+                        </div>
+                    </div>
+                `;
+            }).join('') || '<p class="col-span-full text-xs text-slate-400">No savings goals created yet.</p>';
+        }
+
+        function openBudgetModal() {
+            const expCats = state.categories.filter(c => c.type === 'expense');
+            document.getElementById('budget-category').innerHTML = expCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            document.getElementById('budget-limit').value = '';
+            openModal('modal-budget');
+        }
+
+        function saveBudget(e) {
+            e.preventDefault();
+            const categoryId = document.getElementById('budget-category').value;
+            const limit = parseFloat(document.getElementById('budget-limit').value);
+            const idx = state.budgets.findIndex(b => b.categoryId === categoryId);
+            if (idx > -1) state.budgets[idx].limit = limit;
+            else state.budgets.push({ categoryId, limit });
+            saveState();
+            closeModal('modal-budget');
+            renderAll();
+            showToast('Budget saved');
+        }
+
+        function deleteBudget(categoryId) {
+            state.budgets = state.budgets.filter(b => b.categoryId !== categoryId);
+            saveState();
+            renderAll();
+            showToast('Budget removed');
+        }
+
+        function openGoalModal(goalId = null) {
+            if (goalId) {
+                const g = state.goals.find(item => item.id === goalId);
+                if (!g) return;
+                document.getElementById('goal-modal-title').textContent = 'Edit Savings Goal';
+                document.getElementById('goal-id').value = g.id;
+                document.getElementById('goal-name').value = g.name;
+                document.getElementById('goal-saved').value = g.saved;
+                document.getElementById('goal-target').value = g.target;
+                document.getElementById('goal-deadline').value = g.deadline;
+            } else {
+                document.getElementById('goal-modal-title').textContent = 'New Savings Goal';
+                document.getElementById('goal-id').value = '';
+                document.getElementById('goal-name').value = '';
+                document.getElementById('goal-saved').value = '0';
+                document.getElementById('goal-target').value = '';
+                document.getElementById('goal-deadline').value = getRelativeDate(180);
+            }
+            openModal('modal-goal');
+        }
+
+        function saveGoal(e) {
+            e.preventDefault();
+            const id = document.getElementById('goal-id').value;
+            const name = document.getElementById('goal-name').value.trim();
+            const saved = parseFloat(document.getElementById('goal-saved').value) || 0;
+            const target = parseFloat(document.getElementById('goal-target').value) || 1;
+            const deadline = document.getElementById('goal-deadline').value;
+
+            if (id) {
+                const idx = state.goals.findIndex(g => g.id === id);
+                if (idx > -1) state.goals[idx] = { id, name, saved, target, deadline };
+                showToast('Goal updated');
+            } else {
+                state.goals.push({ id: 'goal_' + Date.now(), name, saved, target, deadline });
+                showToast('Goal created');
+            }
+            saveState();
+            closeModal('modal-goal');
+            renderAll();
+        }
+
+        function topUpGoal(goalId, amount) {
+            const g = state.goals.find(item => item.id === goalId);
+            if (g) {
+                g.saved = Number(g.saved || 0) + Number(amount);
+                saveState();
+                renderAll();
+                showToast(`Added ${formatMoney(amount)} to ${g.name}`);
+            }
+        }
+
+        function deleteGoal(goalId) {
+            state.goals = state.goals.filter(g => g.id !== goalId);
+            saveState();
+            renderAll();
+            showToast('Goal deleted');
+        }
+
+        // ==================== SETTINGS, CATEGORIES & EXPORTS ====================
+        function renderSettings() {
+            document.getElementById('categories-list').innerHTML = state.categories.map(c => `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${c.color}"></span>
+                    <span class="font-medium">${c.name}</span>
+                    <span class="text-[10px] uppercase text-slate-400">(${c.type})</span>
+                    <button onclick="deleteCategory('${c.id}')" class="text-slate-400 hover:text-rose-500 ml-1 cursor-pointer" title="Remove">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addCustomCategory(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-cat-name').value.trim();
+            const type = document.getElementById('new-cat-type').value;
+            const color = document.getElementById('new-cat-color').value;
+            if (!name) return;
+
+            state.categories.push({ id: 'cat_' + Date.now(), name, type, color, icon: 'tag' });
+            document.getElementById('new-cat-name').value = '';
+            saveState();
+            renderAll();
+            showToast(`Added category "${name}"`);
+        }
+
+        function deleteCategory(catId) {
+            state.categories = state.categories.filter(c => c.id !== catId);
+            saveState();
+            renderAll();
+            showToast('Category removed');
+        }
+
+        function exportCSV() {
+            const headers = ['Date', 'Type', 'Amount', 'Account', 'ToAccount', 'Category', 'Note'];
+            const lines = state.transactions.map(tx => {
+                const acc = state.accounts.find(a => a.id === tx.accountId)?.name || '';
+                const toAcc = state.accounts.find(a => a.id === tx.toAccountId)?.name || '';
+                const cat = state.categories.find(c => c.id === tx.categoryId)?.name || '';
+                return [
+                    tx.date,
+                    tx.type,
+                    tx.amount,
+                    `"${acc.replace(/"/g, '""')}"`,
+                    `"${toAcc.replace(/"/g, '""')}"`,
+                    `"${cat.replace(/"/g, '""')}"`,
+                    `"${String(tx.note || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+            downloadFile([headers.join(','), ...lines].join('\n'), `TinyTrack_${currentUser?.name || 'User'}_${getRelativeDate(0)}.csv`, 'text/csv');
+            showToast('CSV exported');
+        }
+
+        function exportJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                user: currentUser ? { id: currentUser.id, name: currentUser.name, email: currentUser.email, tier: currentUser.tier } : null,
+                workspace: state
+            };
+            downloadFile(JSON.stringify(payload, null, 2), `TinyTrack_${currentUser?.name || 'User'}_${getRelativeDate(0)}.json`, 'application/json');
+            showToast('JSON exported');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function openResetConfirmModal() {
+            openModal('modal-reset');
+        }
+
+        function clearAllData() {
+            state = createBlankWorkspace(state.settings.currency, state.settings.theme);
+            saveState();
+            closeModal('modal-reset');
+            renderAll();
+            showToast('Workspace reset to empty');
+        }
+
+        // ==================== MASTER RENDER & BOOT ====================
+        function renderAll() {
+            if (!currentUser || !state) return;
+            renderDashboard();
+            renderAccounts();
+            renderTransactions();
+            renderAssets();
+            renderBudgetsAndGoals();
+            renderSettings();
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            document.getElementById('current-month-badge').textContent = now.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+            const sessionUserId = localStorage.getItem(ACTIVE_SESSION_KEY);
+            const users = getRegisteredUsers();
+            const activeUser = sessionUserId ? users.find(u => u.id === sessionUserId) : null;
+
+            if (activeUser) {
+                activateSession(activeUser);
+            } else {
+                switchAuthTab(users.length ? 'login' : 'signup');
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>
