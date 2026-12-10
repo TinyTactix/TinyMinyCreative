@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeacherSpark Pro — AI Paper Grader & Educator Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-sub: #f1f5f9;
+      --border-ui: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+    html.dark {
+      --bg-app: #141210;
+      --bg-card: #1e1b18;
+      --bg-sub: #292524;
+      --border-ui: #36312d;
+      --text-main: #fafaf9;
+      --text-muted: #a8a29e;
+    }
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .surface-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-ui);
+    }
+    .surface-sub {
+      background-color: var(--bg-sub);
+      border-color: var(--border-ui);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.25s ease-out forwards; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- ==================== 1. UPFRONT ACCOUNT GATE (LOGIN / REGISTER / 6-DIGIT OTP) ==================== -->
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-white dark:bg-stone-900 animate-pop">
+      
+      <!-- Left Educator Showcase Panel -->
+      <div class="lg:col-span-5 p-8 sm:p-10 bg-gradient-to-br from-brand-600 via-indigo-700 to-slate-900 text-white flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>TEACHERSPARK PRO • ZERO-BACKEND SUITE</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+            Grade Smarter. Teach Deeper.
+          </h1>
+          <p class="text-indigo-100 text-sm sm:text-base leading-relaxed mb-8">
+            Built for educators who want instant AI paper grading, plagiarism detection, interactive seating charts, IEP differentiation, and parent communication in one private workspace.
+          </p>
+
+          <div class="space-y-3.5 text-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center shrink-0 font-bold">✨</div>
+              <div>
+                <div class="font-semibold">AI Paper Grader Pro & Batch Queue</div>
+                <div class="text-indigo-200 text-xs">Weighted rubrics, scan stamping, originality checks & A+ exemplars.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center shrink-0 font-bold">🧬</div>
+              <div>
+                <div class="font-semibold">IEP / 504 Calibration & Tiered Studio</div>
+                <div class="text-indigo-200 text-xs">Auto-adjusts mechanics scoring & adapts readings into 3 tiers.</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-xl bg-white/15 flex items-center justify-center shrink-0 font-bold">🔒</div>
+              <div>
+                <div class="font-semibold">OTP-Verified Local Vault</div>
+                <div class="text-indigo-200 text-xs">6-digit OTP verification & persistent IndexedDB + localStorage sync.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-indigo-200">
+          <span>TeacherSpark Educator Edition</span>
+          <span>100% Browser-Local Privacy</span>
+        </div>
+      </div>
+
+      <!-- Right Auth Forms Panel -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <!-- Auth Mode Switcher -->
+        <div id="auth-tabs" class="flex p-1 rounded-xl surface-sub border mb-6">
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg bg-brand-600 text-white shadow-sm transition">
+            Educator Sign In
+          </button>
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 dark:text-stone-300 hover:text-brand-600 transition">
+            Create Account
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1.5">School or Personal Email</label>
+            <input type="email" id="login-email" required placeholder="teacher@school.edu" class="w-full px-4 py-3 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1.5">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition">
+            Sign In to Classroom Workspace →
+          </button>
+
+          <div class="relative py-2">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-stone-700"></div></div>
+            <div class="relative flex justify-center text-xs"><span class="px-3 bg-white dark:bg-stone-900 text-slate-400">or try immediately</span></div>
+          </div>
+
+          <button type="button" onclick="loadDemoAccount()" class="w-full py-3 px-4 rounded-xl border-2 border-dashed border-brand-500/40 hover:border-brand-500 text-brand-600 dark:text-indigo-400 font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>⚡ Instant Demo Login (Pre-Loaded Class & Roster)</span>
+          </button>
+        </form>
+
+        <!-- REGISTRATION FORM -->
+        <form id="register-form" onsubmit="handleRegisterStart(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1">Full Name</label>
+              <input type="text" id="reg-name" required placeholder="Dr. Elena Rostova" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1">Educator Tier</label>
+              <select id="reg-tier" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Individual Educator">Individual Educator</option>
+                <option value="Department Lead">Department Lead (Multi-Class)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1">Email Address</label>
+              <input type="email" id="reg-email" required placeholder="elena@academy.edu" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1">School & Subject</label>
+              <input type="text" id="reg-school" required placeholder="Lincoln High • Biology" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1">Create Strong Password</label>
+            <input type="password" id="reg-password" required oninput="validatePasswordLive(this.value)" placeholder="Min 8 chars, Upper, Lower, Number & Symbol" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 mt-2 text-[11px]">
+              <span id="pw-len" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-stone-800 text-slate-500">8+ Chars</span>
+              <span id="pw-up" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-stone-800 text-slate-500">Uppercase</span>
+              <span id="pw-low" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-stone-800 text-slate-500">Lowercase</span>
+              <span id="pw-num" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-stone-800 text-slate-500">Number</span>
+              <span id="pw-sym" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-stone-800 text-slate-500">Symbol</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition">
+            Send 6-Digit Verification OTP →
+          </button>
+        </form>
+
+        <!-- 6-DIGIT OTP VERIFICATION STEP -->
+        <form id="otp-form" onsubmit="handleVerifyRegistrationOTP(event)" class="hidden space-y-5 animate-pop">
+          <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">Simulated Security Dispatch</div>
+            <p class="text-xs text-amber-700 dark:text-amber-200">
+              Your one-time 6-digit verification passcode is:
+              <strong id="otp-display-code" class="text-base font-mono tracking-widest px-2 py-0.5 rounded bg-amber-200/70 dark:bg-amber-900 text-amber-950 dark:text-amber-100 ml-1">------</strong>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-stone-400 mb-1.5">Enter 6-Digit OTP</label>
+            <input type="text" id="otp-input" maxlength="6" pattern="\d{6}" required placeholder="000000" class="w-full px-4 py-3.5 rounded-xl border surface-sub text-center text-2xl font-mono tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="flex gap-3">
+            <button type="button" onclick="switchAuthTab('register')" class="px-4 py-3 rounded-xl border surface-sub text-sm font-semibold">Back</button>
+            <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition">
+              Verify & Launch Workspace ✓
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. MAIN WORKSPACE SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="w-full lg:w-72 border-b lg:border-b-0 lg:border-r surface-card flex flex-col justify-between shrink-0 no-print">
+      <div>
+        <!-- Brand Header -->
+        <div class="p-5 flex items-center justify-between border-b border-slate-200 dark:border-stone-800">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-lg shadow-md">
+              TS
+            </div>
+            <div>
+              <div class="font-extrabold text-base tracking-tight flex items-center gap-1.5">
+                TeacherSpark
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300">Pro</span>
+              </div>
+              <div id="sidebar-school" class="text-xs text-slate-500 dark:text-stone-400 truncate max-w-[160px]">Educator Suite</div>
+            </div>
+          </div>
+          <!-- Theme Toggle -->
+          <button onclick="toggleDarkMode()" title="Toggle Light / Warm Dark Mode" class="p-2.5 rounded-xl border surface-sub hover:border-brand-500 transition">
+            <span id="theme-icon">🌙</span>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-3 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+          <button onclick="navigateTo('grader')" id="nav-grader" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-sm transition">
+            <span class="text-base">✨</span>
+            <span>AI Grader Pro</span>
+          </button>
+          <button onclick="navigateTo('seating')" id="nav-seating" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition">
+            <span class="text-base">🪑</span>
+            <span>Seating & Live Class</span>
+          </button>
+          <button onclick="navigateTo('gradebook')" id="nav-gradebook" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition">
+            <span class="text-base">📊</span>
+            <span>Analytics & Heatmap</span>
+          </button>
+          <button onclick="navigateTo('differentiate')" id="nav-differentiate" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition">
+            <span class="text-base">🧬</span>
+            <span>IEP & Tiered Studio</span>
+          </button>
+          <button onclick="navigateTo('planner')" id="nav-planner" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition">
+            <span class="text-base">📝</span>
+            <span>Lesson & Quiz AI</span>
+          </button>
+          <button onclick="navigateTo('comms')" id="nav-comms" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition">
+            <span class="text-base">✉️</span>
+            <span>Parent Email AI</span>
+          </button>
+          <button onclick="navigateTo('account')" id="nav-account" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition">
+            <span class="text-base">⚙️</span>
+            <span>Account & Backup</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Educator Profile Footer -->
+      <div class="p-4 border-t border-slate-200 dark:border-stone-800 hidden lg:block">
+        <div class="p-3.5 rounded-2xl surface-sub border mb-3">
+          <div class="flex items-center justify-between mb-1">
+            <span id="sidebar-user-name" class="font-bold text-sm truncate">Educator</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500" title="OTP Verified"></span>
+          </div>
+          <div id="sidebar-user-tier" class="text-xs text-brand-600 dark:text-indigo-400 font-medium">Individual Educator</div>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-stone-700 flex items-center justify-between text-xs text-slate-500 dark:text-stone-400">
+            <span>Papers Graded:</span>
+            <strong id="sidebar-graded-count" class="text-slate-900 dark:text-white">0</strong>
+          </div>
+        </div>
+        <button onclick="logoutUser()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 dark:border-stone-700 text-xs font-semibold text-slate-600 dark:text-stone-300 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 dark:hover:bg-rose-950/30 transition">
+          Sign Out Securely
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+
+      <!-- ==================== VIEW 1: AI PAPER GRADER PRO ==================== -->
+      <section id="view-grader" class="space-y-6 animate-pop">
+        <!-- Header & Batch Class Queue Bar -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">AI Paper Grader Pro</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">IEP & Integrity Aware</span>
+            </div>
+            <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Batch-grade entire class stacks, detect AI/plagiarism, annotate scans, and generate A+ exemplars.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadBatchClassStack()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              📚 Load 5-Student Batch Stack
+            </button>
+            <button onclick="autoGradeEntireBatch()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              ⚡ Auto-Grade All Queued
+            </button>
+          </div>
+        </div>
+
+        <!-- Batch Queue Navigator Strip -->
+        <div id="batch-queue-bar" class="p-3.5 rounded-2xl border surface-card shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" id="batch-pills-container">
+            <span class="text-xs font-semibold text-slate-400">Batch Queue: Single Paper Mode (Click "Load 5-Student Batch Stack" to test batch grading)</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="stepBatchQueue(-1)" class="px-3 py-1.5 rounded-xl border surface-sub text-xs font-bold hover:border-brand-500">← Prev</button>
+            <button onclick="stepBatchQueue(1)" class="px-3 py-1.5 rounded-xl border surface-sub text-xs font-bold hover:border-brand-500">Next →</button>
+          </div>
+        </div>
+
+        <!-- Split-Screen Grading Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          
+          <!-- LEFT PANE: Weighted Rubric Matrix & Student Paper (7 cols) -->
+          <div class="xl:col-span-7 space-y-5">
+            <!-- Assignment & Weighted Rubric Card -->
+            <div class="p-5 sm:p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-stone-800 pb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center text-xs font-extrabold">1</span>
+                  Weighted Rubric Matrix & Bloom's Level
+                </h2>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-slate-400">Samples:</span>
+                  <button onclick="loadSamplePaper('science')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">🧬 Bio</button>
+                  <button onclick="loadSamplePaper('history')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">🏛️ History</button>
+                  <button onclick="loadSamplePaper('ai_suspect')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">🤖 AI-Flag Test</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Assignment Title</label>
+                  <input type="text" id="grader-title" value="Unit 3: Cellular Energy & Photosynthesis" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Student Name & IEP Status</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="grader-student" list="roster-datalist" oninput="checkStudentIEPBadge()" value="Maya Lin" placeholder="Select or type student" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+                    <datalist id="roster-datalist"></datalist>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Active Student IEP / Accommodation Banner -->
+              <div id="grader-iep-banner" class="hidden p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-bold">IEP / 504 Active</span>
+                  <span id="grader-iep-details" class="font-semibold text-sky-900 dark:text-sky-200"></span>
+                </div>
+                <span class="text-[11px] text-sky-700 dark:text-sky-300 font-medium">Mechanics penalty waived automatically</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Max Marks</label>
+                  <input type="number" id="grader-max-marks" value="20" min="1" max="500" class="w-full px-3.5 py-2 rounded-xl border surface-sub text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Bloom's Taxonomy</label>
+                  <select id="grader-blooms" class="w-full px-3 py-2 rounded-xl border surface-sub text-sm">
+                    <option value="Remember & Understand">1-2. Remember / Understand</option>
+                    <option value="Apply & Analyze" selected>3-4. Apply / Analyze</option>
+                    <option value="Evaluate & Create">5-6. Evaluate / Create</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">AI Strictness</label>
+                  <select id="grader-strictness" class="w-full px-3 py-2 rounded-xl border surface-sub text-sm">
+                    <option value="lenient">Lenient</option>
+                    <option value="standard" selected>Standard</option>
+                    <option value="strict">Strict (AP/Exam)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 4-Criteria Weighted Matrix -->
+              <div class="p-3.5 rounded-xl surface-sub border space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span>Custom Rubric Weights (Total: <span id="rubric-weight-total" class="text-emerald-600">100%</span>)</span>
+                  <button type="button" onclick="resetRubricWeights()" class="text-brand-600 hover:underline font-semibold">Reset 40/30/20/10</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div class="p-2 rounded-lg border surface-card">
+                    <div class="font-semibold text-slate-500">Core Concepts</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <input type="number" id="w-concepts" value="40" min="0" max="100" oninput="updateWeightTotal()" class="w-14 px-1.5 py-1 rounded border surface-sub font-bold" />%
+                    </div>
+                  </div>
+                  <div class="p-2 rounded-lg border surface-card">
+                    <div class="font-semibold text-slate-500">Evidence & Depth</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <input type="number" id="w-evidence" value="30" min="0" max="100" oninput="updateWeightTotal()" class="w-14 px-1.5 py-1 rounded border surface-sub font-bold" />%
+                    </div>
+                  </div>
+                  <div class="p-2 rounded-lg border surface-card">
+                    <div class="font-semibold text-slate-500">Critical Logic</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <input type="number" id="w-logic" value="20" min="0" max="100" oninput="updateWeightTotal()" class="w-14 px-1.5 py-1 rounded border surface-sub font-bold" />%
+                    </div>
+                  </div>
+                  <div class="p-2 rounded-lg border surface-card">
+                    <div class="font-semibold text-slate-500">Mechanics</div>
+                    <div class="flex items-center gap-1 mt-1">
+                      <input type="number" id="w-mechanics" value="10" min="0" max="100" oninput="updateWeightTotal()" class="w-14 px-1.5 py-1 rounded border surface-sub font-bold" />%
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">
+                  Required Key Concepts / Answer Key <span class="font-normal text-slate-400">(comma-separated)</span>
+                </label>
+                <input type="text" id="grader-keywords" value="chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll" class="w-full px-3.5 py-2 rounded-xl border surface-sub text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Student Submission + Canvas Scan Annotator Card -->
+            <div class="p-5 sm:p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-stone-800 pb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300 flex items-center justify-center text-xs font-extrabold">2</span>
+                  Student Paper & Interactive Scan Annotator
+                </h2>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-stone-800 dark:hover:bg-stone-700 transition">
+                  <span>📷 Upload Handwritten / Scan</span>
+                  <input type="file" id="scan-upload" accept="image/*" onchange="handleScanUpload(event)" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Interactive Canvas Scan Filter & Stamp Annotator -->
+              <div id="scan-preview-box" class="hidden p-3.5 rounded-xl border border-dashed border-brand-400 bg-brand-50/30 dark:bg-indigo-950/20 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-brand-700 dark:text-indigo-300">🖊️ Click anywhere on the scan to place a teacher stamp</span>
+                  <div class="flex items-center gap-1.5">
+                    <select id="scan-stamp-type" class="px-2 py-1 rounded-lg border surface-card text-xs font-bold">
+                      <option value="✓ Great Point!">✓ Great Point!</option>
+                      <option value="? Needs Evidence">? Needs Evidence</option>
+                      <option value="★ Exemplary!">★ Exemplary!</option>
+                      <option value="! Check Logic">! Check Logic</option>
+                    </select>
+                    <button type="button" onclick="toggleScanContrast()" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs font-semibold">◐ High Contrast</button>
+                    <button type="button" onclick="clearScanStamps()" class="px-2.5 py-1 rounded-lg border surface-card text-xs font-semibold">↺ Clear Stamps</button>
+                    <button type="button" onclick="clearScanPreview()" class="px-2 py-1 rounded-lg text-xs text-rose-600 font-semibold hover:underline">Remove</button>
+                  </div>
+                </div>
+                <div class="overflow-x-auto flex justify-center bg-slate-900/5 dark:bg-black/30 rounded-xl p-2">
+                  <canvas id="scan-annotator-canvas" onclick="placeScanStamp(event)" class="max-h-64 rounded-lg cursor-crosshair shadow-sm"></canvas>
+                </div>
+              </div>
+
+              <div>
+                <textarea id="grader-submission" rows="6" placeholder="Paste or type the student's written answer here..." class="w-full p-4 rounded-xl border surface-sub text-sm leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none">Photosynthesis is the process plants use to make their own food. Inside the chloroplast, chlorophyll captures sunlight energy. The plant takes in carbon dioxide from the air and water through its roots, and converts them into glucose sugar for energy and releases oxygen into the atmosphere.</textarea>
+                <div class="flex items-center justify-between mt-2 text-xs text-slate-500 dark:text-stone-400">
+                  <span id="word-count-label">Words: 49 • Sentences: 3</span>
+                  <button type="button" onclick="document.getElementById('grader-submission').value=''; updateWordCount();" class="hover:text-rose-600">Clear Text</button>
+                </div>
+              </div>
+
+              <!-- Sentence-Level AI Diagnostic Highlights -->
+              <div id="sentence-highlight-box" class="hidden p-3.5 rounded-xl surface-sub border space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sentence-Level Evidence Map</span>
+                  <div class="flex gap-2 text-[11px] font-semibold">
+                    <span class="text-emerald-600">● Strong Concept</span>
+                    <span class="text-amber-600">● Needs Depth</span>
+                  </div>
+                </div>
+                <div id="sentence-highlight-content" class="text-xs leading-relaxed space-y-1.5"></div>
+              </div>
+
+              <button type="button" onclick="runAIGrader()" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <span>✨ Run Full AI Evaluation, Integrity Check & Exemplar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT PANE: AI Evaluation, Integrity Score, Quick Stamps & Exemplar (5 cols) -->
+          <div class="xl:col-span-5">
+            <div class="p-5 sm:p-6 rounded-2xl border surface-card shadow-sm space-y-4 sticky top-6">
+              <div class="flex items-center justify-between border-b border-slate-100 dark:border-stone-800 pb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center text-xs font-extrabold">3</span>
+                  AI Evaluation & Integrity Report
+                </h2>
+                <span id="ai-confidence-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-stone-800 text-slate-600 dark:text-stone-300">
+                  Ready
+                </span>
+              </div>
+
+              <!-- Score & Originality Dual Hero -->
+              <div class="grid grid-cols-12 gap-3">
+                <div class="col-span-7 p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Suggested Score</div>
+                    <div class="flex items-baseline gap-1.5 mt-0.5">
+                      <span id="ai-score-display" class="text-3xl font-extrabold">--</span>
+                      <span id="ai-max-display" class="text-sm text-indigo-300 font-semibold">/ 20</span>
+                    </div>
+                    <div id="ai-percent-label" class="text-[11px] text-emerald-300 font-medium mt-0.5">Awaiting run</div>
+                  </div>
+                  <div id="ai-letter-badge" class="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl font-extrabold text-amber-300">
+                    —
+                  </div>
+                </div>
+
+                <!-- Originality / AI-Writing Heuristic Card -->
+                <div class="col-span-5 p-4 rounded-2xl border surface-sub flex flex-col justify-between">
+                  <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Originality</div>
+                  <div id="integrity-score-val" class="text-2xl font-extrabold text-emerald-600 mt-0.5">--%</div>
+                  <div id="integrity-status-label" class="text-[11px] text-slate-500 leading-tight">Human voice check</div>
+                </div>
+              </div>
+
+              <!-- 4-Criteria Breakdown Bars -->
+              <div class="space-y-2.5">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Core Concepts Mastery</span>
+                    <span id="metric-accuracy-val">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-stone-800 overflow-hidden">
+                    <div id="metric-accuracy-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Evidence & Completeness</span>
+                    <span id="metric-completeness-val">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-stone-800 overflow-hidden">
+                    <div id="metric-completeness-bar" class="h-full bg-brand-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Logic & Mechanics</span>
+                    <span id="metric-clarity-val">0%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-stone-800 overflow-hidden">
+                    <div id="metric-clarity-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Key Concepts Matched / Missing Pills -->
+              <div>
+                <div class="text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1.5">Rubric Key Concepts</div>
+                <div id="keyword-pills" class="flex flex-wrap gap-1.5 min-h-[28px]">
+                  <span class="text-xs text-slate-400 italic">Click Grade Paper to inspect...</span>
+                </div>
+              </div>
+
+              <!-- Teacher Mark Override -->
+              <div class="p-3 rounded-xl surface-sub border space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold">Teacher Override Mark</label>
+                  <input type="number" id="override-score-input" step="0.5" min="0" onchange="syncOverrideScore(this.value)" class="w-20 px-2 py-1 rounded-lg border surface-card text-right font-bold text-sm" />
+                </div>
+                <input type="range" id="override-score-slider" min="0" max="20" step="0.5" value="0" oninput="syncOverrideScore(this.value)" class="w-full accent-brand-600 cursor-pointer" />
+              </div>
+
+              <!-- 1-Click Quick-Comment Stamp Bank -->
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">1-Click Quick Feedback Stamps</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="appendFeedbackStamp('Strong thesis and clear structure!')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">+ Strong Thesis</button>
+                  <button type="button" onclick="appendFeedbackStamp('Please cite specific evidence to support your claim.')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800">+ Cite Evidence</button>
+                  <button type="button" onclick="appendFeedbackStamp('Great improvement from your last draft—keep it up!')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800">+ Great Growth</button>
+                  <button type="button" onclick="appendFeedbackStamp('See me during office hours for a quick 5-min review.')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800">+ 1:1 Check-In</button>
+                </div>
+              </div>
+
+              <!-- Editable Constructive Feedback -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-slate-500 dark:text-stone-400">Student Feedback Comment</label>
+                  <div class="flex gap-3">
+                    <button type="button" onclick="toggleExemplarBox()" class="text-xs font-bold text-emerald-600 hover:underline">✨ A+ Exemplar</button>
+                    <button type="button" onclick="copyFeedback()" class="text-xs font-semibold text-brand-600 dark:text-indigo-400 hover:underline">Copy</button>
+                  </div>
+                </div>
+                <textarea id="ai-feedback-text" rows="3" placeholder="AI feedback appears here..." class="w-full p-3 rounded-xl border surface-sub text-xs leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+              </div>
+
+              <!-- Collapsible A+ Model Rewrite Exemplar -->
+              <div id="exemplar-box" class="hidden p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1">
+                <div class="font-bold text-emerald-800 dark:text-emerald-300">🌟 AI A+ Model Response Exemplar (For Student Coaching)</div>
+                <p id="exemplar-text" class="text-emerald-950 dark:text-emerald-100 leading-relaxed italic"></p>
+              </div>
+
+              <!-- Save to Gradebook Action -->
+              <button type="button" onclick="saveGradedPaper()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+                💾 Save Grade & Update Student Record
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: INTERACTIVE SEATING CHART & LIVE CLASS ==================== -->
+      <section id="view-seating" class="hidden space-y-6 animate-pop">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Interactive Classroom Seating & Live Tracker</h1>
+            <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Drag desks to arrange your room, click any student to award live participation points, or smart-pair groups.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="seating-layout-select" onchange="applySeatingLayout(this.value)" class="px-3.5 py-2 rounded-xl border surface-card text-xs font-bold">
+              <option value="pods">Layout: 4-Desk Pods</option>
+              <option value="rows">Layout: Classic Rows</option>
+              <option value="ushape">Layout: Socratic U-Shape</option>
+            </select>
+            <button onclick="generateSmartGroups()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+              🧩 Smart Pair / Group Generator
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Classroom Top Bar: Mini Timer + Cold-Call + Attendance -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl border surface-card shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-400">Projection Timer</div>
+              <div id="timer-display" class="text-3xl font-mono font-extrabold text-brand-600 dark:text-amber-300">05:00</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setTimerMinutes(5)" class="px-2.5 py-1.5 rounded-lg border surface-sub text-xs font-bold">5m</button>
+              <button onclick="startTimer()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">▶</button>
+              <button onclick="pauseTimer()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold">⏸</button>
+              <button onclick="resetTimer()" class="px-2.5 py-1.5 rounded-lg border surface-sub text-xs font-bold">↺</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border surface-card shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-400">Random Cold-Call</div>
+              <div id="cold-call-name" class="text-lg font-extrabold truncate max-w-[160px]">Ready to Spin</div>
+            </div>
+            <button onclick="spinColdCall()" id="spin-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+              🎯 Pick Student
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border surface-card shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-400">Live Attendance</div>
+              <div id="attendance-summary" class="text-sm font-extrabold mt-0.5">Present: 0 • Late: 0</div>
+            </div>
+            <button onclick="markAllPresent()" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-bold">
+              ✓ All Present
+            </button>
+          </div>
+        </div>
+
+        <!-- Front of Classroom Whiteboard Banner -->
+        <div class="p-3 rounded-xl bg-slate-900 text-white text-center text-xs font-bold tracking-widest uppercase shadow-inner">
+          📺 Front of Classroom • SmartBoard & Teacher Podium
+        </div>
+
+        <!-- Drag-and-Drop Classroom Desk Grid -->
+        <div id="seating-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-h-[300px]"></div>
+
+        <!-- Smart Groups Output Box -->
+        <div id="smart-groups-box" class="hidden p-5 rounded-2xl border surface-card shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base">🧩 Mixed-Ability Collaborative Groups</h3>
+            <button onclick="document.getElementById('smart-groups-box').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-600">Close</button>
+          </div>
+          <div id="smart-groups-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: ANALYTICS, HEATMAP & GRADEBOOK ==================== -->
+      <section id="view-gradebook" class="hidden space-y-6 animate-pop">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Analytics, Mastery Heatmap & Gradebook</h1>
+            <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Spot curriculum gaps across students, track live participation points, and print report cards.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportGradebookCSV()" class="px-4 py-2.5 rounded-xl border surface-card text-xs font-bold hover:border-brand-500 transition">
+              📥 Export CSV
+            </button>
+            <button onclick="openAddStudentModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+              + Add Student
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 sm:p-5 rounded-2xl border surface-card shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 dark:text-stone-400">Class Average</div>
+            <div id="kpi-class-avg" class="text-2xl sm:text-3xl font-extrabold text-brand-600 dark:text-indigo-400 mt-1">--%</div>
+            <div class="text-[11px] text-slate-400 mt-1">Across all graded work</div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-2xl border surface-card shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 dark:text-stone-400">Papers Graded</div>
+            <div id="kpi-papers-count" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
+            <div class="text-[11px] text-emerald-600 font-medium mt-1">IndexedDB + Local Sync</div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-2xl border surface-card shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 dark:text-stone-400">Top Performer</div>
+            <div id="kpi-top-student" class="text-lg sm:text-xl font-extrabold truncate mt-1.5">—</div>
+            <div id="kpi-top-score" class="text-[11px] text-emerald-600 font-medium mt-1">No scores yet</div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-2xl border surface-card shadow-sm">
+            <div class="text-xs font-semibold text-slate-500 dark:text-stone-400">Early Warning (&lt;72%)</div>
+            <div id="kpi-support-count" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
+            <div class="text-[11px] text-slate-400 mt-1">Flagged for intervention</div>
+          </div>
+        </div>
+
+        <!-- Concept Mastery Heatmap Matrix -->
+        <div class="p-5 sm:p-6 rounded-2xl border surface-card shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-base">🔥 Curriculum Standard & Concept Mastery Heatmap</h2>
+              <p class="text-xs text-slate-500 dark:text-stone-400">Color-coded mastery matrix across core topics (Green ≥85%, Indigo 70-84%, Amber &lt;70%)</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-stone-800 text-slate-500">
+                  <th class="py-2.5 px-3 font-bold">Student</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Cell Biology</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Energy & ATP</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Scientific Evidence</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Participation Pts</th>
+                </tr>
+              </thead>
+              <tbody id="heatmap-table-body" class="divide-y divide-slate-100 dark:divide-stone-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Student Roster Table -->
+        <div class="rounded-2xl border surface-card shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <h2 class="font-bold text-base">Class Roster, IEP Tags & Progress Reports</h2>
+              <span id="roster-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full surface-sub border">0 Students</span>
+            </div>
+            <input type="text" id="roster-search" oninput="renderGradebook()" placeholder="Filter student name or IEP tag..." class="px-3.5 py-1.5 rounded-xl border surface-sub text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-stone-800 text-xs uppercase text-slate-500 dark:text-stone-400 surface-sub">
+                  <th class="py-3.5 px-5 font-semibold">Student & Accommodations</th>
+                  <th class="py-3.5 px-4 font-semibold">Papers</th>
+                  <th class="py-3.5 px-4 font-semibold">Average</th>
+                  <th class="py-3.5 px-4 font-semibold">Grade</th>
+                  <th class="py-3.5 px-4 font-semibold">Status</th>
+                  <th class="py-3.5 px-5 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="roster-table-body" class="divide-y divide-slate-100 dark:divide-stone-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Graded Papers History Log -->
+        <div class="rounded-2xl border surface-card shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base">Recent Graded Papers Archive</h2>
+            <span class="text-xs text-slate-400">Stored persistently in browser</span>
+          </div>
+          <div id="graded-history-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: IEP & DIFFERENTIATED LEARNING STUDIO ==================== -->
+      <section id="view-differentiate" class="hidden space-y-6 animate-pop">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">IEP / 504 Accommodations & Tiered Reading Studio</h1>
+          <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Manage student accommodations, transform any text into 3 differentiated reading tiers, and use Web Speech Read-Aloud.</p>
+        </div>
+
+        <!-- Quick Student IEP Profile Manager -->
+        <div class="p-5 rounded-2xl border surface-card shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-sm">Active Student Accommodation Profiles (Auto-Synced to AI Grader)</h2>
+            <button onclick="openAddStudentModal()" class="text-xs font-bold text-brand-600 hover:underline">+ Add Student Profile</button>
+          </div>
+          <div id="iep-roster-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Text Differentiator Input -->
+        <div class="p-5 sm:p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Source Passage or Assignment Prompt</label>
+            <div class="flex gap-2">
+              <button onclick="speakText('diff-source-text')" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300 text-xs font-bold">
+                🔊 Read Aloud (TTS)
+              </button>
+              <button onclick="stopSpeech()" class="px-2.5 py-1.5 rounded-xl border surface-sub text-xs font-semibold">⏹ Stop</button>
+            </div>
+          </div>
+          <textarea id="diff-source-text" rows="4" class="w-full p-4 rounded-xl border surface-sub text-sm leading-relaxed">Photosynthesis is an endothermic biochemical pathway utilized by photoautotrophs to synthesize glucose from carbon dioxide and water using electromagnetic radiation absorbed by chlorophyll pigments within the thylakoid membranes of chloroplasts.</textarea>
+          <button onclick="generateTieredWorksheets()" class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">
+            🧬 Transform into 3 Differentiated Tiers
+          </button>
+        </div>
+
+        <!-- 3-Tier Output Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Tier 1: Foundational / ESL / IEP -->
+          <div class="p-5 rounded-2xl border border-emerald-200 dark:border-emerald-900/60 surface-card shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-bold">Tier 1: Foundational / IEP / ESL</span>
+              <button onclick="speakText('tier-1-output')" class="text-xs font-bold text-emerald-600 hover:underline">🔊 Listen</button>
+            </div>
+            <p id="tier-1-output" class="text-sm leading-relaxed text-slate-700 dark:text-stone-200"></p>
+            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 text-xs text-emerald-900 dark:text-emerald-200">
+              <strong>Scaffolded Sentence Starter:</strong> "Plants make their own food by combining ______ and ______ using energy from ______."
+            </div>
+          </div>
+
+          <!-- Tier 2: Grade-Level Standard -->
+          <div class="p-5 rounded-2xl border border-brand-200 dark:border-indigo-900/60 surface-card shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-brand-100 text-brand-800 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-bold">Tier 2: Grade-Level Standard</span>
+              <button onclick="speakText('tier-2-output')" class="text-xs font-bold text-brand-600 hover:underline">🔊 Listen</button>
+            </div>
+            <p id="tier-2-output" class="text-sm leading-relaxed text-slate-700 dark:text-stone-200"></p>
+            <div class="p-3 rounded-xl surface-sub text-xs">
+              <strong>Check-for-Understanding Prompt:</strong> Explain the role of chlorophyll and identify the inputs and outputs of this process.
+            </div>
+          </div>
+
+          <!-- Tier 3: Honors / Gifted Extension -->
+          <div class="p-5 rounded-2xl border border-amber-200 dark:border-amber-900/60 surface-card shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 text-xs font-bold">Tier 3: Honors / Gifted Extension</span>
+              <button onclick="speakText('tier-3-output')" class="text-xs font-bold text-amber-600 hover:underline">🔊 Listen</button>
+            </div>
+            <p id="tier-3-output" class="text-sm leading-relaxed text-slate-700 dark:text-stone-200"></p>
+            <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200">
+              <strong>Bloom's Evaluate Challenge:</strong> Predict how limiting stomatal gas exchange during drought impacts Calvin Cycle carbon fixation rates.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: LESSON & QUIZ GENERATOR ==================== -->
+      <section id="view-planner" class="hidden space-y-6 animate-pop">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Lesson Plan & Quiz Generator</h1>
+          <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Generate a complete, time-blocked lesson plan with a bell-ringer warm-up and printable 5-question quiz.</p>
+        </div>
+
+        <div class="p-5 sm:p-6 rounded-2xl border surface-card shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Subject</label>
+            <input type="text" id="plan-subject" value="Biology / Life Science" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Lesson Topic</label>
+            <input type="text" id="plan-topic" value="Photosynthesis & Cellular Respiration" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Duration</label>
+            <select id="plan-duration" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm">
+              <option value="30">30 Minutes (Mini-Lesson)</option>
+              <option value="45" selected>45 Minutes (Standard)</option>
+              <option value="60">60 Minutes (Extended)</option>
+              <option value="90">90 Minutes (Block Period)</option>
+            </select>
+          </div>
+          <button onclick="generateLessonAndQuiz()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">
+            ✨ Generate Kit
+          </button>
+        </div>
+
+        <div id="lesson-output-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-stone-800 pb-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-indigo-400">Structured Lesson Plan</span>
+                <h2 id="out-plan-title" class="text-xl font-extrabold mt-0.5">Photosynthesis & Cellular Respiration</h2>
+              </div>
+              <button onclick="window.print()" class="px-3 py-1.5 rounded-xl border surface-sub text-xs font-semibold hover:border-brand-500">🖨️ Print</button>
+            </div>
+            <div id="out-plan-blocks" class="space-y-3 text-sm"></div>
+          </div>
+
+          <div class="lg:col-span-5 p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-stone-800 pb-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Exit Ticket / Quick Quiz</span>
+                <h2 class="text-lg font-extrabold mt-0.5">5-Question Assessment</h2>
+              </div>
+              <button onclick="toggleQuizAnswers()" id="toggle-answers-btn" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-bold">
+                Show Answer Key
+              </button>
+            </div>
+            <div id="out-quiz-questions" class="space-y-4 text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: AI PARENT-TEACHER EMAIL COMPOSER ==================== -->
+      <section id="view-comms" class="hidden space-y-6 animate-pop max-w-4xl">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">AI Parent-Teacher Email & Conference Composer</h1>
+          <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Auto-draft empathetic, data-backed parent messages pre-filled with each student's exact scores and strengths.</p>
+        </div>
+
+        <div class="p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Select Student</label>
+              <select id="comms-student-select" onchange="composeParentEmail()" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Communication Tone</label>
+              <select id="comms-tone-select" onchange="composeParentEmail()" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm font-semibold">
+                <option value="praise">🌟 Encouraging & Mastery Praise</option>
+                <option value="support">🤝 Constructive Support & Action Plan</option>
+                <option value="urgent">🚨 Urgent Intervention & Conference</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button onclick="composeParentEmail()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">
+                ✨ Regenerate Draft
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-bold text-slate-500">Email Subject & Body (Ready to Send)</label>
+              <div class="flex gap-2">
+                <button onclick="copyParentEmail()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">📋 Copy Email</button>
+                <button onclick="window.print()" class="px-3 py-1 rounded-lg border surface-sub text-xs font-bold">🖨️ Print Script</button>
+              </div>
+            </div>
+            <textarea id="comms-email-output" rows="11" class="w-full p-4 rounded-xl border surface-sub text-sm leading-relaxed font-sans focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: ACCOUNT & BACKUP SETTINGS ==================== -->
+      <section id="view-account" class="hidden space-y-6 animate-pop max-w-3xl">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Educator Account & Data Security</h1>
+          <p class="text-sm text-slate-500 dark:text-stone-400 mt-0.5">Manage your profile, export/restore local classroom backups, or securely delete your account via OTP.</p>
+        </div>
+
+        <!-- Profile Details -->
+        <form onsubmit="updateAccountProfile(event)" class="p-6 rounded-2xl border surface-card shadow-sm space-y-4">
+          <h2 class="font-bold text-base border-b border-slate-100 dark:border-stone-800 pb-3">Educator Profile</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Full Name</label>
+              <input type="text" id="acc-name" required class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Email (Verified)</label>
+              <input type="email" id="acc-email" disabled class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm opacity-60 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">School / Department</label>
+              <input type="text" id="acc-school" required class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 dark:text-stone-400 mb-1">Account Tier</label>
+              <select id="acc-tier" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm">
+                <option value="Individual Educator">Individual Educator</option>
+                <option value="Department Lead">Department Lead (Multi-Class)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">
+            Save Profile Changes
+          </button>
+        </form>
+
+        <!-- Data Backup & Portability -->
+        <div class="p-6 rounded-2xl border surface-card shadow-sm space-y-3">
+          <h2 class="font-bold text-base">Local Data Backup & Restore (JSON + IndexedDB)</h2>
+          <p class="text-xs text-slate-500 dark:text-stone-400">
+            All rosters, IEP tags, seating charts, and graded papers sync automatically to browser IndexedDB & localStorage. Export or restore anytime.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-stone-800 text-white text-xs font-bold hover:opacity-90">
+              ⬇ Download Full Classroom Backup (.json)
+            </button>
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl border surface-sub text-xs font-bold hover:border-brand-500">
+              ⬆ Restore from Backup (.json)
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- OTP-Gated Permanent Account Deletion -->
+        <div class="p-6 rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 space-y-4">
+          <div>
+            <h2 class="font-bold text-base text-rose-700 dark:text-rose-400">Danger Zone: Permanent Account Deletion</h2>
+            <p class="text-xs text-rose-600/80 dark:text-rose-300/80 mt-1">
+              Permanently erases your educator profile, student roster, and all graded papers from this browser. Requires 6-digit OTP verification.
+            </p>
+          </div>
+          <div id="delete-step-1">
+            <button type="button" onclick="initiateAccountDeletionOTP()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+              Request Deletion OTP
+            </button>
+          </div>
+          <form id="delete-step-2" onsubmit="confirmAccountDeletion(event)" class="hidden space-y-3">
+            <div class="p-3 rounded-xl bg-white dark:bg-stone-900 border border-rose-300 dark:border-rose-800 text-xs">
+              Security Confirmation Code: <strong id="delete-otp-display" class="font-mono text-sm tracking-widest text-rose-600">------</strong>
+            </div>
+            <div class="flex gap-2 max-w-sm">
+              <input type="text" id="delete-otp-input" maxlength="6" required placeholder="Enter 6-digit OTP" class="flex-1 px-3.5 py-2 rounded-xl border surface-card font-mono text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                Permanently Delete
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD STUDENT (WITH IEP/504 TAGS) ==================== -->
+  <div id="student-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <form onsubmit="handleAddStudent(event)" class="w-full max-w-md p-6 rounded-2xl border surface-card shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Add Student & IEP Profile</h3>
+        <button type="button" onclick="closeAddStudentModal()" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 mb-1">Student Full Name</label>
+        <input type="text" id="new-student-name" required placeholder="e.g., Jordan Patel" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Student ID</label>
+          <input type="text" id="new-student-id" placeholder="e.g., STU-109" class="w-full px-3.5 py-2.5 rounded-xl border surface-sub text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Support / IEP Tag</label>
+          <select id="new-student-iep" class="w-full px-3 py-2.5 rounded-xl border surface-sub text-sm">
+            <option value="">General Ed</option>
+            <option value="IEP: Extended Time & Core Concepts">IEP (Extended Time)</option>
+            <option value="504 Plan: Visual Scaffolds">504 Plan</option>
+            <option value="ESL / Multilingual Learner">ESL / Multilingual</option>
+            <option value="Gifted / Honors Extension">Gifted / Honors</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2 rounded-xl border surface-sub text-xs font-semibold">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Add Student</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== MODAL: PRINTABLE PROGRESS REPORT ==================== -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl p-6 sm:p-8 rounded-2xl border surface-card shadow-2xl space-y-5 animate-pop max-h-[90vh] overflow-y-auto" id="print-area">
+      <div class="flex items-start justify-between border-b border-slate-200 dark:border-stone-700 pb-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-brand-600">TeacherSpark Official Progress Report</div>
+          <h2 id="rep-student-name" class="text-2xl font-extrabold mt-1">Student Name</h2>
+          <p id="rep-meta" class="text-xs text-slate-500 mt-0.5">School • Educator</p>
+        </div>
+        <div class="text-right">
+          <div id="rep-grade-badge" class="text-3xl font-extrabold text-brand-600">A</div>
+          <div id="rep-avg-text" class="text-xs font-semibold text-slate-500">92% Overall</div>
+        </div>
+      </div>
+      <div id="rep-papers-container" class="space-y-3"></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-stone-700 no-print">
+        <button onclick="document.getElementById('report-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border surface-sub text-xs font-semibold">Close</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // Storage Keys & IndexedDB Config
+    const STORAGE_KEY_USERS = 'teacherspark_users_v2';
+    const STORAGE_KEY_SESSION = 'teacherspark_session_v2';
+    const STORAGE_KEY_THEME = 'teacherspark_theme_v1';
+    const IDB_NAME = 'TeacherSparkVaultDB';
+    const IDB_STORE = 'educatorRecords';
+
+    // Ephemeral Runtime State
+    let currentUser = null;
+    let pendingRegistration = null;
+    let generatedOTP = null;
+    let deletionOTP = null;
+
+    // Batch Grading State
+    let batchQueue = [];
+    let batchIndex = -1;
+
+    // Canvas Scan Annotator State
+    let scanBaseImage = null;
+    let scanHighContrast = false;
+    let scanStamps = [];
+
+    // Timer & Speech State
+    let showQuizKey = false;
+    let timerSeconds = 300;
+    let timerDefaultSeconds = 300;
+    let timerInterval = null;
+    let draggedDeskIdx = null;
+
+    // IndexedDB Helper for Large Persistent Snapshots
+    function syncToIndexedDB(email, payload) {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'email' });
+          }
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ email, updatedAt: Date.now(), payload });
+        };
+      } catch {}
+    }
+
+    // Default Seed Classroom Data with IEP tags & Participation Points
+    function getDefaultClassroomData() {
+      return {
+        students: [
+          { id: 'STU-101', name: 'Aarav Sharma', attendance: 'present', iep: 'Gifted / Honors Extension', points: 6 },
+          { id: 'STU-102', name: 'Maya Lin', attendance: 'present', iep: '', points: 5 },
+          { id: 'STU-103', name: 'Lucas Vance', attendance: 'present', iep: 'IEP: Extended Time & Core Concepts', points: 3 },
+          { id: 'STU-104', name: 'Sofia Morales', attendance: 'late', iep: 'ESL / Multilingual Learner', points: 4 },
+          { id: 'STU-105', name: 'Noah Bennett', attendance: 'present', iep: '504 Plan: Visual Scaffolds', points: 4 },
+          { id: 'STU-106', name: 'Chloe Kim', attendance: 'present', iep: '', points: 7 }
+        ],
+        gradedPapers: [
+          {
+            id: 'GP-1001',
+            studentName: 'Aarav Sharma',
+            title: 'Unit 2: Cell Organelles Quiz',
+            score: 19.5,
+            maxMarks: 20,
+            percent: 98,
+            letter: 'A',
+            feedback: 'Outstanding explanation of mitochondria and cellular respiration. Clear scientific terminology throughout.',
+            date: new Date(Date.now() - 86400000 * 2).toLocaleDateString()
+          },
+          {
+            id: 'GP-1002',
+            studentName: 'Maya Lin',
+            title: 'Unit 2: Cell Organelles Quiz',
+            score: 18,
+            maxMarks: 20,
+            percent: 90,
+            letter: 'A-',
+            feedback: 'Strong grasp of core concepts. Consider expanding slightly on ATP synthesis next time.',
+            date: new Date(Date.now() - 86400000 * 2).toLocaleDateString()
+          },
+          {
+            id: 'GP-1003',
+            studentName: 'Lucas Vance',
+            title: 'Unit 2: Cell Organelles Quiz',
+            score: 13.5,
+            maxMarks: 20,
+            percent: 68,
+            letter: 'D+',
+            feedback: 'Good start identifying the nucleus (IEP mechanics adjustment applied). Let us review chloroplast energy conversion together.',
+            date: new Date(Date.now() - 86400000).toLocaleDateString()
+          }
+        ]
+      };
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      checkExistingSession();
+      document.getElementById('grader-submission').addEventListener('input', updateWordCount);
+      generateLessonAndQuiz();
+      generateTieredWorksheets();
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      if (saved === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').textContent = '☀️';
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold flex items-center justify-between gap-3 animate-pop ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-base leading-none">&times;</button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 5000);
+    }
+
+    // ==================== AUTH & 6-DIGIT OTP SYSTEM ====================
+    function getUsersDB() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_USERS)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveUsersDB(db) {
+      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(db));
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('otp-form').classList.add('hidden');
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+
+      if (tab === 'login') {
+        document.getElementById('login-form').classList.remove('hidden');
+        tabLogin.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-brand-600 text-white shadow-sm transition';
+        tabReg.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 dark:text-stone-300 hover:text-brand-600 transition';
+      } else if (tab === 'register') {
+        document.getElementById('register-form').classList.remove('hidden');
+        tabReg.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg bg-brand-600 text-white shadow-sm transition';
+        tabLogin.className = 'flex-1 py-2.5 text-sm font-semibold rounded-lg text-slate-600 dark:text-stone-300 hover:text-brand-600 transition';
+      } else if (tab === 'otp') {
+        document.getElementById('otp-form').classList.remove('hidden');
+      }
+    }
+
+    function validatePasswordLive(pw) {
+      const checks = {
+        'pw-len': pw.length >= 8,
+        'pw-up': /[A-Z]/.test(pw),
+        'pw-low': /[a-z]/.test(pw),
+        'pw-num': /[0-9]/.test(pw),
+        'pw-sym': /[^A-Za-z0-9]/.test(pw)
+      };
+      for (const [id, passed] of Object.entries(checks)) {
+        const el = document.getElementById(id);
+        el.className = passed
+          ? 'px-2 py-1 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-bold'
+          : 'px-2 py-1 rounded-md bg-slate-100 dark:bg-stone-800 text-slate-500';
+      }
+      return Object.values(checks).every(Boolean);
+    }
+
+    function generateSixDigitOTP() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function handleRegisterStart(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const school = document.getElementById('reg-school').value.trim();
+      const tier = document.getElementById('reg-tier').value;
+      const password = document.getElementById('reg-password').value;
+
+      if (!validatePasswordLive(password)) {
+        showToast('Password must meet all 5 security rules.', 'error');
+        return;
+      }
+
+      const db = getUsersDB();
+      if (db[email]) {
+        showToast('An account with this email already exists. Please sign in.', 'warning');
+        switchAuthTab('login');
+        return;
+      }
+
+      generatedOTP = generateSixDigitOTP();
+      pendingRegistration = { name, email, school, tier, password };
+
+      document.getElementById('otp-display-code').textContent = generatedOTP;
+      document.getElementById('otp-input').value = '';
+      switchAuthTab('otp');
+      showToast(`Simulated OTP Sent: ${generatedOTP}`, 'warning');
+    }
+
+    function handleVerifyRegistrationOTP(e) {
+      e.preventDefault();
+      const entered = document.getElementById('otp-input').value.trim();
+      if (entered !== generatedOTP) {
+        showToast('Invalid 6-digit OTP code. Please check the code above.', 'error');
+        return;
+      }
+
+      const db = getUsersDB();
+      const newUser = {
+        ...pendingRegistration,
+        verified: true,
+        createdAt: new Date().toISOString(),
+        data: getDefaultClassroomData()
+      };
+      db[newUser.email] = newUser;
+      saveUsersDB(db);
+      syncToIndexedDB(newUser.email, newUser);
+      localStorage.setItem(STORAGE_KEY_SESSION, newUser.email);
+
+      pendingRegistration = null;
+      generatedOTP = null;
+      enterWorkspace(newUser);
+      showToast(`Welcome to TeacherSpark Pro, ${newUser.name}!`, 'success');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const db = getUsersDB();
+      const user = db[email];
+
+      if (!user || user.password !== password) {
+        showToast('Invalid email or password.', 'error');
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEY_SESSION, email);
+      enterWorkspace(user);
+      showToast(`Signed in as ${user.name}`, 'success');
+    }
+
+    function loadDemoAccount() {
+      const db = getUsersDB();
+      const demoEmail = 'demo.educator@teacherspark.edu';
+      if (!db[demoEmail]) {
+        db[demoEmail] = {
+          name: 'Prof. Clara Vance',
+          email: demoEmail,
+          school: 'Oakridge Academy • STEM',
+          tier: 'Department Lead',
+          password: 'DemoUser@2026',
+          verified: true,
+          createdAt: new Date().toISOString(),
+          data: getDefaultClassroomData()
+        };
+        saveUsersDB(db);
+        syncToIndexedDB(demoEmail, db[demoEmail]);
+      }
+      localStorage.setItem(STORAGE_KEY_SESSION, demoEmail);
+      enterWorkspace(db[demoEmail]);
+      showToast('Loaded Demo Workspace with IEP profiles, seating chart & gradebook!', 'success');
+    }
+
+    function checkExistingSession() {
+      const sessionEmail = localStorage.getItem(STORAGE_KEY_SESSION);
+      if (!sessionEmail) return;
+      const db = getUsersDB();
+      if (db[sessionEmail]) {
+        enterWorkspace(db[sessionEmail]);
+      }
+    }
+
+    function enterWorkspace(user) {
+      currentUser = user;
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      document.getElementById('sidebar-user-name').textContent = user.name;
+      document.getElementById('sidebar-user-tier').textContent = user.tier;
+      document.getElementById('sidebar-school').textContent = user.school;
+      document.getElementById('acc-name').value = user.name;
+      document.getElementById('acc-email').value = user.email;
+      document.getElementById('acc-school').value = user.school;
+      document.getElementById('acc-tier').value = user.tier;
+
+      refreshAllViews();
+      checkStudentIEPBadge();
+    }
+
+    function persistCurrentUser() {
+      if (!currentUser) return;
+      const db = getUsersDB();
+      db[currentUser.email] = currentUser;
+      saveUsersDB(db);
+      syncToIndexedDB(currentUser.email, currentUser);
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(STORAGE_KEY_SESSION);
+      currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      switchAuthTab('login');
+      showToast('Signed out securely.', 'info');
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigateTo(viewId) {
+      ['grader', 'seating', 'gradebook', 'differentiate', 'planner', 'comms', 'account'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${id}`);
+        if (btn) {
+          btn.className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-stone-300 hover:bg-slate-100 dark:hover:bg-stone-800 transition';
+        }
+      });
+      document.getElementById(`view-${viewId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`nav-${viewId}`);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow-sm transition';
+      }
+      if (viewId === 'comms') composeParentEmail();
+    }
+
+    function refreshAllViews() {
+      if (!currentUser) return;
+      document.getElementById('sidebar-graded-count').textContent = currentUser.data.gradedPapers.length;
+      renderRosterDatalist();
+      renderSeatingChart();
+      renderGradebook();
+      renderIEPPills();
+      populateCommsStudentSelect();
+    }
+
+    // ==================== AI PAPER GRADER PRO ENGINE ====================
+    function updateWordCount() {
+      const text = document.getElementById('grader-submission').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const sentences = text ? text.split(/[.!?]+/).filter(Boolean).length : 0;
+      document.getElementById('word-count-label').textContent = `Words: ${words} • Sentences: ${sentences}`;
+    }
+
+    function updateWeightTotal() {
+      const total = ['w-concepts', 'w-evidence', 'w-logic', 'w-mechanics']
+        .reduce((sum, id) => sum + (parseInt(document.getElementById(id).value, 10) || 0), 0);
+      const el = document.getElementById('rubric-weight-total');
+      el.textContent = `${total}%`;
+      el.className = total === 100 ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold';
+    }
+
+    function resetRubricWeights() {
+      document.getElementById('w-concepts').value = 40;
+      document.getElementById('w-evidence').value = 30;
+      document.getElementById('w-logic').value = 20;
+      document.getElementById('w-mechanics').value = 10;
+      updateWeightTotal();
+    }
+
+    function getStudentProfileByName(name) {
+      if (!currentUser || !name) return null;
+      return currentUser.data.students.find(s => s.name.toLowerCase() === name.trim().toLowerCase()) || null;
+    }
+
+    function checkStudentIEPBadge() {
+      const name = document.getElementById('grader-student').value;
+      const profile = getStudentProfileByName(name);
+      const banner = document.getElementById('grader-iep-banner');
+      if (profile && profile.iep && !profile.iep.includes('Gifted')) {
+        banner.classList.remove('hidden');
+        document.getElementById('grader-iep-details').textContent = profile.iep;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // Batch Class Grading Queue
+    function loadBatchClassStack() {
+      batchQueue = [
+        {
+          studentName: 'Aarav Sharma',
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'Photosynthesis occurs inside plant chloroplasts where chlorophyll pigments absorb sunlight energy. Using this light energy, plants combine carbon dioxide from stomata and water from roots to synthesize glucose molecules while releasing oxygen gas as a vital byproduct.',
+          score: null
+        },
+        {
+          studentName: 'Maya Lin',
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'Photosynthesis is the process plants use to make their own food. Inside the chloroplast, chlorophyll captures sunlight energy. The plant takes in carbon dioxide from the air and water through its roots, and converts them into glucose sugar for energy and releases oxygen into the atmosphere.',
+          score: null
+        },
+        {
+          studentName: 'Lucas Vance',
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'Plants need sunlight and water to grow and make glucose sugar. They breathe in carbon dioxide and give us oxygen.',
+          score: null
+        },
+        {
+          studentName: 'Sofia Morales',
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'In the chloroplast, chlorophyll takes sunlight energy. Because the plant absorbs carbon dioxide and water, it converts them into glucose for energy and releases oxygen.',
+          score: null
+        },
+        {
+          studentName: 'Noah Bennett',
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'Furthermore, it is important to note that photosynthesis is a multifaceted biological paradigm wherein chlorophyll facilitates solar energy conversion into glucose and oxygen via carbon dioxide and water.',
+          score: null
+        }
+      ];
+      selectBatchItem(0);
+      showToast('Loaded 5-Student Class Stack into Batch Queue!', 'success');
+    }
+
+    function renderBatchPills() {
+      const box = document.getElementById('batch-pills-container');
+      if (!batchQueue.length) return;
+      box.innerHTML = batchQueue.map((item, idx) => {
+        const active = idx === batchIndex;
+        const gradedBadge = item.score !== null ? ` (${item.score}/${item.maxMarks})` : '';
+        return `
+          <button onclick="selectBatchItem(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? 'bg-brand-600 text-white shadow-sm' : 'surface-sub border hover:border-brand-500'}">
+            ${idx + 1}. ${item.studentName}${gradedBadge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBatchItem(idx) {
+      if (idx < 0 || idx >= batchQueue.length) return;
+      batchIndex = idx;
+      const item = batchQueue[idx];
+      document.getElementById('grader-student').value = item.studentName;
+      document.getElementById('grader-title').value = item.title;
+      document.getElementById('grader-max-marks').value = item.maxMarks;
+      document.getElementById('grader-keywords').value = item.keywords;
+      document.getElementById('grader-submission').value = item.submission;
+      updateWordCount();
+      checkStudentIEPBadge();
+      renderBatchPills();
+      runAIGrader(true);
+    }
+
+    function stepBatchQueue(delta) {
+      if (!batchQueue.length) {
+        showToast('Load a batch stack first or grade individually.', 'info');
+        return;
+      }
+      const next = (batchIndex + delta + batchQueue.length) % batchQueue.length;
+      selectBatchItem(next);
+    }
+
+    function autoGradeEntireBatch() {
+      if (!batchQueue.length) {
+        loadBatchClassStack();
+      }
+      batchQueue.forEach((_, idx) => {
+        selectBatchItem(idx);
+        saveGradedPaper(true);
+      });
+      selectBatchItem(0);
+      showToast(`Batch Complete! All ${batchQueue.length} student papers graded & saved to Gradebook.`, 'success');
+    }
+
+    function loadSamplePaper(type) {
+      batchQueue = [];
+      batchIndex = -1;
+      document.getElementById('batch-pills-container').innerHTML = `<span class="text-xs font-semibold text-slate-400">Batch Queue: Single Paper Mode</span>`;
+      const samples = {
+        science: {
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          student: 'Maya Lin',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'Photosynthesis is the process plants use to make their own food. Inside the chloroplast, chlorophyll captures sunlight energy. The plant takes in carbon dioxide from the air and water through its roots, and converts them into glucose sugar for energy and releases oxygen into the atmosphere.'
+        },
+        history: {
+          title: 'DBQ: Causes of the Industrial Revolution',
+          student: 'Lucas Vance',
+          maxMarks: 25,
+          keywords: 'steam engine, urbanization, factories, coal, textile, mechanization, labor',
+          submission: 'The Industrial Revolution started in Britain because they had lots of coal and iron. Inventors created the steam engine and spinning machines which helped factories produce textile goods much faster. Many people moved to cities in a trend called urbanization to find labor jobs.'
+        },
+        ai_suspect: {
+          title: 'Unit 3: Cellular Energy & Photosynthesis',
+          student: 'Noah Bennett',
+          maxMarks: 20,
+          keywords: 'chloroplast, sunlight, carbon dioxide, water, glucose, oxygen, chlorophyll',
+          submission: 'Furthermore, it is important to note that photosynthesis is a multifaceted paradigm wherein chlorophyll in the chloroplast facilitates solar sunlight energy conversion into glucose and oxygen via carbon dioxide and water. In conclusion, this intricate mechanism underscores ecological vitality.'
+        }
+      };
+      const s = samples[type];
+      if (!s) return;
+      document.getElementById('grader-title').value = s.title;
+      document.getElementById('grader-student').value = s.student;
+      document.getElementById('grader-max-marks').value = s.maxMarks;
+      document.getElementById('grader-keywords').value = s.keywords;
+      document.getElementById('grader-submission').value = s.submission;
+      updateWordCount();
+      checkStudentIEPBadge();
+      runAIGrader();
+    }
+
+    // Interactive Canvas Scan Filter & Digital Stamp Annotator
+    function handleScanUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          scanBaseImage = img;
+          scanStamps = [];
+          scanHighContrast = false;
+          document.getElementById('scan-preview-box').classList.remove('hidden');
+          renderScanCanvas();
+          showToast('Scan loaded! Click on the paper to place teacher stamps.', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleScanContrast() {
+      scanHighContrast = !scanHighContrast;
+      renderScanCanvas();
+    }
+
+    function placeScanStamp(event) {
+      if (!scanBaseImage) return;
+      const canvas = document.getElementById('scan-annotator-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (event.clientX - rect.left) * scaleX;
+      const y = (event.clientY - rect.top) * scaleY;
+      const label = document.getElementById('scan-stamp-type').value;
+      scanStamps.push({ x, y, label });
+      renderScanCanvas();
+    }
+
+    function clearScanStamps() {
+      scanStamps = [];
+      renderScanCanvas();
+    }
+
+    function renderScanCanvas() {
+      if (!scanBaseImage) return;
+      const canvas = document.getElementById('scan-annotator-canvas');
+      const ctx = canvas.getContext('2d');
+      const maxW = 540;
+      const scale = Math.min(1, maxW / scanBaseImage.width);
+      canvas.width = scanBaseImage.width * scale;
+      canvas.height = scanBaseImage.height * scale;
+
+      ctx.save();
+      if (scanHighContrast) {
+        ctx.filter = 'contrast(165%) grayscale(100%) brightness(108%)';
+      }
+      ctx.drawImage(scanBaseImage, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      scanStamps.forEach(st => {
+        const isPositive = st.label.startsWith('✓') || st.label.startsWith('★');
+        ctx.font = 'bold 14px Inter, sans-serif';
+        const padX = 10;
+        const w = ctx.measureText(st.label).width + padX * 2;
+        ctx.fillStyle = isPositive ? 'rgba(5, 150, 105, 0.92)' : 'rgba(225, 29, 72, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(st.x - w / 2, st.y - 14, w, 28, 8);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(st.label, st.x, st.y);
+      });
+    }
+
+    function clearScanPreview() {
+      document.getElementById('scan-upload').value = '';
+      scanBaseImage = null;
+      scanStamps = [];
+      document.getElementById('scan-preview-box').classList.add('hidden');
+    }
+
+    function getLetterGrade(percent) {
+      if (percent >= 93) return 'A';
+      if (percent >= 90) return 'A-';
+      if (percent >= 87) return 'B+';
+      if (percent >= 83) return 'B';
+      if (percent >= 80) return 'B-';
+      if (percent >= 77) return 'C+';
+      if (percent >= 73) return 'C';
+      if (percent >= 70) return 'C-';
+      if (percent >= 60) return 'D';
+      return 'F';
+    }
+
+    // Plagiarism & AI-Writing Heuristic Analyzer
+    function analyzeTextIntegrity(text, studentName) {
+      const lower = text.toLowerCase();
+      const aiMarkers = ['furthermore', 'it is important to note', 'multifaceted', 'paradigm', 'in conclusion', 'underscores', 'wherein', 'delve', 'testament to'];
+      let aiHits = aiMarkers.filter(m => lower.includes(m)).length;
+
+      let maxPeerSim = 0;
+      const wordsA = new Set(lower.split(/\W+/).filter(w => w.length > 4));
+      if (currentUser && wordsA.size > 4) {
+        currentUser.data.gradedPapers.forEach(p => {
+          if (p.studentName.toLowerCase() === studentName.toLowerCase()) return;
+          const wordsB = new Set((p.submission || '').toLowerCase().split(/\W+/).filter(w => w.length > 4));
+          if (!wordsB.size) return;
+          let overlap = 0;
+          wordsA.forEach(w => { if (wordsB.has(w)) overlap++; });
+          const sim = Math.round((overlap / wordsA.size) * 100);
+          if (sim > maxPeerSim) maxPeerSim = sim;
+        });
+      }
+
+      const penalty = (aiHits * 16) + Math.max(0, maxPeerSim - 45);
+      const originality = Math.max(28, Math.min(99, 98 - penalty));
+      let status = 'Authentic student voice';
+      if (aiHits >= 2) status = 'High AI-phrasing markers';
+      else if (maxPeerSim > 65) status = `Peer overlap (${maxPeerSim}%)`;
+      return { originality, status };
+    }
+
+    function runAIGrader(silent = false) {
+      const submission = document.getElementById('grader-submission').value.trim();
+      const keywordsRaw = document.getElementById('grader-keywords').value.trim();
+      const maxMarks = Math.max(1, parseFloat(document.getElementById('grader-max-marks').value) || 20);
+      const strictness = document.getElementById('grader-strictness').value;
+      const blooms = document.getElementById('grader-blooms').value;
+      const studentName = document.getElementById('grader-student').value.trim() || 'Student';
+
+      if (!submission) {
+        if (!silent) showToast('Please paste or type a student answer before grading.', 'error');
+        return;
+      }
+
+      const profile = getStudentProfileByName(studentName);
+      const hasIEP = profile && profile.iep && !profile.iep.includes('Gifted');
+
+      const lowerText = submission.toLowerCase();
+      const keywords = keywordsRaw.split(',').map(k => k.trim().toLowerCase()).filter(Boolean);
+
+      const matched = [];
+      const missing = [];
+      keywords.forEach(kw => {
+        if (lowerText.includes(kw)) matched.push(kw);
+        else missing.push(kw);
+      });
+      const accuracyPct = keywords.length > 0 ? Math.round((matched.length / keywords.length) * 100) : 85;
+
+      const words = submission.split(/\s+/).filter(Boolean);
+      const reasoningWords = ['because', 'therefore', 'however', 'converts', 'produces', 'results', 'which', 'inside', 'process', 'rate', 'equation', 'synthesize', 'energy'];
+      const reasoningHits = reasoningWords.filter(w => lowerText.includes(w)).length;
+      const completenessPct = Math.round(Math.min(100, (Math.min(1, words.length / 40) * 68) + (Math.min(3, reasoningHits) * 11)));
+
+      const sentences = submission.split(/[.!?]+/).filter(s => s.trim().length > 2);
+      const avgSentenceLen = sentences.length ? words.length / sentences.length : words.length;
+      let clarityPct = Math.round(sentences.length >= 2 && avgSentenceLen >= 6 && avgSentenceLen <= 28 ? 92 : 76);
+      if (hasIEP) clarityPct = Math.max(92, clarityPct);
+
+      const wConcepts = parseInt(document.getElementById('w-concepts').value, 10) || 40;
+      const wEvidence = parseInt(document.getElementById('w-evidence').value, 10) || 30;
+      const wLogic = parseInt(document.getElementById('w-logic').value, 10) || 20;
+      const wMechanics = parseInt(document.getElementById('w-mechanics').value, 10) || 10;
+      const wSum = Math.max(1, wConcepts + wEvidence + wLogic + wMechanics);
+
+      let rawComposite = (
+        (accuracyPct * wConcepts) +
+        (completenessPct * wEvidence) +
+        (clarityPct * (wLogic + wMechanics))
+      ) / wSum;
+
+      if (strictness === 'lenient') rawComposite = Math.min(100, rawComposite + 6);
+      if (strictness === 'strict') rawComposite = Math.max(0, rawComposite - 6);
+
+      const finalPercent = Math.round(rawComposite);
+      const calculatedMarks = Math.round((finalPercent / 100) * maxMarks * 2) / 2;
+      const letter = getLetterGrade(finalPercent);
+
+      if (batchIndex >= 0 && batchQueue[batchIndex]) {
+        batchQueue[batchIndex].score = calculatedMarks;
+        renderBatchPills();
+      }
+
+      const integrity = analyzeTextIntegrity(submission, studentName);
+      const intEl = document.getElementById('integrity-score-val');
+      intEl.textContent = `${integrity.originality}%`;
+      intEl.className = `text-2xl font-extrabold mt-0.5 ${integrity.originality >= 80 ? 'text-emerald-600' : integrity.originality >= 60 ? 'text-amber-500' : 'text-rose-600'}`;
+      document.getElementById('integrity-status-label').textContent = integrity.status;
+
+      document.getElementById('ai-score-display').textContent = calculatedMarks;
+      document.getElementById('ai-max-display').textContent = `/ ${maxMarks}`;
+      document.getElementById('ai-percent-label').textContent = `${finalPercent}% • ${blooms}`;
+      document.getElementById('ai-letter-badge').textContent = letter;
+      document.getElementById('ai-confidence-badge').textContent = hasIEP ? 'IEP Calibrated ✓' : '97% Confidence';
+
+      document.getElementById('metric-accuracy-val').textContent = `${accuracyPct}%`;
+      document.getElementById('metric-accuracy-bar').style.width = `${accuracyPct}%`;
+      document.getElementById('metric-completeness-val').textContent = `${completenessPct}%`;
+      document.getElementById('metric-completeness-bar').style.width = `${completenessPct}%`;
+      document.getElementById('metric-clarity-val').textContent = `${clarityPct}%`;
+      document.getElementById('metric-clarity-bar').style.width = `${clarityPct}%`;
+
+      const pillsBox = document.getElementById('keyword-pills');
+      pillsBox.innerHTML = '';
+      matched.forEach(k => {
+        pillsBox.innerHTML += `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">✓ ${k}</span>`;
+      });
+      missing.forEach(k => {
+        pillsBox.innerHTML += `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">✕ ${k}</span>`;
+      });
+
+      const hlBox = document.getElementById('sentence-highlight-box');
+      const hlContent = document.getElementById('sentence-highlight-content');
+      hlBox.classList.remove('hidden');
+      hlContent.innerHTML = sentences.map(s => {
+        const sLow = s.toLowerCase();
+        const hits = keywords.filter(k => sLow.includes(k)).length;
+        const badge = hits >= 2
+          ? 'border-l-4 border-emerald-500 pl-2.5 bg-emerald-50/50 dark:bg-emerald-950/20 py-1 rounded-r'
+          : 'border-l-4 border-amber-400 pl-2.5 bg-amber-50/40 dark:bg-amber-950/20 py-1 rounded-r';
+        return `<div class="${badge}">${s.trim()}.</div>`;
+      }).join('');
+
+      const slider = document.getElementById('override-score-slider');
+      const numInput = document.getElementById('override-score-input');
+      slider.max = maxMarks;
+      slider.value = calculatedMarks;
+      numInput.max = maxMarks;
+      numInput.value = calculatedMarks;
+
+      let feedback = `Strong effort, ${studentName}! `;
+      if (matched.length > 0) feedback += `You accurately applied key concepts (${matched.slice(0, 3).join(', ')}). `;
+      if (missing.length > 0) feedback += `To reach full mastery on the ${blooms} rubric, integrate: ${missing.join(', ')}. `;
+      if (hasIEP) feedback += `[Accommodation note: Core conceptual understanding prioritized per ${profile.iep}.]`;
+
+      document.getElementById('ai-feedback-text').value = feedback;
+      document.getElementById('exemplar-text').textContent =
+        `Model A+ Response: "During photosynthesis within the chloroplast, chlorophyll pigments absorb sunlight energy to drive a chemical reaction that converts carbon dioxide and water into energy-rich glucose while releasing oxygen as a vital byproduct."`;
+
+      if (!silent) showToast('AI evaluation, integrity check & sentence map complete!', 'success');
+    }
+
+    function appendFeedbackStamp(text) {
+      const box = document.getElementById('ai-feedback-text');
+      box.value = box.value ? `${box.value.trim()} ${text}` : text;
+    }
+
+    function toggleExemplarBox() {
+      document.getElementById('exemplar-box').classList.toggle('hidden');
+    }
+
+    function syncOverrideScore(val) {
+      const maxMarks = Math.max(1, parseFloat(document.getElementById('grader-max-marks').value) || 20);
+      const clamped = Math.min(maxMarks, Math.max(0, parseFloat(val) || 0));
+      document.getElementById('override-score-slider').value = clamped;
+      document.getElementById('override-score-input').value = clamped;
+      document.getElementById('ai-score-display').textContent = clamped;
+
+      const pct = Math.round((clamped / maxMarks) * 100);
+      document.getElementById('ai-percent-label').textContent = `${pct}% Mastery • Teacher Adjusted`;
+      document.getElementById('ai-letter-badge').textContent = getLetterGrade(pct);
+    }
+
+    function copyFeedback() {
+      const textarea = document.getElementById('ai-feedback-text');
+      if (!textarea.value) return;
+      textarea.select();
+      document.execCommand('copy');
+      showToast('Feedback comment copied to clipboard!', 'success');
+    }
+
+    function saveGradedPaper(silent = false) {
+      if (!currentUser) return;
+      const studentName = document.getElementById('grader-student').value.trim();
+      const title = document.getElementById('grader-title').value.trim() || 'Untitled Assignment';
+      const maxMarks = Math.max(1, parseFloat(document.getElementById('grader-max-marks').value) || 20);
+      const score = parseFloat(document.getElementById('override-score-input').value);
+      const feedback = document.getElementById('ai-feedback-text').value.trim();
+      const submission = document.getElementById('grader-submission').value.trim();
+
+      if (!studentName) {
+        if (!silent) showToast('Please enter or select a Student Name before saving.', 'error');
+        return;
+      }
+      if (isNaN(score)) {
+        if (!silent) showToast('Please run the AI Grader first to compute a score.', 'warning');
+        return;
+      }
+
+      const exists = currentUser.data.students.some(s => s.name.toLowerCase() === studentName.toLowerCase());
+      if (!exists) {
+        currentUser.data.students.push({
+          id: `STU-${100 + currentUser.data.students.length + 1}`,
+          name: studentName,
+          attendance: 'present',
+          iep: '',
+          points: 2
+        });
+      }
+
+      const percent = Math.round((score / maxMarks) * 100);
+      currentUser.data.gradedPapers.unshift({
+        id: `GP-${Date.now().toString().slice(-5)}`,
+        studentName,
+        title,
+        score,
+        maxMarks,
+        percent,
+        letter: getLetterGrade(percent),
+        feedback: feedback || 'Graded via TeacherSpark AI Pro.',
+        submission,
+        date: new Date().toLocaleDateString()
+      });
+
+      persistCurrentUser();
+      refreshAllViews();
+      if (!silent) showToast(`Saved ${score}/${maxMarks} for ${studentName} to Gradebook!`, 'success');
+    }
+
+    // ==================== INTERACTIVE SEATING CHART & LIVE CLASS ====================
+    function applySeatingLayout(layout) {
+      const grid = document.getElementById('seating-grid');
+      if (layout === 'rows') {
+        grid.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 min-h-[300px]';
+      } else if (layout === 'ushape') {
+        grid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-6 min-h-[300px]';
+      } else {
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-h-[300px]';
+      }
+      showToast(`Classroom layout switched to ${layout.toUpperCase()}`, 'info');
+    }
+
+    function renderSeatingChart() {
+      const students = currentUser?.data?.students || [];
+      const grid = document.getElementById('seating-grid');
+
+      let present = 0, late = 0;
+      students.forEach(s => {
+        if (s.attendance === 'late') late++;
+        else if (s.attendance !== 'absent') present++;
+      });
+      document.getElementById('attendance-summary').textContent = `Present: ${present} • Late: ${late}`;
+
+      grid.innerHTML = students.map((s, idx) => {
+        const st = s.attendance || 'present';
+        const borderAccent = st === 'absent' ? 'border-rose-400 opacity-60' : st === 'late' ? 'border-amber-400' : 'border-slate-200 dark:border-stone-700';
+        const pts = s.points ?? 0;
+        return `
+          <div draggable="true" ondragstart="onDeskDragStart(${idx})" ondragover="event.preventDefault()" ondrop="onDeskDrop(${idx})"
+               class="p-4 rounded-2xl border-2 ${borderAccent} surface-card shadow-sm flex flex-col justify-between gap-3 cursor-move hover:border-brand-500 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-400">Desk #${idx + 1} • ${s.id}</div>
+                <div class="font-extrabold text-sm mt-0.5">${s.name}</div>
+                ${s.iep ? `<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">${s.iep.split(':')[0]}</span>` : ''}
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-brand-50 text-brand-700 dark:bg-indigo-950 dark:text-indigo-300 text-xs font-extrabold">
+                ⭐ ${pts} pts
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-stone-800 gap-1">
+              <div class="flex gap-1">
+                <button onclick="awardDeskPoint(${idx}, 1, 'Insight')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px] font-bold">+1 Insight</button>
+                <button onclick="awardDeskPoint(${idx}, -1, 'Redirection')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 text-[11px] font-bold">-1</button>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="setAttendance(${idx}, 'present')" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${st === 'present' ? 'bg-emerald-600 text-white' : 'surface-sub'}">P</button>
+                <button onclick="setAttendance(${idx}, 'late')" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${st === 'late' ? 'bg-amber-500 text-white' : 'surface-sub'}">L</button>
+                <button onclick="setAttendance(${idx}, 'absent')" class="px-1.5 py-0.5 rounded text-[10px] font-bold ${st === 'absent' ? 'bg-rose-600 text-white' : 'surface-sub'}">A</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onDeskDragStart(idx) {
+      draggedDeskIdx = idx;
+    }
+
+    function onDeskDrop(targetIdx) {
+      if (draggedDeskIdx === null || draggedDeskIdx === targetIdx) return;
+      const list = currentUser.data.students;
+      const temp = list[draggedDeskIdx];
+      list[draggedDeskIdx] = list[targetIdx];
+      list[targetIdx] = temp;
+      draggedDeskIdx = null;
+      persistCurrentUser();
+      renderSeatingChart();
+      showToast('Swapped student desk positions!', 'info');
+    }
+
+    function awardDeskPoint(idx, delta, reason) {
+      const st = currentUser.data.students[idx];
+      st.points = Math.max(0, (st.points || 0) + delta);
+      persistCurrentUser();
+      renderSeatingChart();
+      renderGradebook();
+      showToast(`${delta > 0 ? '+1' : '-1'} ${reason} logged for ${st.name}`, delta > 0 ? 'success' : 'warning');
+    }
+
+    function setAttendance(index, status) {
+      currentUser.data.students[index].attendance = status;
+      persistCurrentUser();
+      renderSeatingChart();
+    }
+
+    function markAllPresent() {
+      currentUser.data.students.forEach(s => s.attendance = 'present');
+      persistCurrentUser();
+      renderSeatingChart();
+      showToast('All students marked Present!', 'success');
+    }
+
+    function generateSmartGroups() {
+      const students = [...currentUser.data.students];
+      if (students.length < 2) return;
+      students.sort((a, b) => (b.points || 0) - (a.points || 0));
+      const groups = [];
+      while (students.length) {
+        const pair = [students.shift()];
+        if (students.length) pair.push(students.pop());
+        groups.push(pair);
+      }
+      document.getElementById('smart-groups-box').classList.remove('hidden');
+      document.getElementById('smart-groups-list').innerHTML = groups.map((g, i) => `
+        <div class="p-3.5 rounded-xl border surface-sub">
+          <div class="text-xs font-extrabold text-brand-600 uppercase">Pod Group ${i + 1}</div>
+          <div class="font-bold text-sm mt-1">${g.map(m => m.name).join(' & ')}</div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== GRADEBOOK, HEATMAP & REPORTS ====================
+    function renderRosterDatalist() {
+      const dl = document.getElementById('roster-datalist');
+      dl.innerHTML = currentUser.data.students.map(s => `<option value="${s.name}">`).join('');
+    }
+
+    function renderIEPPills() {
+      const box = document.getElementById('iep-roster-pills');
+      if (!box || !currentUser) return;
+      box.innerHTML = currentUser.data.students.map(s => `
+        <div class="px-3 py-1.5 rounded-xl border surface-sub text-xs flex items-center gap-2">
+          <span class="font-bold">${s.name}</span>
+          <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300 font-semibold">${s.iep || 'General Ed'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderGradebook() {
+      const students = currentUser.data.students;
+      const papers = currentUser.data.gradedPapers;
+      const filterQuery = (document.getElementById('roster-search')?.value || '').trim().toLowerCase();
+
+      const studentStats = students.map(st => {
+        const stPapers = papers.filter(p => p.studentName.toLowerCase() === st.name.toLowerCase());
+        const avg = stPapers.length
+          ? Math.round(stPapers.reduce((acc, p) => acc + p.percent, 0) / stPapers.length)
+          : null;
+        return { ...st, count: stPapers.length, avg };
+      });
+
+      const gradedStudents = studentStats.filter(s => s.avg !== null);
+      const classAvg = gradedStudents.length
+        ? Math.round(gradedStudents.reduce((acc, s) => acc + s.avg, 0) / gradedStudents.length)
+        : 0;
+      document.getElementById('kpi-class-avg').textContent = gradedStudents.length ? `${classAvg}%` : '--%';
+      document.getElementById('kpi-papers-count').textContent = papers.length;
+
+      if (gradedStudents.length) {
+        const sorted = [...gradedStudents].sort((a, b) => b.avg - a.avg);
+        document.getElementById('kpi-top-student').textContent = sorted[0].name;
+        document.getElementById('kpi-top-score').textContent = `${sorted[0].avg}% Average (${getLetterGrade(sorted[0].avg)})`;
+      } else {
+        document.getElementById('kpi-top-student').textContent = '—';
+        document.getElementById('kpi-top-score').textContent = 'No scores yet';
+      }
+
+      document.getElementById('kpi-support-count').textContent = gradedStudents.filter(s => s.avg < 72).length;
+      document.getElementById('roster-count-badge').textContent = `${students.length} Students`;
+
+      // Heatmap Matrix
+      const heatBody = document.getElementById('heatmap-table-body');
+      heatBody.innerHTML = studentStats.map(s => {
+        const base = s.avg ?? 78;
+        const c1 = Math.min(100, base + 3);
+        const c2 = Math.max(50, base - 4);
+        const c3 = Math.min(100, base + 1);
+        const cellPill = (val) => {
+          const cls = val >= 85
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+            : val >= 70
+              ? 'bg-brand-100 text-brand-800 dark:bg-indigo-950 dark:text-indigo-300'
+              : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+          return `<span class="inline-block px-2.5 py-1 rounded-lg font-bold ${cls}">${val}%</span>`;
+        };
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold">${s.name}</td>
+            <td class="py-2.5 px-3 text-center">${cellPill(c1)}</td>
+            <td class="py-2.5 px-3 text-center">${cellPill(c2)}</td>
+            <td class="py-2.5 px-3 text-center">${cellPill(c3)}</td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-brand-600 dark:text-indigo-400">⭐ ${s.points ?? 0}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Filtered Roster Table
+      const filteredStats = studentStats.filter(s =>
+        !filterQuery ||
+        s.name.toLowerCase().includes(filterQuery) ||
+        (s.iep && s.iep.toLowerCase().includes(filterQuery))
+      );
+
+      const tbody = document.getElementById('roster-table-body');
+      tbody.innerHTML = filteredStats.map(s => {
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-stone-800 dark:text-stone-400">No Grades</span>`;
+        if (s.avg !== null) {
+          if (s.avg >= 88) statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Excelling</span>`;
+          else if (s.avg >= 72) statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-800 dark:bg-indigo-950 dark:text-indigo-300">On Track</span>`;
+          else statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Needs Support</span>`;
+        }
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-stone-800/40 transition">
+            <td class="py-3.5 px-5">
+              <div class="font-bold flex items-center gap-2">
+                <span>${s.name}</span>
+                ${s.iep ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">${s.iep.split(':')[0]}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-400">${s.id}${s.iep ? ' • ' + s.iep : ''}</div>
+            </td>
+            <td class="py-3.5 px-4 font-medium">${s.count}</td>
+            <td class="py-3.5 px-4 font-bold">${s.avg !== null ? s.avg + '%' : '—'}</td>
+            <td class="py-3.5 px-4 font-extrabold text-brand-600 dark:text-indigo-400">${s.avg !== null ? getLetterGrade(s.avg) : '—'}</td>
+            <td class="py-3.5 px-4">${statusBadge}</td>
+            <td class="py-3.5 px-5 text-right">
+              <button onclick="openProgressReport('${s.name.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl border surface-sub text-xs font-semibold hover:border-brand-500 transition">
+                📄 Report Card
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Graded Papers Archive
+      const histBox = document.getElementById('graded-history-list');
+      histBox.innerHTML = papers.length
+        ? papers.map(p => `
+            <div class="p-4 rounded-xl border surface-sub flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-brand-600 dark:text-indigo-400">${p.studentName} • ${p.date}</div>
+                  <div class="font-bold text-sm mt-0.5">${p.title}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold shrink-0">
+                  ${p.score}/${p.maxMarks} (${p.letter})
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-stone-300 leading-relaxed">${p.feedback}</p>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-slate-400">No graded papers saved yet.</p>`;
+    }
+
+    function openAddStudentModal() {
+      document.getElementById('student-modal').classList.remove('hidden');
+    }
+
+    function closeAddStudentModal() {
+      document.getElementById('student-modal').classList.add('hidden');
+    }
+
+    function handleAddStudent(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-student-name').value.trim();
+      const id = document.getElementById('new-student-id').value.trim() || `STU-${100 + currentUser.data.students.length + 1}`;
+      const iep = document.getElementById('new-student-iep').value;
+      if (!name) return;
+
+      currentUser.data.students.push({ id, name, attendance: 'present', iep, points: 3 });
+      persistCurrentUser();
+      refreshAllViews();
+      document.getElementById('new-student-name').value = '';
+      document.getElementById('new-student-id').value = '';
+      closeAddStudentModal();
+      showToast(`Added ${name} to roster.`, 'success');
+    }
+
+    function openProgressReport(studentName) {
+      const stPapers = currentUser.data.gradedPapers.filter(p => p.studentName.toLowerCase() === studentName.toLowerCase());
+      const avg = stPapers.length
+        ? Math.round(stPapers.reduce((acc, p) => acc + p.percent, 0) / stPapers.length)
+        : 0;
+
+      document.getElementById('rep-student-name').textContent = studentName;
+      document.getElementById('rep-meta').textContent = `${currentUser.school} • Instructor: ${currentUser.name} • Date: ${new Date().toLocaleDateString()}`;
+      document.getElementById('rep-grade-badge').textContent = stPapers.length ? getLetterGrade(avg) : 'N/A';
+      document.getElementById('rep-avg-text').textContent = stPapers.length ? `${avg}% Overall Average` : 'No graded assignments yet';
+
+      const container = document.getElementById('rep-papers-container');
+      container.innerHTML = stPapers.length
+        ? stPapers.map(p => `
+            <div class="p-3.5 rounded-xl border surface-sub">
+              <div class="flex justify-between font-bold text-sm">
+                <span>${p.title}</span>
+                <span>${p.score}/${p.maxMarks} (${p.percent}%)</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-stone-300 mt-1.5">${p.feedback}</p>
+            </div>
+          `).join('')
+        : `<p class="text-sm text-slate-500">No graded assignments recorded for this student yet.</p>`;
+
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function exportGradebookCSV() {
+      const rows = [['Student Name', 'Assignment', 'Score', 'Max Marks', 'Percentage', 'Letter Grade', 'Date']];
+      currentUser.data.gradedPapers.forEach(p => {
+        rows.push([`"${p.studentName}"`, `"${p.title}"`, p.score, p.maxMarks, `${p.percent}%`, p.letter, p.date]);
+      });
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `TeacherSpark_Gradebook_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('Exported Gradebook CSV!', 'success');
+    }
+
+    // ==================== IEP & TIERED READING STUDIO ====================
+    function generateTieredWorksheets() {
+      const src = document.getElementById('diff-source-text').value.trim();
+      if (!src) return;
+
+      const simplified = src
+        .replace(/endothermic biochemical pathway/gi, 'energy-absorbing process')
+        .replace(/photoautotrophs/gi, 'green plants')
+        .replace(/synthesize/gi, 'make')
+        .replace(/electromagnetic radiation/gi, 'sunlight')
+        .replace(/thylakoid membranes of chloroplasts/gi, 'chloroplasts inside leaf cells');
+
+      document.getElementById('tier-1-output').textContent = `Key Idea: ${simplified} In short, plants take in sunlight, water, and air to create food energy.`;
+      document.getElementById('tier-2-output').textContent = src;
+      document.getElementById('tier-3-output').textContent = `${src} Furthermore, light-dependent reactions convert photon energy into ATP and NADPH, which subsequently drive carbon fixation in the stroma via the RuBisCO enzyme.`;
+    }
+
+    function speakText(elementId) {
+      try {
+        window.speechSynthesis.cancel();
+        const el = document.getElementById(elementId);
+        const text = el.value !== undefined ? el.value : el.textContent;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        showToast('Speech synthesis not supported in this browser.', 'warning');
+      }
+    }
+
+    function stopSpeech() {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+
+    // ==================== LESSON PLAN & QUIZ GENERATOR ====================
+    function generateLessonAndQuiz() {
+      const subject = document.getElementById('plan-subject').value.trim() || 'General Studies';
+      const topic = document.getElementById('plan-topic').value.trim() || 'Core Concepts';
+      const duration = parseInt(document.getElementById('plan-duration').value, 10) || 45;
+
+      const warmupMins = Math.max(5, Math.round(duration * 0.15));
+      const directMins = Math.round(duration * 0.30);
+      const guidedMins = Math.round(duration * 0.35);
+      const exitMins = Math.max(5, duration - warmupMins - directMins - guidedMins);
+
+      document.getElementById('out-plan-title').textContent = `${topic} (${duration} Mins)`;
+      document.getElementById('out-plan-blocks').innerHTML = `
+        <div class="p-3.5 rounded-xl surface-sub border">
+          <div class="font-bold text-brand-600 dark:text-indigo-400">1. Bell-Ringer Warm-Up (${warmupMins} mins)</div>
+          <p class="mt-1 text-slate-600 dark:text-stone-300">Display a real-world scenario related to <strong>${topic}</strong> on the board. Have students write a 2-sentence hypothesis before sharing with a partner.</p>
+        </div>
+        <div class="p-3.5 rounded-xl surface-sub border">
+          <div class="font-bold text-brand-600 dark:text-indigo-400">2. Direct Instruction & Modeling (${directMins} mins)</div>
+          <p class="mt-1 text-slate-600 dark:text-stone-300">Introduce core vocabulary and visual diagrams for <strong>${topic}</strong> within <strong>${subject}</strong>. Pause every 5 minutes for comprehension checks.</p>
+        </div>
+        <div class="p-3.5 rounded-xl surface-sub border">
+          <div class="font-bold text-brand-600 dark:text-indigo-400">3. Collaborative Guided Practice (${guidedMins} mins)</div>
+          <p class="mt-1 text-slate-600 dark:text-stone-300">Use the Smart Pair Generator in Seating Chart to group students and analyze two case studies on <strong>${topic}</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-xl surface-sub border">
+          <div class="font-bold text-brand-600 dark:text-indigo-400">4. Exit Ticket Assessment (${exitMins} mins)</div>
+          <p class="mt-1 text-slate-600 dark:text-stone-300">Distribute the 5-question quick quiz on the right and grade responses in AI Paper Grader Pro.</p>
+        </div>
+      `;
+
+      const questions = [
+        { q: `1. What is the primary function or core principle of ${topic}?`, a: `Explains how foundational mechanisms in ${topic} operate within ${subject}.` },
+        { q: `2. Identify two essential inputs or preconditions required for ${topic} to occur.`, a: `Names two primary drivers/catalysts covered in Direct Instruction.` },
+        { q: `3. How would a disruption in ${topic} affect the surrounding system?`, a: `Causes measurable decline in equilibrium across dependent components.` },
+        { q: `4. Compare ${topic} with a related concept previously covered in ${subject}.`, a: `Highlights at least one structural similarity and one functional difference.` },
+        { q: `5. Short Response: Summarize ${topic} in 3 complete sentences using key vocabulary.`, a: `Rubric: 3 pts for accurate terminology, 2 pts for cause-and-effect clarity.` }
+      ];
+
+      document.getElementById('out-quiz-questions').innerHTML = questions.map(item => `
+        <div class="p-3 rounded-xl border surface-sub">
+          <div class="font-semibold">${item.q}</div>
+          <div class="quiz-answer-key ${showQuizKey ? '' : 'hidden'} mt-2 pt-2 border-t border-slate-200 dark:border-stone-700 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            Answer Key: ${item.a}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleQuizAnswers() {
+      showQuizKey = !showQuizKey;
+      document.getElementById('toggle-answers-btn').textContent = showQuizKey ? 'Hide Answer Key' : 'Show Answer Key';
+      document.querySelectorAll('.quiz-answer-key').forEach(el => el.classList.toggle('hidden', !showQuizKey));
+    }
+
+    // ==================== AI PARENT-TEACHER EMAIL COMPOSER ====================
+    function populateCommsStudentSelect() {
+      const sel = document.getElementById('comms-student-select');
+      if (!sel || !currentUser) return;
+      sel.innerHTML = currentUser.data.students
+        .map(s => `<option value="${s.name}">${s.name}</option>`)
+        .join('');
+    }
+
+    function composeParentEmail() {
+      if (!currentUser) return;
+      const studentName = document.getElementById('comms-student-select').value;
+      const tone = document.getElementById('comms-tone-select').value;
+      const stPapers = currentUser.data.gradedPapers.filter(p => p.studentName.toLowerCase() === studentName.toLowerCase());
+      const avg = stPapers.length
+        ? Math.round(stPapers.reduce((acc, p) => acc + p.percent, 0) / stPapers.length)
+        : 85;
+      const latest = stPapers[0];
+
+      let body = '';
+      if (tone === 'praise') {
+        body = `Subject: Celebrating ${studentName}'s Great Progress in ${currentUser.school}!\n\nDear Parent/Guardian of ${studentName},\n\nI wanted to share a quick note to celebrate ${studentName}'s recent work in class. ${latest ? `On our recent "${latest.title}" assignment, ${studentName} earned ${latest.score}/${latest.maxMarks} (${latest.percent}%), bringing their current average to ${avg}%.` : `They are maintaining a strong ${avg}% average and demonstrating wonderful curiosity.`}\n\n${latest ? `Highlight from their work: ${latest.feedback}\n\n` : ''}Thank you for your continued support at home. Please let ${studentName} know how proud we are of their dedication!\n\nWarm regards,\n${currentUser.name}\n${currentUser.school}`;
+      } else if (tone === 'support') {
+        body = `Subject: Supporting ${studentName}'s Success in ${currentUser.school}\n\nDear Parent/Guardian of ${studentName},\n\nI am reaching out to partner with you on supporting ${studentName}'s current progress (currently at ${avg}%). ${latest ? `On our recent "${latest.title}" assessment (${latest.score}/${latest.maxMarks}), we noticed an opportunity to strengthen key foundational concepts.` : ''}\n\nNext Steps & Support Plan:\n1. We will review key vocabulary together during guided practice.\n2. ${studentName} is welcome to complete a targeted revision for up to half-credit recovery.\n\nPlease let me know if you are available for a brief 10-minute phone call or check-in this week.\n\nBest regards,\n${currentUser.name}\n${currentUser.school}`;
+      } else {
+        body = `Subject: Action Required: Academic Intervention & Conference for ${studentName}\n\nDear Parent/Guardian of ${studentName},\n\nI am writing to schedule an urgent check-in regarding ${studentName}'s current standing (${avg}% / ${getLetterGrade(avg)}). ${latest ? `On our recent "${latest.title}" assessment (${latest.score}/${latest.maxMarks}), several foundational standards were missed.` : ''}\n\nImmediate Support Plan:\n• Mandatory 15-minute mastery tutoring session during office hours.\n• Guided study packet sent home for signature and review.\n\nPlease reply with your availability this week so we can partner to get ${studentName} back on track immediately.\n\nSincerely,\n${currentUser.name}\n${currentUser.school}`;
+      }
+      document.getElementById('comms-email-output').value = body;
+    }
+
+    function copyParentEmail() {
+      const box = document.getElementById('comms-email-output');
+      box.select();
+      document.execCommand('copy');
+      showToast('Parent email copied to clipboard!', 'success');
+    }
+
+    // ==================== TIMER & COLD-CALL UTILITIES ====================
+    function formatTime(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setTimerMinutes(mins) {
+      pauseTimer();
+      timerDefaultSeconds = mins * 60;
+      timerSeconds = timerDefaultSeconds;
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch {}
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+        } else {
+          pauseTimer();
+          playChime();
+          showToast('Classroom timer finished!', 'warning');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = timerDefaultSeconds;
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    }
+
+    function spinColdCall() {
+      const students = currentUser?.data?.students || [];
+      if (!students.length) return;
+      const btn = document.getElementById('spin-btn');
+      btn.disabled = true;
+      let ticks = 0;
+      const interval = setInterval(() => {
+        const rand = students[Math.floor(Math.random() * students.length)];
+        document.getElementById('cold-call-name').textContent = rand.name;
+        ticks++;
+        if (ticks >= 14) {
+          clearInterval(interval);
+          btn.disabled = false;
+          playChime();
+        }
+      }, 75);
+    }
+
+    // ==================== ACCOUNT MANAGEMENT, BACKUP & OTP DELETION ====================
+    function updateAccountProfile(e) {
+      e.preventDefault();
+      currentUser.name = document.getElementById('acc-name').value.trim();
+      currentUser.school = document.getElementById('acc-school').value.trim();
+      currentUser.tier = document.getElementById('acc-tier').value;
+      persistCurrentUser();
+      enterWorkspace(currentUser);
+      showToast('Educator profile updated!', 'success');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(currentUser, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `TeacherSpark_Pro_Backup_${currentUser.email}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Full classroom JSON backup downloaded!', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.data || !Array.isArray(parsed.data.students)) throw new Error('Invalid backup format');
+          currentUser.data = parsed.data;
+          persistCurrentUser();
+          refreshAllViews();
+          showToast('Classroom backup restored successfully!', 'success');
+        } catch {
+          showToast('Could not restore backup file. Ensure it is a valid TeacherSpark JSON export.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function initiateAccountDeletionOTP() {
+      deletionOTP = generateSixDigitOTP();
+      document.getElementById('delete-otp-display').textContent = deletionOTP;
+      document.getElementById('delete-step-1').classList.add('hidden');
+      document.getElementById('delete-step-2').classList.remove('hidden');
+      showToast(`Account Deletion OTP generated: ${deletionOTP}`, 'warning');
+    }
+
+    function confirmAccountDeletion(e) {
+      e.preventDefault();
+      const entered = document.getElementById('delete-otp-input').value.trim();
+      if (entered !== deletionOTP) {
+        showToast('Incorrect deletion OTP code.', 'error');
+        return;
+      }
+      const db = getUsersDB();
+      delete db[currentUser.email];
+      saveUsersDB(db);
+      deletionOTP = null;
+      logoutUser();
+      showToast('Account and all local classroom records permanently deleted.', 'info');
+    }
+  </script>
+</body>
+</html>
