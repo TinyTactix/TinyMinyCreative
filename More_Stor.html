@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoreStor — 64TB Personal & Creator Cloud Storage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.5); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeSlideUp 0.25s ease-out forwards; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.25); }
+      50% { box-shadow: 0 0 32px rgba(99, 102, 241, 0.45); }
+    }
+    .glow-brand { animation: pulseGlow 3s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- OTP Banner (Simulated Email/SMS Delivery) -->
+  <div id="otp-banner" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[110] bg-indigo-600 text-white px-5 py-3 rounded-2xl shadow-2xl border border-indigo-400/40 flex items-center gap-4 animate-fade-up max-w-md w-[92%]">
+    <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+    </div>
+    <div class="flex-1 min-w-0">
+      <p class="text-xs font-medium text-indigo-100 uppercase tracking-wider">MoreStor Security Verification</p>
+      <p class="text-sm font-semibold truncate">Your 6-digit code: <span id="otp-banner-code" class="font-mono text-lg tracking-widest bg-black/25 px-2 py-0.5 rounded-lg ml-1 select-all">000000</span></p>
+    </div>
+    <button onclick="copyOtpBanner()" class="text-xs bg-white text-indigo-700 font-semibold px-3 py-1.5 rounded-xl hover:bg-indigo-50 transition shrink-0">Copy</button>
+    <button onclick="hideOtpBanner()" class="text-indigo-200 hover:text-white p-1" aria-label="Close">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Full-Screen Drag & Drop Overlay -->
+  <div id="drop-overlay" class="hidden fixed inset-0 z-[90] bg-indigo-950/85 backdrop-blur-md border-4 border-dashed border-indigo-400 m-3 rounded-3xl flex flex-col items-center justify-center text-white pointer-events-none">
+    <div class="w-20 h-20 rounded-3xl bg-indigo-500/30 flex items-center justify-center mb-4 animate-bounce">
+      <svg class="w-10 h-10 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+    </div>
+    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Drop files to upload to MoreStor</h2>
+    <p class="text-indigo-200 mt-2 text-sm sm:text-base">Instant upload into your 64.00 TB cloud vault</p>
+  </div>
+
+  <!-- ==================== 1. AUTHENTICATION VIEW ==================== -->
+  <section id="auth-view" class="min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <!-- Decorative Background Orbs -->
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl overflow-hidden backdrop-blur-xl">
+      
+      <!-- Left Hero Panel -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            </div>
+            <div>
+              <span class="text-2xl font-extrabold tracking-tight">MoreStor</span>
+              <span class="ml-2 text-[11px] font-semibold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">64TB Cloud</span>
+            </div>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight mb-4">
+            Massive 64TB Cloud Space. Zero Limits.
+          </h1>
+          <p class="text-indigo-100/90 text-sm sm:text-base leading-relaxed mb-8">
+            Store RAW cinema footage, lossless audio libraries, multi-terabyte backups, and encrypted Vault documents in one ultra-fast workspace.
+          </p>
+
+          <div class="space-y-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm">65,536 GB (64 TB) Dedicated Quota</h3>
+                <p class="text-xs text-indigo-200/80">Real-time category breakdown & instant large-scale simulation.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm">PIN-Protected Private Vault</h3>
+                <p class="text-xs text-indigo-200/80">Keep sensitive assets locked behind a dedicated security PIN.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm">Universal Instant Media Preview</h3>
+                <p class="text-xs text-indigo-200/80">Stream video, audio, inspect code, and verify SHA-256 hashes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 pt-8 mt-8 border-t border-white/15 flex items-center justify-between text-xs text-indigo-200">
+          <span>Client-Side Encrypted Vault</span>
+          <span class="font-mono">v2.6 • 64TB Tier</span>
+        </div>
+      </div>
+
+      <!-- Right Auth Forms Panel -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <!-- Mode Switch Tabs -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <button id="tab-signin" onclick="switchAuthTab('signin')" class="px-5 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+              Sign In
+            </button>
+            <button id="tab-signup" onclick="switchAuthTab('signup')" class="px-5 py-2 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+              Create Account
+            </button>
+          </div>
+
+          <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Theme">
+            <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signin-form" onsubmit="handleSignIn(event)" class="space-y-4 animate-fade-up">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Welcome back</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Sign in to access your 64TB MoreStor drive.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Email Address</label>
+            <input type="email" id="signin-email" required placeholder="alex@morestor.cloud" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Password</label>
+            <input type="password" id="signin-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+              <span>Access 64TB Cloud Drive</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+
+          <!-- Quick Demo Account Login -->
+          <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between bg-slate-100/80 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/60">
+              <div>
+                <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Want an instant tour?</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Launch pre-loaded 64TB Demo Account with sample files</p>
+              </div>
+              <button type="button" onclick="loginDemoAccount()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition shrink-0">
+                Instant Demo
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- MULTI-STEP SIGN UP FORM -->
+        <div id="signup-container" class="hidden animate-fade-up">
+          <!-- Step Indicator -->
+          <div class="flex items-center gap-2 mb-5">
+            <div id="step-dot-1" class="h-2 flex-1 rounded-full bg-indigo-600 transition-all"></div>
+            <div id="step-dot-2" class="h-2 flex-1 rounded-full bg-slate-200 dark:bg-slate-800 transition-all"></div>
+            <div id="step-dot-3" class="h-2 flex-1 rounded-full bg-slate-200 dark:bg-slate-800 transition-all"></div>
+          </div>
+
+          <!-- Step 1: Account Credentials -->
+          <form id="signup-step-1" onsubmit="nextSignupStep(event, 2)" class="space-y-4">
+            <div>
+              <span class="text-xs font-semibold text-indigo-500 uppercase tracking-wider">Step 1 of 3 • Profile</span>
+              <h2 class="text-2xl font-bold tracking-tight mt-0.5">Create your MoreStor ID</h2>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Full Name</label>
+              <input type="text" id="reg-name" required placeholder="Alex Rivera" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Email Address</label>
+              <input type="email" id="reg-email" required placeholder="alex@studio.io" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Password</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="Min 6 characters" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Vault Security PIN</label>
+                <input type="password" id="reg-pin" required maxlength="4" pattern="\d{4}" placeholder="4-digit PIN (e.g. 1234)" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-mono" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+              Continue to Plan Selection →
+            </button>
+          </form>
+
+          <!-- Step 2: Account Tier Selection -->
+          <div id="signup-step-2" class="hidden space-y-4">
+            <div>
+              <span class="text-xs font-semibold text-indigo-500 uppercase tracking-wider">Step 2 of 3 • Storage Tier</span>
+              <h2 class="text-2xl font-bold tracking-tight mt-0.5">Choose your 64TB Tier</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <label class="cursor-pointer relative">
+                <input type="radio" name="reg-tier" value="Personal 64TB" checked class="peer sr-only" />
+                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition h-full">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800">Personal</span>
+                    <span class="text-sm font-extrabold text-indigo-500">64.00 TB</span>
+                  </div>
+                  <h3 class="font-bold text-base">Personal 64TB</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">65,536 GB cloud storage, PIN Vault, shareable links & full media streaming.</p>
+                </div>
+              </label>
+
+              <label class="cursor-pointer relative">
+                <input type="radio" name="reg-tier" value="Pro/Creator 64TB" class="peer sr-only" />
+                <div class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/10 transition h-full">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500 text-white">Pro / Creator</span>
+                    <span class="text-sm font-extrabold text-indigo-500">64.00 TB</span>
+                  </div>
+                  <h3 class="font-bold text-base">Pro / Creator 64TB</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Priority throughput, password-protected share links, SHA-256 verification & batch archives.</p>
+                </div>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+              <button type="button" onclick="goSignupStep(1)" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                ← Back
+              </button>
+              <button type="button" onclick="triggerSignupOtp()" class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition">
+                Send 6-Digit Verification OTP →
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: OTP Verification -->
+          <form id="signup-step-3" onsubmit="completeRegistration(event)" class="hidden space-y-4">
+            <div>
+              <span class="text-xs font-semibold text-indigo-500 uppercase tracking-wider">Step 3 of 3 • Security Verification</span>
+              <h2 class="text-2xl font-bold tracking-tight mt-0.5">Verify your 6-digit OTP</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">We dispatched a 6-digit verification code to your screen banner and <span id="otp-target-email" class="font-semibold text-slate-700 dark:text-slate-200"></span>.</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Enter 6-Digit Code</label>
+              <input type="text" id="reg-otp-input" required maxlength="6" pattern="\d{6}" placeholder="000000" class="w-full px-4 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-mono text-2xl tracking-[0.5em]" />
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <button type="button" onclick="triggerSignupOtp()" class="text-indigo-500 hover:underline font-medium">Resend 6-digit OTP</button>
+              <button type="button" onclick="goSignupStep(2)" class="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Change Tier</button>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition">
+              Verify & Provision 64.00 TB Storage
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MAIN CLOUD DRIVE APP VIEW ==================== -->
+  <div id="app-view" class="hidden min-h-screen flex-1 flex flex-col lg:flex-row">
+    
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <div class="p-5 flex-1 overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateSection('drive')">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/25">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            </div>
+            <div>
+              <span class="text-lg font-extrabold tracking-tight block leading-none">MoreStor</span>
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-indigo-500">64TB Cloud</span>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- + New Action Button with Dropdown -->
+        <div class="relative mb-6">
+          <button onclick="toggleNewMenu()" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>New / Upload</span>
+          </button>
+
+          <div id="new-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30 animate-fade-up">
+            <button onclick="triggerFileUpload()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-left">
+              <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Upload Files</span>
+            </button>
+            <button onclick="triggerFolderUpload()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-left">
+              <svg class="w-4 h-4 text-cyan-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+              <span>Upload Folder</span>
+            </button>
+            <button onclick="openNewFolderModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-700/70 transition text-left">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+              <span>New Folder</span>
+            </button>
+            <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+            <button onclick="openSimulateModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm hover:bg-indigo-50 dark:hover:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-medium transition text-left">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Simulate 64TB Test File</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1">
+          <button data-nav="drive" onclick="navigateSection('drive')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+              My Drive
+            </span>
+            <span id="count-drive" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0</span>
+          </button>
+
+          <button data-nav="recent" onclick="navigateSection('recent')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Recent
+            </span>
+          </button>
+
+          <button data-nav="starred" onclick="navigateSection('starred')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+              Starred
+            </span>
+            <span id="count-starred" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0</span>
+          </button>
+
+          <button data-nav="shared" onclick="navigateSection('shared')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              Shared Links
+            </span>
+            <span id="count-shared" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0</span>
+          </button>
+
+          <button data-nav="vault" onclick="navigateSection('vault')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Private Vault
+            </span>
+            <span id="vault-lock-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">Locked</span>
+          </button>
+
+          <button data-nav="trash" onclick="navigateSection('trash')" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              Trash
+            </span>
+            <span id="count-trash" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 64TB Storage Quota Meter Card -->
+      <div class="p-4 m-3 rounded-2xl bg-slate-100/90 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+            Cloud Quota
+          </span>
+          <span id="storage-percent-label" class="text-xs font-mono font-bold text-indigo-500">0.00%</span>
+        </div>
+
+        <div class="flex items-baseline justify-between mb-2">
+          <span id="storage-used-label" class="text-sm font-extrabold">0 B</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">of <strong>64.00 TB</strong></span>
+        </div>
+
+        <!-- Segmented Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden flex gap-[1px] mb-3">
+          <div id="bar-video" style="width: 0%" class="bg-rose-500 transition-all duration-300" title="Videos"></div>
+          <div id="bar-image" style="width: 0%" class="bg-amber-400 transition-all duration-300" title="Images"></div>
+          <div id="bar-doc" style="width: 0%" class="bg-indigo-500 transition-all duration-300" title="Documents"></div>
+          <div id="bar-audio" style="width: 0%" class="bg-emerald-500 transition-all duration-300" title="Audio"></div>
+          <div id="bar-other" style="width: 0%" class="bg-cyan-400 transition-all duration-300" title="Archives & Other"></div>
+        </div>
+
+        <!-- Category Mini Legend -->
+        <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300 mb-3">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Video</span>
+            <span id="cat-video-size" class="font-mono text-[10px] text-slate-400">0 B</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Images</span>
+            <span id="cat-image-size" class="font-mono text-[10px] text-slate-400">0 B</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Docs</span>
+            <span id="cat-doc-size" class="font-mono text-[10px] text-slate-400">0 B</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Audio</span>
+            <span id="cat-audio-size" class="font-mono text-[10px] text-slate-400">0 B</span>
+          </div>
+          <div class="flex items-center justify-between col-span-2">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Archives / Other</span>
+            <span id="cat-other-size" class="font-mono text-[10px] text-slate-400">0 B</span>
+          </div>
+        </div>
+
+        <button onclick="openSimulateModal()" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-indigo-600 dark:text-indigo-400 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>Simulate Large Upload</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+        <!-- Mobile Menu Button & Search -->
+        <div class="flex items-center gap-3 flex-1 max-w-2xl">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Search 64TB drive by file name, extension, or type..." class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none text-sm transition" />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Header Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-500/50 transition" title="Switch Light/Dark Theme">
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <!-- User Profile Button -->
+          <div class="relative">
+            <button onclick="toggleProfileMenu()" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition">
+              <div id="header-avatar" class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 text-white font-bold text-xs flex items-center justify-center">
+                AR
+              </div>
+              <div class="hidden sm:block text-left">
+                <p id="header-user-name" class="text-xs font-semibold leading-tight max-w-[110px] truncate">Alex Rivera</p>
+                <p id="header-user-tier" class="text-[10px] text-indigo-500 font-medium leading-tight">64TB Tier</p>
+              </div>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <!-- Profile Dropdown -->
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-40 animate-fade-up">
+              <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 mb-1">
+                <p id="menu-user-name" class="text-sm font-bold truncate">Alex Rivera</p>
+                <p id="menu-user-email" class="text-xs text-slate-500 truncate">alex@morestor.cloud</p>
+              </div>
+              <button onclick="openAccountSettings()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>Account Settings & Backup</span>
+              </button>
+              <button onclick="openSimulateModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span>Simulate 64TB Scale</span>
+              </button>
+              <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+              <button onclick="signOut()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-rose-500 hover:bg-rose-500/10 transition text-left font-medium">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ACTION & BREADCRUMB BAR -->
+      <div class="px-4 sm:px-6 py-4 border-b border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60 dark:bg-slate-950/40">
+        <!-- Breadcrumbs / Section Title -->
+        <div id="breadcrumb-bar" class="flex items-center flex-wrap gap-1.5 text-sm font-semibold">
+          <span class="text-lg font-bold">My Drive</span>
+        </div>
+
+        <!-- Toolbar Controls -->
+        <div class="flex items-center flex-wrap gap-2">
+          <!-- Quick Upload Buttons -->
+          <button onclick="triggerFileUpload()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Upload</span>
+          </button>
+
+          <button onclick="openNewFolderModal()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+            <span class="hidden sm:inline">New Folder</span>
+          </button>
+
+          <!-- Empty Trash button (only visible in Trash) -->
+          <button id="empty-trash-btn" onclick="emptyTrash()" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>Empty Trash</span>
+          </button>
+
+          <!-- Lock Vault button (visible when Vault unlocked) -->
+          <button id="lock-vault-btn" onclick="lockVault()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 hover:bg-amber-500/25 text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Lock Vault</span>
+          </button>
+
+          <!-- Sort Dropdown -->
+          <select id="sort-select" onchange="changeSort(this.value)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium focus:outline-none focus:border-indigo-500">
+            <option value="date-desc">Newest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="name-asc">Name (A → Z)</option>
+            <option value="name-desc">Name (Z → A)</option>
+            <option value="size-desc">Size (Largest)</option>
+            <option value="size-asc">Size (Smallest)</option>
+            <option value="type-asc">File Type</option>
+          </select>
+
+          <!-- Grid / List Toggle -->
+          <div class="inline-flex p-0.5 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <button id="view-grid-btn" onclick="setViewMode('grid')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition" title="Grid View">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            </button>
+            <button id="view-list-btn" onclick="setViewMode('list')" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition" title="List View">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD PROGRESS BAR (Active during uploads) -->
+      <div id="upload-progress-panel" class="hidden mx-4 sm:mx-6 mt-4 p-4 rounded-2xl bg-indigo-600/10 border border-indigo-500/30 animate-fade-up">
+        <div class="flex items-center justify-between text-xs font-semibold mb-2">
+          <span id="upload-status-text" class="text-indigo-600 dark:text-indigo-300 flex items-center gap-2">
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+            Encrypting & Uploading to 64TB Cloud...
+          </span>
+          <span id="upload-percent-text" class="font-mono text-indigo-500">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="upload-progress-bar" class="h-full bg-indigo-600 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- VAULT PIN LOCK SCREEN (Shown when Private Vault is selected & locked) -->
+      <div id="vault-lock-screen" class="hidden flex-1 flex items-center justify-center p-6">
+        <div class="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center shadow-xl animate-fade-up">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </div>
+          <h2 class="text-xl font-bold">Private Vault is Locked</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 mb-6">Enter your 4-digit Vault Security PIN to decrypt and view confidential files.</p>
+          <form onsubmit="unlockVault(event)" class="space-y-4">
+            <input type="password" id="vault-pin-input" maxlength="4" pattern="\d{4}" required placeholder="••••" class="w-44 mx-auto block px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-center font-mono text-2xl tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+              Unlock Private Vault
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- FILE EXPLORER CANVAS -->
+      <main id="explorer-area" class="flex-1 p-4 sm:p-6 overflow-y-auto">
+        <!-- Quick Category Filter Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-4 mb-2">
+          <button onclick="setTypeFilter('all')" data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white transition shrink-0">All Items</button>
+          <button onclick="setTypeFilter('folder')" data-filter="folder" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0">Folders</button>
+          <button onclick="setTypeFilter('video')" data-filter="video" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0">Videos</button>
+          <button onclick="setTypeFilter('image')" data-filter="image" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0">Images</button>
+          <button onclick="setTypeFilter('doc')" data-filter="doc" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0">Documents & Code</button>
+          <button onclick="setTypeFilter('audio')" data-filter="audio" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0">Audio</button>
+          <button onclick="setTypeFilter('other')" data-filter="other" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0">Archives & TB Files</button>
+        </div>
+
+        <!-- Files & Folders Container -->
+        <div id="files-container"></div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-16 text-center max-w-md mx-auto animate-fade-up">
+          <div class="w-20 h-20 rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </div>
+          <h3 id="empty-title" class="text-lg font-bold">This folder is empty</h3>
+          <p id="empty-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-6">Drag and drop files anywhere on this window, upload from your device, or simulate multi-terabyte cloud assets.</p>
+          <div class="flex items-center justify-center gap-3">
+            <button onclick="triggerFileUpload()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Upload Files</button>
+            <button onclick="openSimulateModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold transition">Simulate +1 TB</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden Native File Inputs -->
+  <input type="file" id="hidden-file-input" multiple class="hidden" onchange="handleNativeFileSelect(event)" />
+  <input type="file" id="hidden-folder-input" webkitdirectory directory multiple class="hidden" onchange="handleNativeFolderSelect(event)" />
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Universal File Preview & Metadata Modal -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-fade-up">
+      <!-- Modal Top Bar -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3 id="preview-title" class="font-bold text-base truncate">filename.ext</h3>
+          <p id="preview-subtitle" class="text-xs text-slate-500 font-mono">0 MB • Uploaded today</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="preview-download-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Download</span>
+          </button>
+          <button onclick="closeModal('preview-modal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Preview + Metadata Sidebar -->
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+        <div id="preview-content-stage" class="lg:col-span-8 bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-6 min-h-[300px]">
+          <!-- Dynamic preview content injected here -->
+        </div>
+        <div class="lg:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 space-y-4 text-xs">
+          <h4 class="font-bold uppercase tracking-wider text-slate-400">File Telemetry & Integrity</h4>
+          <div class="space-y-3">
+            <div>
+              <span class="text-slate-400 block">Storage Size</span>
+              <span id="meta-size" class="font-semibold text-sm font-mono">0 B</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">MIME / Category</span>
+              <span id="meta-type" class="font-semibold">Document</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Uploaded Timestamp</span>
+              <span id="meta-date" class="font-semibold">-</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Storage Engine</span>
+              <span id="meta-engine" class="font-semibold text-indigo-500">IndexedDB Binary Blob</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block mb-1">SHA-256 Checksum</span>
+              <div id="meta-sha" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-[10px] break-all select-all text-slate-600 dark:text-slate-300">
+                e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. New Folder / Rename Modal -->
+  <div id="folder-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <h3 id="folder-modal-title" class="text-lg font-bold mb-1">Create New Folder</h3>
+      <p id="folder-modal-desc" class="text-xs text-slate-500 mb-4">Organize your 64TB workspace into nested directories.</p>
+      <form onsubmit="submitFolderModal(event)" class="space-y-4">
+        <input type="text" id="folder-name-input" required placeholder="e.g. 4K Cinema RAW Footage" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('folder-modal')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="submit" id="folder-modal-submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">Create Folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Simulate Large 64TB Upload Modal -->
+  <div id="simulate-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">64TB Scale Simulator</span>
+        <button onclick="closeModal('simulate-modal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <h3 class="text-xl font-bold">Simulate Multi-Terabyte Upload</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Test how MoreStor's 64.00 TB quota bar, category analytics, and file manager handle massive datasets without filling your local disk.</p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <button onclick="runSimulation('IMAX_Dune_Master_8K_ProRes.mov', 1.8 * 1024 ** 4, 'video')" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/50 text-left transition">
+          <span class="text-xs font-bold text-rose-500 block">+1.80 TB • Video</span>
+          <span class="text-sm font-semibold block truncate mt-0.5">IMAX_8K_ProRes.mov</span>
+        </button>
+        <button onclick="runSimulation('LLM_Training_Weights_v4.tar.zst', 4.5 * 1024 ** 4, 'other')" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/50 text-left transition">
+          <span class="text-xs font-bold text-cyan-500 block">+4.50 TB • Archive</span>
+          <span class="text-sm font-semibold block truncate mt-0.5">LLM_Weights_v4.tar.zst</span>
+        </button>
+        <button onclick="runSimulation('NASA_DeepSpace_RAW_Set.tiff', 650 * 1024 ** 3, 'image')" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/50 text-left transition">
+          <span class="text-xs font-bold text-amber-500 block">+650 GB • Imagery</span>
+          <span class="text-sm font-semibold block truncate mt-0.5">NASA_DeepSpace_RAW.tiff</span>
+        </button>
+        <button onclick="runSimulation('AbbeyRoad_DolbyAtmos_Masters.flac', 320 * 1024 ** 3, 'audio')" class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/50 text-left transition">
+          <span class="text-xs font-bold text-emerald-500 block">+320 GB • Audio</span>
+          <span class="text-sm font-semibold block truncate mt-0.5">DolbyAtmos_Masters.flac</span>
+        </button>
+      </div>
+
+      <!-- Custom Size Simulator -->
+      <form onsubmit="submitCustomSimulation(event)" class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Custom Simulated Asset</label>
+        <div class="grid grid-cols-12 gap-2">
+          <input type="text" id="sim-name" required placeholder="Archive_Backup.iso" value="Enterprise_Cloud_Snapshot.iso" class="col-span-6 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <input type="number" id="sim-amount" required min="1" max="64000" step="any" value="2.5" class="col-span-3 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
+          <select id="sim-unit" class="col-span-3 px-2 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <option value="TB" selected>TB</option>
+            <option value="GB">GB</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+          Inject Simulated Asset into 64TB Drive
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Share Link Modal -->
+  <div id="share-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold">Share File via MoreStor Link</h3>
+        <button onclick="closeModal('share-modal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="share-file-label" class="text-xs text-slate-500 mb-4 truncate">Sharing: file.ext</p>
+
+      <div class="space-y-4">
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/70">
+          <div>
+            <p class="text-xs font-semibold">Password Protection</p>
+            <p class="text-[11px] text-slate-500">Require access key to open link</p>
+          </div>
+          <input type="checkbox" id="share-pass-toggle" onchange="updateShareLinkPreview()" class="w-4 h-4 accent-indigo-600 rounded" />
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/70">
+          <div>
+            <p class="text-xs font-semibold">7-Day Auto-Expiry</p>
+            <p class="text-[11px] text-slate-500">Link revokes automatically after 7 days</p>
+          </div>
+          <input type="checkbox" id="share-expiry-toggle" checked onchange="updateShareLinkPreview()" class="w-4 h-4 accent-indigo-600 rounded" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Generated Share URL</label>
+          <div class="flex gap-2">
+            <input type="text" id="share-url-input" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs select-all" />
+            <button onclick="copyShareUrl()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Move Item to Folder Modal -->
+  <div id="move-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-fade-up">
+      <h3 class="text-lg font-bold mb-1">Move Item</h3>
+      <p id="move-item-label" class="text-xs text-slate-500 mb-4 truncate">Select destination folder</p>
+      <div id="move-folder-list" class="max-h-60 overflow-y-auto space-y-1.5 mb-4"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('move-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Account Settings, Backup & OTP Account Deletion Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[80] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-fade-up">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 mb-5">
+        <div>
+          <h3 class="text-xl font-bold">Account Settings</h3>
+          <p class="text-xs text-slate-500">Manage your 64TB profile, security & metadata backup</p>
+        </div>
+        <button onclick="closeModal('settings-modal')" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Profile Summary -->
+        <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/70 flex items-center justify-between">
+          <div>
+            <p id="settings-name" class="font-bold text-base">Alex Rivera</p>
+            <p id="settings-email" class="text-xs text-slate-500">alex@morestor.cloud</p>
+          </div>
+          <span id="settings-tier" class="px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-500 font-bold text-xs">Pro/Creator 64TB</span>
+        </div>
+
+        <!-- Change Password -->
+        <form onsubmit="handleChangePassword(event)" class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Update Account Password</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="password" id="new-account-pass" required minlength="6" placeholder="New password (min 6 chars)" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">Update Password</button>
+          </div>
+        </form>
+
+        <!-- Export Metadata Backup -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div>
+            <h4 class="text-sm font-bold">Export Drive Metadata Backup</h4>
+            <p class="text-xs text-slate-500">Download JSON manifest of your 64TB folder tree & checksums.</p>
+          </div>
+          <button onclick="exportAccountBackup()" class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shrink-0 hover:opacity-90 transition">
+            Export JSON
+          </button>
+        </div>
+
+        <!-- Danger Zone: Delete Account with 6-digit OTP -->
+        <div class="pt-4 border-t border-rose-500/25">
+          <h4 class="text-sm font-bold text-rose-500">Danger Zone • Delete Account</h4>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">Permanently erase your MoreStor account, 64TB allocation, and all stored files. Requires 6-digit OTP verification.</p>
+          
+          <div id="delete-otp-init">
+            <button type="button" onclick="requestDeleteAccountOtp()" class="px-4 py-2.5 rounded-xl bg-rose-600/15 text-rose-500 border border-rose-500/30 hover:bg-rose-600 hover:text-white text-xs font-semibold transition">
+              Request Account Deletion OTP
+            </button>
+          </div>
+
+          <form id="delete-otp-confirm" onsubmit="confirmDeleteAccount(event)" class="hidden mt-3 flex items-center gap-2">
+            <input type="text" id="delete-otp-input" maxlength="6" pattern="\d{6}" required placeholder="Enter 6-digit OTP" class="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-rose-500/40 font-mono text-sm tracking-widest w-44" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Confirm Permanent Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * MoreStor - 64TB Cloud Storage Engine
+     * Single-file Client-Side Architecture:
+     * - Accounts & Session stored in localStorage
+     * - File Metadata & Real Binary Blobs stored in IndexedDB ('MoreStorDB')
+     * - 64TB Virtual Quota = 64 * 1024^4 bytes (70,368,744,177,664 bytes)
+     */
+
+    const TOTAL_QUOTA_BYTES = 64 * Math.pow(1024, 4); // 64.00 TB in bytes
+    const LS_USERS_KEY = 'morestor_users_v1';
+    const LS_SESSION_KEY = 'morestor_session_v1';
+    const LS_THEME_KEY = 'morestor_theme_v1';
+
+    let db = null;
+    let currentUser = null;
+    let allItems = [];
+    let currentSection = 'drive'; // 'drive' | 'recent' | 'starred' | 'shared' | 'vault' | 'trash'
+    let currentFolderId = null;   // null = root
+    let currentTypeFilter = 'all';
+    let currentSort = 'date-desc';
+    let currentViewMode = 'grid'; // 'grid' | 'list'
+    let searchQuery = '';
+    let isVaultUnlocked = false;
+
+    // OTP State
+    let pendingRegistration = null;
+    let activeOtpCode = null;
+    let deleteAccountOtpCode = null;
+
+    // Modal context state
+    let folderModalMode = 'create'; // 'create' | 'rename'
+    let targetItemId = null;
+
+    // ==================== INITIALIZATION & INDEXEDDB ====================
+    function initTheme() {
+      const saved = localStorage.getItem(LS_THEME_KEY);
+      if (saved === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(LS_THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open('MoreStorDB', 1);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('items')) {
+            const store = database.createObjectStore('items', { keyPath: 'id' });
+            store.createIndex('userId', 'userId', { unique: false });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetUserItems(userId) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('items', 'readonly');
+        const store = tx.objectStore('items');
+        const index = store.index('userId');
+        const req = index.getAll(userId);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPutItem(item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('items', 'readwrite');
+        const store = tx.objectStore('items');
+        const req = store.put(item);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDeleteItem(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('items', 'readwrite');
+        const store = tx.objectStore('items');
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      await initDB();
+      setupDragAndDrop();
+
+      // Check existing session
+      const sessionEmail = localStorage.getItem(LS_SESSION_KEY);
+      if (sessionEmail) {
+        const users = getUsers();
+        const found = users.find(u => u.email.toLowerCase() === sessionEmail.toLowerCase());
+        if (found) {
+          await enterDrive(found);
+          return;
+        }
+      }
+      document.getElementById('auth-view').classList.remove('hidden');
+    });
+
+    // ==================== AUTHENTICATION & OTP ====================
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_USERS_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
+    }
+
+    function switchAuthTab(tab) {
+      const signinForm = document.getElementById('signin-form');
+      const signupContainer = document.getElementById('signup-container');
+      const tabSignin = document.getElementById('tab-signin');
+      const tabSignup = document.getElementById('tab-signup');
+
+      if (tab === 'signin') {
+        signinForm.classList.remove('hidden');
+        signupContainer.classList.add('hidden');
+        tabSignin.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        tabSignup.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      } else {
+        signinForm.classList.add('hidden');
+        signupContainer.classList.remove('hidden');
+        goSignupStep(1);
+        tabSignup.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        tabSignin.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      }
+    }
+
+    function goSignupStep(step) {
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`signup-step-${s}`).classList.toggle('hidden', s !== step);
+        const dot = document.getElementById(`step-dot-${s}`);
+        dot.className = s <= step
+          ? 'h-2 flex-1 rounded-full bg-indigo-600 transition-all'
+          : 'h-2 flex-1 rounded-full bg-slate-200 dark:bg-slate-800 transition-all';
+      });
+    }
+
+    function nextSignupStep(e, step) {
+      e.preventDefault();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const users = getUsers();
+      if (users.some(u => u.email.toLowerCase() === email)) {
+        showToast('An account with this email already exists.', 'error');
+        return;
+      }
+      goSignupStep(step);
+    }
+
+    function generateOtp() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function showOtpBanner(code) {
+      document.getElementById('otp-banner-code').textContent = code;
+      document.getElementById('otp-banner').classList.remove('hidden');
+    }
+
+    function hideOtpBanner() {
+      document.getElementById('otp-banner').classList.add('hidden');
+    }
+
+    function copyOtpBanner() {
+      const code = document.getElementById('otp-banner-code').textContent;
+      copyTextToClipboard(code);
+      showToast('6-digit OTP copied to clipboard!', 'success');
+    }
+
+    function triggerSignupOtp() {
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const pin = document.getElementById('reg-pin').value.trim();
+      const tier = document.querySelector('input[name="reg-tier"]:checked').value;
+
+      pendingRegistration = {
+        id: 'usr_' + Date.now(),
+        name,
+        email,
+        password,
+        pin: pin || '1234',
+        tier,
+        createdAt: new Date().toISOString()
+      };
+
+      activeOtpCode = generateOtp();
+      document.getElementById('otp-target-email').textContent = email;
+      goSignupStep(3);
+      showOtpBanner(activeOtpCode);
+      showToast('6-digit verification code sent!', 'info');
+    }
+
+    async function completeRegistration(e) {
+      e.preventDefault();
+      const entered = document.getElementById('reg-otp-input').value.trim();
+      if (entered !== activeOtpCode) {
+        showToast('Invalid 6-digit OTP code. Check the banner above.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+      users.push(pendingRegistration);
+      saveUsers(users);
+      localStorage.setItem(LS_SESSION_KEY, pendingRegistration.email);
+      hideOtpBanner();
+
+      // Seed welcome folder & readme
+      await seedInitialWorkspace(pendingRegistration.id);
+      showToast(`Welcome to MoreStor! 64.00 TB provisioned.`, 'success');
+      await enterDrive(pendingRegistration);
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const password = document.getElementById('signin-password').value;
+
+      const users = getUsers();
+      const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+      if (!user) {
+        showToast('Invalid email or password.', 'error');
+        return;
+      }
+
+      localStorage.setItem(LS_SESSION_KEY, user.email);
+      showToast(`Signed in as ${user.name}`, 'success');
+      await enterDrive(user);
+    }
+
+    async function loginDemoAccount() {
+      const demoEmail = 'demo@morestor.cloud';
+      let users = getUsers();
+      let demoUser = users.find(u => u.email === demoEmail);
+
+      if (!demoUser) {
+        demoUser = {
+          id: 'usr_demo_64tb',
+          name: 'Nova Creator Studio',
+          email: demoEmail,
+          password: 'password123',
+          pin: '1234',
+          tier: 'Pro/Creator 64TB',
+          createdAt: new Date().toISOString()
+        };
+        users.push(demoUser);
+        saveUsers(users);
+        await seedDemoWorkspace(demoUser.id);
+      }
+
+      localStorage.setItem(LS_SESSION_KEY, demoUser.email);
+      showToast('Demo Account loaded (Vault PIN: 1234)', 'info');
+      await enterDrive(demoUser);
+    }
+
+    function signOut() {
+      localStorage.removeItem(LS_SESSION_KEY);
+      currentUser = null;
+      allItems = [];
+      isVaultUnlocked = false;
+      document.getElementById('profile-dropdown').classList.add('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      showToast('Signed out of MoreStor.', 'info');
+    }
+
+    // ==================== WORKSPACE SEEDING ====================
+    async function seedInitialWorkspace(userId) {
+      const welcomeText = `Welcome to MoreStor 64TB Cloud Storage!\n\nAccount Tier: 64.00 TB (65,536 GB)\nFeatures:\n- Upload real files & nested folders stored locally in IndexedDB\n- Simulate multi-terabyte uploads to test 64TB capacity analytics\n- Lock sensitive files inside your PIN-protected Private Vault\n- Preview video, audio, images, and code directly in browser.`;
+      const blob = new Blob([welcomeText], { type: 'text/plain' });
+
+      await dbPutItem({
+        id: 'folder_' + Date.now() + '_1',
+        userId,
+        name: 'Media & Projects',
+        isFolder: true,
+        parentId: null,
+        size: 0,
+        category: 'folder',
+        mimeType: 'folder',
+        starred: true,
+        trashed: false,
+        inVault: false,
+        shareLink: null,
+        createdAt: Date.now(),
+        sha256: await computeFakeSha('Media & Projects')
+      });
+
+      await dbPutItem({
+        id: 'file_' + Date.now() + '_2',
+        userId,
+        name: 'Welcome_to_MoreStor_64TB.txt',
+        isFolder: false,
+        parentId: null,
+        size: blob.size,
+        blob,
+        isSimulated: false,
+        category: 'doc',
+        mimeType: 'text/plain',
+        starred: false,
+        trashed: false,
+        inVault: false,
+        shareLink: null,
+        createdAt: Date.now(),
+        sha256: await computeRealOrSimSha(blob, 'Welcome_to_MoreStor_64TB.txt')
+      });
+    }
+
+    async function seedDemoWorkspace(userId) {
+      const f1 = 'folder_demo_cinema';
+      const f2 = 'folder_demo_backups';
+
+      await dbPutItem({
+        id: f1, userId, name: '8K Cinema Production', isFolder: true, parentId: null,
+        size: 0, category: 'folder', mimeType: 'folder', starred: true, trashed: false, inVault: false,
+        createdAt: Date.now() - 86400000 * 3, sha256: await computeFakeSha(f1)
+      });
+
+      await dbPutItem({
+        id: f2, userId, name: 'Server Snapshots', isFolder: true, parentId: null,
+        size: 0, category: 'folder', mimeType: 'folder', starred: false, trashed: false, inVault: false,
+        createdAt: Date.now() - 86400000 * 2, sha256: await computeFakeSha(f2)
+      });
+
+      const notes = new Blob([`# Production Notes - 64TB Cloud\n\nAll RED V-Raptor 8K VV camera originals synced to MoreStor.\nTotal allocation: 64.00 TB.`], { type: 'text/markdown' });
+      await dbPutItem({
+        id: 'file_demo_notes', userId, name: 'Production_Manifest.md', isFolder: false, parentId: null,
+        size: notes.size, blob: notes, isSimulated: false, category: 'doc', mimeType: 'text/markdown',
+        starred: true, trashed: false, inVault: false, shareLink: 'https://morestor.cloud/s/prod-manifest-8k',
+        createdAt: Date.now() - 3600000 * 5, sha256: await computeFakeSha('Production_Manifest.md')
+      });
+
+      await dbPutItem({
+        id: 'file_demo_sim1', userId, name: 'Scene01_IMAX_Master_ProRes4444.mov', isFolder: false, parentId: null,
+        size: Math.round(3.4 * Math.pow(1024, 4)), blob: null, isSimulated: true, category: 'video', mimeType: 'video/quicktime',
+        starred: true, trashed: false, inVault: false, shareLink: null,
+        createdAt: Date.now() - 3600000 * 2, sha256: await computeFakeSha('Scene01_IMAX_Master_ProRes4444.mov')
+      });
+
+      await dbPutItem({
+        id: 'file_demo_sim2', userId, name: 'Global_Database_Cold_Archive.tar.gz', isFolder: false, parentId: f2,
+        size: Math.round(8.2 * Math.pow(1024, 4)), blob: null, isSimulated: true, category: 'other', mimeType: 'application/gzip',
+        starred: false, trashed: false, inVault: false, shareLink: null,
+        createdAt: Date.now() - 3600000 * 10, sha256: await computeFakeSha('Global_Database_Cold_Archive.tar.gz')
+      });
+
+      const secretBlob = new Blob([`CONFIDENTIAL API KEYS & MASTER PASSPHRASE\nVault PIN: 1234\nRoot Key: MSTOR-9941-X882-ALPHA`], { type: 'text/plain' });
+      await dbPutItem({
+        id: 'file_demo_vault', userId, name: 'Master_Recovery_Keys.txt', isFolder: false, parentId: null,
+        size: secretBlob.size, blob: secretBlob, isSimulated: false, category: 'doc', mimeType: 'text/plain',
+        starred: false, trashed: false, inVault: true, shareLink: null,
+        createdAt: Date.now() - 7200000, sha256: await computeFakeSha('Master_Recovery_Keys.txt')
+      });
+    }
+
+    // ==================== ENTER DRIVE & RENDERING ====================
+    async function enterDrive(user) {
+      currentUser = user;
+      isVaultUnlocked = false;
+      currentSection = 'drive';
+      currentFolderId = null;
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      // Update User UI
+      const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('header-avatar').textContent = initials;
+      document.getElementById('header-user-name').textContent = user.name;
+      document.getElementById('header-user-tier').textContent = user.tier;
+      document.getElementById('menu-user-name').textContent = user.name;
+      document.getElementById('menu-user-email').textContent = user.email;
+
+      await refreshDrive();
+    }
+
+    async function refreshDrive() {
+      if (!currentUser) return;
+      allItems = await dbGetUserItems(currentUser.id);
+      updateStorageAnalytics();
+      updateSidebarCounts();
+      renderExplorer();
+    }
+
+    function updateStorageAnalytics() {
+      const activeFiles = allItems.filter(i => !i.isFolder && !i.trashed);
+      const totals = { video: 0, image: 0, doc: 0, audio: 0, other: 0 };
+      let totalUsed = 0;
+
+      for (const file of activeFiles) {
+        const sz = Number(file.size) || 0;
+        totalUsed += sz;
+        if (totals[file.category] !== undefined) {
+          totals[file.category] += sz;
+        } else {
+          totals.other += sz;
+        }
+      }
+
+      const pct = Math.min(100, (totalUsed / TOTAL_QUOTA_BYTES) * 100);
+      document.getElementById('storage-used-label').textContent = formatBytes(totalUsed);
+      document.getElementById('storage-percent-label').textContent = pct < 0.01 && totalUsed > 0 ? '<0.01%' : `${pct.toFixed(2)}%`;
+
+      // Update category bars & labels
+      ['video', 'image', 'doc', 'audio', 'other'].forEach(cat => {
+        const catPct = (totals[cat] / TOTAL_QUOTA_BYTES) * 100;
+        document.getElementById(`bar-${cat}`).style.width = `${catPct}%`;
+        document.getElementById(`cat-${cat}-size`).textContent = formatBytes(totals[cat]);
+      });
+    }
+
+    function updateSidebarCounts() {
+      const active = allItems.filter(i => !i.trashed && !i.inVault);
+      document.getElementById('count-drive').textContent = active.length;
+      document.getElementById('count-starred').textContent = allItems.filter(i => !i.trashed && i.starred).length;
+      document.getElementById('count-shared').textContent = allItems.filter(i => !i.trashed && i.shareLink).length;
+      document.getElementById('count-trash').textContent = allItems.filter(i => i.trashed).length;
+
+      const badge = document.getElementById('vault-lock-badge');
+      if (isVaultUnlocked) {
+        badge.textContent = 'Unlocked';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500';
+      } else {
+        badge.textContent = 'Locked';
+        badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500';
+      }
+    }
+
+    function navigateSection(section) {
+      currentSection = section;
+      if (section !== 'drive') currentFolderId = null;
+      toggleMobileSidebar(false);
+
+      // Update active nav style
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.dataset.nav === section;
+        btn.className = active
+          ? 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 transition'
+          : 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition';
+      });
+
+      renderExplorer();
+    }
+
+    function openFolder(folderId) {
+      currentSection = 'drive';
+      currentFolderId = folderId;
+      renderExplorer();
+    }
+
+    function renderBreadcrumbs() {
+      const bar = document.getElementById('breadcrumb-bar');
+      const titles = {
+        drive: 'My Drive',
+        recent: 'Recent Uploads',
+        starred: 'Starred Assets',
+        shared: 'Shared Links',
+        vault: 'Private Vault',
+        trash: 'Trash Bin'
+      };
+
+      if (currentSection !== 'drive' || !currentFolderId) {
+        bar.innerHTML = `<span class="text-lg font-bold tracking-tight">${titles[currentSection]}</span>`;
+        return;
+      }
+
+      // Build folder ancestry
+      const chain = [];
+      let ptr = allItems.find(i => i.id === currentFolderId);
+      while (ptr) {
+        chain.unshift(ptr);
+        ptr = ptr.parentId ? allItems.find(i => i.id === ptr.parentId) : null;
+      }
+
+      let html = `<button onclick="openFolder(null)" class="text-slate-500 hover:text-indigo-500 font-bold text-base transition">My Drive</button>`;
+      chain.forEach((folder, idx) => {
+        html += `<span class="text-slate-400">/</span>`;
+        if (idx === chain.length - 1) {
+          html += `<span class="text-base font-bold text-slate-900 dark:text-white">${escapeHtml(folder.name)}</span>`;
+        } else {
+          html += `<button onclick="openFolder('${folder.id}')" class="text-slate-500 hover:text-indigo-500 font-semibold transition">${escapeHtml(folder.name)}</button>`;
+        }
+      });
+      bar.innerHTML = html;
+    }
+
+    function renderExplorer() {
+      renderBreadcrumbs();
+
+      const vaultLockScreen = document.getElementById('vault-lock-screen');
+      const explorerArea = document.getElementById('explorer-area');
+      const emptyTrashBtn = document.getElementById('empty-trash-btn');
+      const lockVaultBtn = document.getElementById('lock-vault-btn');
+
+      emptyTrashBtn.classList.toggle('hidden', currentSection !== 'trash');
+      lockVaultBtn.classList.toggle('hidden', !(currentSection === 'vault' && isVaultUnlocked));
+
+      // Vault PIN Gate
+      if (currentSection === 'vault' && !isVaultUnlocked) {
+        vaultLockScreen.classList.remove('hidden');
+        explorerArea.classList.add('hidden');
+        document.getElementById('vault-pin-input').value = '';
+        return;
+      } else {
+        vaultLockScreen.classList.add('hidden');
+        explorerArea.classList.remove('hidden');
+      }
+
+      // Filter items for current view
+      let filtered = allItems.filter(item => {
+        if (searchQuery) {
+          if (item.trashed) return false;
+          if (item.inVault && !isVaultUnlocked) return false;
+          return item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        }
+
+        if (currentSection === 'trash') return item.trashed;
+        if (item.trashed) return false;
+
+        if (currentSection === 'vault') return item.inVault;
+        if (item.inVault) return false;
+
+        if (currentSection === 'starred') return item.starred;
+        if (currentSection === 'shared') return Boolean(item.shareLink);
+        if (currentSection === 'recent') return !item.isFolder;
+
+        // Default: My Drive folder hierarchy
+        return (item.parentId || null) === (currentFolderId || null);
+      });
+
+      // Category pill filter
+      if (currentTypeFilter !== 'all') {
+        filtered = filtered.filter(i => i.category === currentTypeFilter);
+      }
+
+      // Sort items (Folders always first in Drive view unless sorting by size)
+      filtered.sort((a, b) => {
+        if (currentSection === 'drive' && a.isFolder !== b.isFolder && !currentSort.startsWith('size')) {
+          return a.isFolder ? -1 : 1;
+        }
+        switch (currentSort) {
+          case 'name-asc': return a.name.localeCompare(b.name);
+          case 'name-desc': return b.name.localeCompare(a.name);
+          case 'size-desc': return (b.size || 0) - (a.size || 0);
+          case 'size-asc': return (a.size || 0) - (b.size || 0);
+          case 'type-asc': return a.category.localeCompare(b.category);
+          case 'date-asc': return a.createdAt - b.createdAt;
+          case 'date-desc':
+          default: return b.createdAt - a.createdAt;
+        }
+      });
+
+      const container = document.getElementById('files-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('empty-title').textContent = searchQuery
+          ? `No matches for "${searchQuery}"`
+          : currentSection === 'trash' ? 'Trash is empty' : 'No files or folders here yet';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      if (currentViewMode === 'grid') {
+        container.className = 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 animate-fade-up';
+        container.innerHTML = filtered.map(item => renderGridCard(item)).join('');
+      } else {
+        container.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden animate-fade-up';
+        container.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <th class="py-3.5 px-4">Name</th>
+                  <th class="py-3.5 px-4">Size</th>
+                  <th class="py-3.5 px-4 hidden md:table-cell">Category</th>
+                  <th class="py-3.5 px-4 hidden sm:table-cell">Modified</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800/70 text-sm">
+                ${filtered.map(item => renderListRow(item)).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function renderGridCard(item) {
+      const iconHtml = getCategoryIcon(item.category, 'w-7 h-7');
+      const sizeStr = item.isFolder ? 'Folder' : formatBytes(item.size);
+      const dateStr = new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const clickAction = item.trashed
+        ? ''
+        : item.isFolder
+          ? `onclick="openFolder('${item.id}')"`
+          : `onclick="openPreview('${item.id}')"`;
+
+      return `
+        <div class="group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/60 rounded-2xl p-4 transition-all hover:shadow-xl hover:shadow-indigo-500/5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div ${clickAction} class="w-12 h-12 rounded-2xl ${getCategoryBg(item.category)} flex items-center justify-center cursor-pointer shrink-0">
+                ${iconHtml}
+              </div>
+
+              <div class="flex items-center gap-1">
+                ${!item.trashed ? `
+                  <button onclick="toggleStar('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition ${item.starred ? 'text-amber-400' : 'text-slate-400 opacity-60 group-hover:opacity-100'}" title="Star">
+                    <svg class="w-4 h-4" fill="${item.starred ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                  </button>
+                ` : ''}
+                ${renderItemMenuButtons(item)}
+              </div>
+            </div>
+
+            <div ${clickAction} class="cursor-pointer">
+              <h4 class="font-semibold text-sm truncate group-hover:text-indigo-500 transition" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</h4>
+              <div class="flex items-center gap-2 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                <span class="font-mono font-medium">${sizeStr}</span>
+                <span>•</span>
+                <span>${dateStr}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-1.5">
+              ${item.isSimulated ? `<span class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-500 font-semibold">64TB Sim</span>` : `<span class="text-slate-400 uppercase">${item.category}</span>`}
+              ${item.shareLink ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-500 font-semibold">Shared</span>` : ''}
+              ${item.inVault ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 font-semibold">Vault</span>` : ''}
+            </div>
+            ${!item.trashed && !item.isFolder ? `
+              <button onclick="downloadItem('${item.id}')" class="text-slate-400 hover:text-indigo-500 transition" title="Download">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderListRow(item) {
+      const iconHtml = getCategoryIcon(item.category, 'w-5 h-5');
+      const sizeStr = item.isFolder ? '—' : formatBytes(item.size);
+      const dateStr = new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const clickAction = item.trashed
+        ? ''
+        : item.isFolder
+          ? `onclick="openFolder('${item.id}')"`
+          : `onclick="openPreview('${item.id}')"`;
+
+      return `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition group">
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <div ${clickAction} class="w-9 h-9 rounded-xl ${getCategoryBg(item.category)} flex items-center justify-center shrink-0 cursor-pointer">
+                ${iconHtml}
+              </div>
+              <div ${clickAction} class="min-w-0 cursor-pointer">
+                <p class="font-semibold text-sm truncate group-hover:text-indigo-500 transition">${escapeHtml(item.name)}</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  ${item.isSimulated ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-500 font-semibold">64TB Sim</span>` : ''}
+                  ${item.shareLink ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-500 font-semibold">Shared</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">${sizeStr}</td>
+          <td class="py-3 px-4 text-xs uppercase text-slate-400 hidden md:table-cell">${item.category}</td>
+          <td class="py-3 px-4 text-xs text-slate-500 hidden sm:table-cell whitespace-nowrap">${dateStr}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              ${!item.trashed ? `
+                <button onclick="toggleStar('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 ${item.starred ? 'text-amber-400' : 'text-slate-400'}" title="Star">
+                  <svg class="w-4 h-4" fill="${item.starred ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                </button>
+              ` : ''}
+              ${renderItemMenuButtons(item)}
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderItemMenuButtons(item) {
+      if (item.trashed) {
+        return `
+          <button onclick="restoreItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500 hover:text-white text-xs font-semibold transition" title="Restore">Restore</button>
+          <button onclick="deleteForever('${item.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white text-xs font-semibold transition" title="Delete Forever">Delete</button>
+        `;
+      }
+
+      return `
+        <button onclick="openShareModal('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-emerald-500 transition" title="Share Link">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+        </button>
+        <button onclick="openRenameModal('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-indigo-500 transition" title="Rename">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        </button>
+        ${!item.isFolder ? `
+          <button onclick="openMoveModal('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-cyan-500 transition" title="Move to Folder">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+          </button>
+          <button onclick="toggleVaultStatus('${item.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-amber-500 transition" title="${item.inVault ? 'Remove from Vault' : 'Move to Private Vault'}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          </button>
+        ` : ''}
+        <button onclick="moveToTrash('${item.id}')" class="p-1.5 rounded-lg hover:bg-rose-500/15 text-slate-400 hover:text-rose-500 transition" title="Move to Trash">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      `;
+    }
+
+    // ==================== FILE UPLOAD & DRAG-AND-DROP ====================
+    function triggerFileUpload() {
+      document.getElementById('new-dropdown').classList.add('hidden');
+      document.getElementById('hidden-file-input').click();
+    }
+
+    function triggerFolderUpload() {
+      document.getElementById('new-dropdown').classList.add('hidden');
+      document.getElementById('hidden-folder-input').click();
+    }
+
+    async function handleNativeFileSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (files.length) await processFileUploads(files);
+      e.target.value = '';
+    }
+
+    async function handleNativeFolderSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      // Create top folder from webkitRelativePath
+      const firstPath = files[0].webkitRelativePath || '';
+      const rootFolderName = firstPath.split('/')[0] || 'Uploaded Folder';
+      const newFolderId = 'folder_' + Date.now();
+
+      await dbPutItem({
+        id: newFolderId,
+        userId: currentUser.id,
+        name: rootFolderName,
+        isFolder: true,
+        parentId: currentSection === 'drive' ? currentFolderId : null,
+        size: 0,
+        category: 'folder',
+        mimeType: 'folder',
+        starred: false,
+        trashed: false,
+        inVault: currentSection === 'vault' && isVaultUnlocked,
+        createdAt: Date.now(),
+        sha256: await computeFakeSha(rootFolderName)
+      });
+
+      await processFileUploads(files, newFolderId);
+      e.target.value = '';
+    }
+
+    async function processFileUploads(files, overrideParentId = undefined) {
+      const panel = document.getElementById('upload-progress-panel');
+      const bar = document.getElementById('upload-progress-bar');
+      const pctText = document.getElementById('upload-percent-text');
+      const statusText = document.getElementById('upload-status-text');
+
+      panel.classList.remove('hidden');
+      const targetParent = overrideParentId !== undefined
+        ? overrideParentId
+        : (currentSection === 'drive' ? currentFolderId : null);
+      const targetInVault = currentSection === 'vault' && isVaultUnlocked;
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        const pct = Math.round(((i) / files.length) * 100);
+        bar.style.width = `${pct}%`;
+        pctText.textContent = `${pct}%`;
+        statusText.textContent = `Uploading (${i + 1}/${files.length}): ${f.name}`;
+
+        const category = detectCategory(f.name, f.type);
+        const sha256 = await computeRealOrSimSha(f, f.name);
+
+        await dbPutItem({
+          id: 'file_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          userId: currentUser.id,
+          name: f.name,
+          isFolder: false,
+          parentId: targetParent,
+          size: f.size,
+          blob: f,
+          isSimulated: false,
+          category,
+          mimeType: f.type || 'application/octet-stream',
+          starred: false,
+          trashed: false,
+          inVault: targetInVault,
+          shareLink: null,
+          createdAt: Date.now(),
+          sha256
+        });
+      }
+
+      bar.style.width = '100%';
+      pctText.textContent = '100%';
+      statusText.textContent = `Completed ${files.length} file(s)!`;
+
+      setTimeout(() => panel.classList.add('hidden'), 1200);
+      showToast(`Uploaded ${files.length} file(s) to MoreStor.`, 'success');
+      await refreshDrive();
+    }
+
+    function setupDragAndDrop() {
+      let dragCounter = 0;
+      const overlay = document.getElementById('drop-overlay');
+
+      window.addEventListener('dragenter', (e) => {
+        if (!currentUser) return;
+        e.preventDefault();
+        dragCounter++;
+        overlay.classList.remove('hidden');
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        if (!currentUser) return;
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          overlay.classList.add('hidden');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => {
+        if (!currentUser) return;
+        e.preventDefault();
+      });
+
+      window.addEventListener('drop', async (e) => {
+        if (!currentUser) return;
+        e.preventDefault();
+        dragCounter = 0;
+        overlay.classList.add('hidden');
+
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length > 0) {
+          await processFileUploads(files);
+        }
+      });
+    }
+
+    // ==================== 64TB SCALE SIMULATOR ====================
+    function openSimulateModal() {
+      document.getElementById('new-dropdown').classList.add('hidden');
+      document.getElementById('profile-dropdown').classList.add('hidden');
+      document.getElementById('simulate-modal').classList.remove('hidden');
+    }
+
+    async function submitCustomSimulation(e) {
+      e.preventDefault();
+      const name = document.getElementById('sim-name').value.trim();
+      const amount = parseFloat(document.getElementById('sim-amount').value);
+      const unit = document.getElementById('sim-unit').value;
+      const bytes = unit === 'TB' ? amount * Math.pow(1024, 4) : amount * Math.pow(1024, 3);
+      const category = detectCategory(name, '');
+      await runSimulation(name, bytes, category);
+    }
+
+    async function runSimulation(name, bytes, category) {
+      // Check quota remaining
+      const activeUsed = allItems.filter(i => !i.isFolder && !i.trashed).reduce((acc, i) => acc + (i.size || 0), 0);
+      if (activeUsed + bytes > TOTAL_QUOTA_BYTES) {
+        showToast('Exceeds 64.00 TB account storage limit!', 'error');
+        return;
+      }
+
+      closeModal('simulate-modal');
+      await dbPutItem({
+        id: 'sim_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        userId: currentUser.id,
+        name,
+        isFolder: false,
+        parentId: currentSection === 'drive' ? currentFolderId : null,
+        size: Math.round(bytes),
+        blob: null,
+        isSimulated: true,
+        category: category || 'other',
+        mimeType: 'application/x-morestor-simulated',
+        starred: false,
+        trashed: false,
+        inVault: currentSection === 'vault' && isVaultUnlocked,
+        shareLink: null,
+        createdAt: Date.now(),
+        sha256: await computeFakeSha(name + bytes)
+      });
+
+      showToast(`Simulated +${formatBytes(bytes)} asset added to 64TB drive!`, 'success');
+      await refreshDrive();
+    }
+
+    // ==================== FILE OPERATIONS ====================
+    function openNewFolderModal() {
+      document.getElementById('new-dropdown').classList.add('hidden');
+      folderModalMode = 'create';
+      targetItemId = null;
+      document.getElementById('folder-modal-title').textContent = 'Create New Folder';
+      document.getElementById('folder-modal-desc').textContent = 'Organize your 64TB workspace into nested directories.';
+      document.getElementById('folder-modal-submit').textContent = 'Create Folder';
+      document.getElementById('folder-name-input').value = '';
+      document.getElementById('folder-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('folder-name-input').focus(), 50);
+    }
+
+    function openRenameModal(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      folderModalMode = 'rename';
+      targetItemId = id;
+      document.getElementById('folder-modal-title').textContent = item.isFolder ? 'Rename Folder' : 'Rename File';
+      document.getElementById('folder-modal-desc').textContent = 'Enter a new name for this item.';
+      document.getElementById('folder-modal-submit').textContent = 'Save Name';
+      document.getElementById('folder-name-input').value = item.name;
+      document.getElementById('folder-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('folder-name-input').focus(), 50);
+    }
+
+    async function submitFolderModal(e) {
+      e.preventDefault();
+      const name = document.getElementById('folder-name-input').value.trim();
+      if (!name) return;
+
+      if (folderModalMode === 'create') {
+        await dbPutItem({
+          id: 'folder_' + Date.now(),
+          userId: currentUser.id,
+          name,
+          isFolder: true,
+          parentId: currentSection === 'drive' ? currentFolderId : null,
+          size: 0,
+          category: 'folder',
+          mimeType: 'folder',
+          starred: false,
+          trashed: false,
+          inVault: currentSection === 'vault' && isVaultUnlocked,
+          shareLink: null,
+          createdAt: Date.now(),
+          sha256: await computeFakeSha(name)
+        });
+        showToast(`Folder "${name}" created.`, 'success');
+      } else if (folderModalMode === 'rename' && targetItemId) {
+        const item = allItems.find(i => i.id === targetItemId);
+        if (item) {
+          item.name = name;
+          if (!item.isFolder) item.category = detectCategory(name, item.mimeType);
+          await dbPutItem(item);
+          showToast('Renamed successfully.', 'success');
+        }
+      }
+
+      closeModal('folder-modal');
+      await refreshDrive();
+    }
+
+    async function toggleStar(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      item.starred = !item.starred;
+      await dbPutItem(item);
+      await refreshDrive();
+    }
+
+    async function toggleVaultStatus(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      item.inVault = !item.inVault;
+      await dbPutItem(item);
+      showToast(item.inVault ? 'Moved to PIN-protected Private Vault.' : 'Restored from Vault to My Drive.', 'info');
+      await refreshDrive();
+    }
+
+    async function moveToTrash(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      item.trashed = true;
+      await dbPutItem(item);
+      showToast(`"${item.name}" moved to Trash.`, 'info');
+      await refreshDrive();
+    }
+
+    async function restoreItem(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      item.trashed = false;
+      await dbPutItem(item);
+      showToast(`"${item.name}" restored.`, 'success');
+      await refreshDrive();
+    }
+
+    async function deleteForever(id) {
+      await dbDeleteItem(id);
+      showToast('Permanently deleted and storage reclaimed.', 'info');
+      await refreshDrive();
+    }
+
+    async function emptyTrash() {
+      const trashed = allItems.filter(i => i.trashed);
+      for (const item of trashed) {
+        await dbDeleteItem(item.id);
+      }
+      showToast(`Emptied ${trashed.length} item(s) from Trash.`, 'success');
+      await refreshDrive();
+    }
+
+    // Move to Folder Modal
+    function openMoveModal(id) {
+      targetItemId = id;
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('move-item-label').textContent = `Moving: ${item.name}`;
+
+      const folders = allItems.filter(i => i.isFolder && !i.trashed && i.id !== id);
+      const list = document.getElementById('move-folder-list');
+      list.innerHTML = `
+        <button onclick="executeMove(null)" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-800 text-left text-xs font-semibold transition">
+          <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          <span>My Drive (Root Directory)</span>
+        </button>
+        ${folders.map(f => `
+          <button onclick="executeMove('${f.id}')" class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-800 text-left text-xs font-semibold transition">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+            <span class="truncate">${escapeHtml(f.name)}</span>
+          </button>
+        `).join('')}
+      `;
+      document.getElementById('move-modal').classList.remove('hidden');
+    }
+
+    async function executeMove(destFolderId) {
+      const item = allItems.find(i => i.id === targetItemId);
+      if (item) {
+        item.parentId = destFolderId;
+        item.inVault = false;
+        await dbPutItem(item);
+        showToast('File moved successfully.', 'success');
+      }
+      closeModal('move-modal');
+      await refreshDrive();
+    }
+
+    // ==================== SHARE LINK MODAL ====================
+    function openShareModal(id) {
+      targetItemId = id;
+      const item = allItems.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('share-file-label').textContent = `Sharing: ${item.name} (${item.isFolder ? 'Folder' : formatBytes(item.size)})`;
+      updateShareLinkPreview();
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    async function updateShareLinkPreview() {
+      const item = allItems.find(i => i.id === targetItemId);
+      if (!item) return;
+      const pass = document.getElementById('share-pass-toggle').checked;
+      const exp = document.getElementById('share-expiry-toggle').checked;
+      const slug = item.id.slice(-8);
+      const url = `https://morestor.cloud/s/${slug}?tier=64tb${pass ? '&lock=1' : ''}${exp ? '&exp=7d' : ''}`;
+      document.getElementById('share-url-input').value = url;
+
+      item.shareLink = url;
+      await dbPutItem(item);
+      updateSidebarCounts();
+      renderExplorer();
+    }
+
+    function copyShareUrl() {
+      const url = document.getElementById('share-url-input').value;
+      copyTextToClipboard(url);
+      showToast('Shareable link copied to clipboard!', 'success');
+    }
+
+    // ==================== VAULT PIN SECURITY ====================
+    function unlockVault(e) {
+      e.preventDefault();
+      const entered = document.getElementById('vault-pin-input').value.trim();
+      if (entered === currentUser.pin) {
+        isVaultUnlocked = true;
+        showToast('Private Vault unlocked.', 'success');
+        updateSidebarCounts();
+        renderExplorer();
+      } else {
+        showToast('Incorrect 4-digit Vault PIN.', 'error');
+      }
+    }
+
+    function lockVault() {
+      isVaultUnlocked = false;
+      showToast('Private Vault locked.', 'info');
+      updateSidebarCounts();
+      renderExplorer();
+    }
+
+    // ==================== UNIVERSAL FILE PREVIEW & DOWNLOAD ====================
+    async function openPreview(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item || item.isFolder) return;
+
+      document.getElementById('preview-title').textContent = item.name;
+      document.getElementById('preview-subtitle').textContent = `${formatBytes(item.size)} • ${item.mimeType}`;
+      document.getElementById('meta-size').textContent = `${formatBytes(item.size)} (${item.size.toLocaleString()} bytes)`;
+      document.getElementById('meta-type').textContent = `${item.category.toUpperCase()} (${item.mimeType})`;
+      document.getElementById('meta-date').textContent = new Date(item.createdAt).toLocaleString();
+      document.getElementById('meta-engine').textContent = item.isSimulated ? '64TB Virtual Block Pointer' : 'IndexedDB Binary Blob';
+      document.getElementById('meta-sha').textContent = item.sha256 || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
+      document.getElementById('preview-download-btn').onclick = () => downloadItem(item.id);
+
+      const stage = document.getElementById('preview-content-stage');
+      stage.innerHTML = '';
+
+      if (item.isSimulated || !item.blob) {
+        stage.innerHTML = `
+          <div class="text-center max-w-sm p-6">
+            <div class="w-16 h-16 rounded-2xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center mx-auto mb-3">
+              ${getCategoryIcon(item.category, 'w-8 h-8')}
+            </div>
+            <h4 class="font-bold text-base">64TB High-Capacity Virtual Asset</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              This ${formatBytes(item.size)} dataset is mounted in your 64.00 TB cloud allocation. Click Download to generate a local manifest stub.
+            </p>
+          </div>
+        `;
+      } else {
+        const url = URL.createObjectURL(item.blob);
+        if (item.category === 'image') {
+          stage.innerHTML = `<img src="${url}" alt="${escapeHtml(item.name)}" class="max-h-[60vh] max-w-full rounded-2xl shadow-lg object-contain" />`;
+        } else if (item.category === 'video') {
+          stage.innerHTML = `<video src="${url}" controls autoplay class="max-h-[60vh] w-full rounded-2xl shadow-lg bg-black"></video>`;
+        } else if (item.category === 'audio') {
+          stage.innerHTML = `
+            <div class="w-full max-w-md p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto mb-4">
+                ${getCategoryIcon('audio', 'w-7 h-7')}
+              </div>
+              <p class="font-semibold text-sm mb-4 truncate">${escapeHtml(item.name)}</p>
+              <audio src="${url}" controls class="w-full"></audio>
+            </div>
+          `;
+        } else if (item.mimeType === 'application/pdf') {
+          stage.innerHTML = `<iframe src="${url}" class="w-full h-[60vh] rounded-xl border-0"></iframe>`;
+        } else if (isTextLike(item.name, item.mimeType)) {
+          const text = await item.blob.text();
+          stage.innerHTML = `<pre class="w-full max-h-[60vh] overflow-auto p-4 rounded-2xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(text.slice(0, 25000))}</pre>`;
+        } else {
+          stage.innerHTML = `
+            <div class="text-center p-6">
+              <div class="w-16 h-16 rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3">
+                ${getCategoryIcon(item.category, 'w-8 h-8')}
+              </div>
+              <p class="font-bold text-sm">Binary File Ready</p>
+              <p class="text-xs text-slate-500 mt-1">Click Download above to save this ${formatBytes(item.size)} file to your device.</p>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function downloadItem(id) {
+      const item = allItems.find(i => i.id === id);
+      if (!item || item.isFolder) return;
+
+      let blobToDownload = item.blob;
+      let downloadName = item.name;
+
+      if (!blobToDownload || item.isSimulated) {
+        const stub = `MoreStor 64TB Cloud Storage Asset Receipt\nFile: ${item.name}\nVirtual Size: ${formatBytes(item.size)}\nSHA-256: ${item.sha256}\nAccount: ${currentUser.email}\n`;
+        blobToDownload = new Blob([stub], { type: 'text/plain' });
+        downloadName = `${item.name}.morestor-manifest.txt`;
+      }
+
+      const url = URL.createObjectURL(blobToDownload);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast(`Downloading "${downloadName}"`, 'success');
+    }
+
+    // ==================== ACCOUNT SETTINGS & OTP DELETION ====================
+    function openAccountSettings() {
+      document.getElementById('profile-dropdown').classList.add('hidden');
+      document.getElementById('settings-name').textContent = currentUser.name;
+      document.getElementById('settings-email').textContent = currentUser.email;
+      document.getElementById('settings-tier').textContent = currentUser.tier;
+      document.getElementById('delete-otp-confirm').classList.add('hidden');
+      document.getElementById('delete-otp-input').value = '';
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function handleChangePassword(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('new-account-pass').value;
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) {
+        users[idx].password = newPass;
+        currentUser.password = newPass;
+        saveUsers(users);
+        document.getElementById('new-account-pass').value = '';
+        showToast('Account password updated!', 'success');
+      }
+    }
+
+    function exportAccountBackup() {
+      const manifest = {
+        service: 'MoreStor 64TB Cloud Storage',
+        exportedAt: new Date().toISOString(),
+        account: {
+          name: currentUser.name,
+          email: currentUser.email,
+          tier: currentUser.tier,
+          quotaBytes: TOTAL_QUOTA_BYTES
+        },
+        items: allItems.map(({ blob, ...meta }) => meta)
+      };
+      const blob = new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MoreStor_64TB_Backup_${currentUser.email.split('@')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Account metadata backup downloaded!', 'success');
+    }
+
+    function requestDeleteAccountOtp() {
+      deleteAccountOtpCode = generateOtp();
+      showOtpBanner(deleteAccountOtpCode);
+      document.getElementById('delete-otp-confirm').classList.remove('hidden');
+      showToast('6-digit account deletion OTP generated.', 'info');
+    }
+
+    async function confirmDeleteAccount(e) {
+      e.preventDefault();
+      const entered = document.getElementById('delete-otp-input').value.trim();
+      if (entered !== deleteAccountOtpCode) {
+        showToast('Invalid 6-digit OTP code.', 'error');
+        return;
+      }
+
+      // Delete all IndexedDB items for user
+      for (const item of allItems) {
+        await dbDeleteItem(item.id);
+      }
+
+      // Remove user from localStorage
+      const remaining = getUsers().filter(u => u.id !== currentUser.id);
+      saveUsers(remaining);
+      hideOtpBanner();
+      closeModal('settings-modal');
+      signOut();
+      showToast('Account and all 64TB data permanently deleted.', 'info');
+    }
+
+    // ==================== FILTERING, SORTING & UI HELPERS ====================
+    function handleSearch(val) {
+      searchQuery = val.trim();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !searchQuery);
+      renderExplorer();
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      renderExplorer();
+    }
+
+    function setTypeFilter(type) {
+      currentTypeFilter = type;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === type;
+        btn.className = active
+          ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white transition shrink-0'
+          : 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 transition shrink-0';
+      });
+      renderExplorer();
+    }
+
+    function changeSort(sortVal) {
+      currentSort = sortVal;
+      renderExplorer();
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const gridBtn = document.getElementById('view-grid-btn');
+      const listBtn = document.getElementById('view-list-btn');
+      if (mode === 'grid') {
+        gridBtn.className = 'p-1.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        listBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition';
+      } else {
+        listBtn.className = 'p-1.5 rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm transition';
+        gridBtn.className = 'p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white transition';
+      }
+      renderExplorer();
+    }
+
+    function toggleNewMenu() {
+      document.getElementById('new-dropdown').classList.toggle('hidden');
+    }
+
+    function toggleProfileMenu() {
+      document.getElementById('profile-dropdown').classList.toggle('hidden');
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // Close dropdowns on outside click
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('#new-dropdown') && !e.target.closest('button[onclick="toggleNewMenu()"]')) {
+        document.getElementById('new-dropdown')?.classList.add('hidden');
+      }
+      if (!e.target.closest('#profile-dropdown') && !e.target.closest('button[onclick="toggleProfileMenu()"]')) {
+        document.getElementById('profile-dropdown')?.classList.add('hidden');
+      }
+    });
+
+    // ==================== UTILITIES & FORMATTERS ====================
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function detectCategory(filename, mime) {
+      const ext = (filename.split('.').pop() || '').toLowerCase();
+      if (mime.startsWith('video/') || ['mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v'].includes(ext)) return 'video';
+      if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'tiff', 'raw'].includes(ext)) return 'image';
+      if (mime.startsWith('audio/') || ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a'].includes(ext)) return 'audio';
+      if (mime.startsWith('text/') || mime === 'application/pdf' || ['pdf', 'doc', 'docx', 'txt', 'md', 'json', 'js', 'ts', 'py', 'html', 'css', 'csv', 'xlsx'].includes(ext)) return 'doc';
+      return 'other';
+    }
+
+    function isTextLike(filename, mime) {
+      const ext = (filename.split('.').pop() || '').toLowerCase();
+      return mime.startsWith('text/') || ['txt', 'md', 'json', 'js', 'ts', 'py', 'html', 'css', 'csv', 'xml', 'yml', 'yaml', 'log'].includes(ext);
+    }
+
+    function getCategoryBg(cat) {
+      const map = {
+        folder: 'bg-amber-500/15 text-amber-500',
+        video: 'bg-rose-500/15 text-rose-500',
+        image: 'bg-amber-400/15 text-amber-400',
+        doc: 'bg-indigo-500/15 text-indigo-500',
+        audio: 'bg-emerald-500/15 text-emerald-500',
+        other: 'bg-cyan-500/15 text-cyan-500'
+      };
+      return map[cat] || map.other;
+    }
+
+    function getCategoryIcon(cat, cls = 'w-6 h-6') {
+      if (cat === 'folder') {
+        return `<svg class="${cls}" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
+      }
+      if (cat === 'video') {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`;
+      }
+      if (cat === 'image') {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`;
+      }
+      if (cat === 'audio') {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>`;
+      }
+      if (cat === 'doc') {
+        return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`;
+      }
+      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>`;
+    }
+
+    async function computeRealOrSimSha(file, fallbackStr) {
+      try {
+        if (crypto?.subtle && file && file.size < 25 * 1024 * 1024) {
+          const buf = await file.arrayBuffer();
+          const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+          return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch {}
+      return computeFakeSha(fallbackStr + (file?.size || ''));
+    }
+
+    async function computeFakeSha(seed) {
+      if (crypto?.subtle) {
+        const enc = new TextEncoder().encode(seed + '_' + Date.now());
+        const hashBuf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-400/40',
+        error: 'bg-rose-600 text-white border-rose-400/40',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold flex items-center justify-between gap-3 animate-fade-up ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
