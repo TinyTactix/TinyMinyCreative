@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quicktasks — Standalone Task & Productivity Suite</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES (Zero External Dependencies)
+       ========================================================================= */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+      --brand: #4f46e5;
+      --brand-hover: #4338ca;
+      --brand-soft: rgba(79, 70, 229, 0.12);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.14);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-xl: 0 20px 35px -10px rgba(15, 23, 42, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+    }
+
+    html.dark {
+      --bg-app: #090d16;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-hover: #334155;
+      --border: #1f2937;
+      --border-strong: #374151;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --brand: #6366f1;
+      --brand-hover: #818cf8;
+      --brand-soft: rgba(99, 102, 241, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+      --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    input, select, textarea {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.85rem;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .w-full { width: 100%; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.6rem 1rem; border-radius: var(--radius-md);
+      font-size: 0.85rem; font-weight: 600; transition: all 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28); }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .btn-emerald:hover { filter: brightness(1.06); }
+    .btn-danger { background: var(--rose); color: #fff; }
+    .btn-danger:hover { filter: brightness(1.08); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border-strong); }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .btn-soft { background: var(--brand-soft); color: var(--brand); }
+    .btn-soft:hover { filter: brightness(1.08); }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.78rem; border-radius: var(--radius-sm); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-muted); transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg-subtle); color: var(--text-main); }
+
+    /* =========================================================================
+       AUTH SCREEN & OTP GATE
+       ========================================================================= */
+    .auth-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 1.25rem;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.15), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.12), transparent 45%),
+                  var(--bg-app);
+    }
+    .auth-card {
+      width: 100%; max-width: 980px; display: grid; grid-template-columns: 1.05fr 1fr;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); overflow: hidden;
+    }
+    @media (max-width: 820px) { .auth-card { grid-template-columns: 1fr; } }
+
+    .auth-hero {
+      padding: 2.5rem;
+      background: linear-gradient(145deg, #4338ca 0%, #4f46e5 50%, #6d28d9 100%);
+      color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .auth-hero h1 { font-size: 2rem; font-weight: 800; line-height: 1.2; margin: 1.25rem 0 0.75rem; }
+    .auth-hero p { font-size: 0.9rem; color: rgba(255, 255, 255, 0.85); }
+    .hero-features { margin-top: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+    .hero-feat { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.85rem; }
+    .hero-feat-icon {
+      width: 32px; height: 32px; border-radius: 10px; background: rgba(255, 255, 255, 0.16);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .auth-panel { padding: 2.25rem; display: flex; flex-direction: column; justify-content: center; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--bg-subtle); padding: 4px; border-radius: var(--radius-md); margin: 1.25rem 0;
+    }
+    .auth-tab {
+      padding: 0.5rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600;
+      color: var(--text-muted); transition: all 0.15s;
+    }
+    .auth-tab.active { background: var(--bg-surface); color: var(--text-main); box-shadow: var(--shadow-sm); }
+
+    .form-group { margin-bottom: 0.9rem; }
+    .form-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.35rem; }
+    .pw-wrapper { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 0.75rem; font-weight: 600; padding: 2px 6px;
+    }
+
+    /* Password Strength Meter */
+    .pw-rules { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; font-size: 0.72rem; }
+    .pw-rule { color: var(--text-faint); display: inline-flex; align-items: center; gap: 3px; }
+    .pw-rule.valid { color: var(--emerald); font-weight: 600; }
+
+    /* Account Tier Selector */
+    .tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .tier-option {
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius-md);
+      padding: 0.65rem; text-align: left; transition: all 0.15s;
+    }
+    .tier-option.selected { border-color: var(--brand); background: var(--brand-soft); }
+    .tier-title { font-size: 0.82rem; font-weight: 700; display: block; }
+    .tier-desc { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* OTP Box & Simulated Inbox */
+    .otp-banner {
+      background: var(--emerald-soft); border: 1px dashed var(--emerald);
+      border-radius: var(--radius-md); padding: 0.75rem; margin-bottom: 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .otp-code-display { font-family: monospace; font-size: 1.15rem; font-weight: 800; letter-spacing: 3px; color: var(--emerald); }
+    .otp-inputs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin: 1rem 0; }
+    .otp-digit {
+      width: 100%; height: 48px; text-align: center; font-size: 1.25rem; font-weight: 800;
+      font-family: monospace; padding: 0;
+    }
+
+    /* =========================================================================
+       APP SHELL LAYOUT
+       ========================================================================= */
+    .app-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 268px; background: var(--bg-surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: sticky; top: 0; height: 100vh; flex-shrink: 0; z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    @media (max-width: 960px) {
+      .sidebar { position: fixed; left: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-xl); }
+    }
+    .sidebar-scroll { padding: 1.25rem; overflow-y: auto; flex: 1; }
+    .nav-section-title {
+      font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-faint); margin: 1.25rem 0 0.5rem 0.6rem;
+    }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 0.75rem; border-radius: var(--radius-md); font-size: 0.85rem;
+      font-weight: 500; color: var(--text-muted); margin-bottom: 2px; transition: all 0.15s;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--text-main); }
+    .nav-item.active { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+    .nav-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: var(--bg-subtle); color: var(--text-muted);
+    }
+    .nav-item.active .nav-badge { background: var(--brand); color: #fff; }
+
+    .project-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+    .sidebar-footer {
+      padding: 0.9rem 1.1rem; border-top: 1px solid var(--border);
+      background: var(--bg-subtle); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .avatar-circle {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), var(--violet));
+      color: #fff; font-weight: 800; font-size: 0.82rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Main Content & Topbar */
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .search-box { position: relative; flex: 1; max-width: 440px; }
+    .search-box input { width: 100%; padding-left: 2.2rem; padding-right: 3.2rem; background: var(--bg-subtle); border-color: transparent; }
+    .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-faint); pointer-events: none; }
+    .kbd-hint {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      font-size: 0.68rem; font-family: monospace; padding: 2px 6px; border-radius: 5px;
+      background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-muted);
+    }
+
+    .pomo-pill {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.42rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rose); }
+    .pulse-dot.running { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.3); } }
+
+    .workspace-container { padding: 1.5rem; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1; }
+
+    /* Quick Add Bar */
+    .quick-add-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 0.65rem; box-shadow: var(--shadow-sm);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;
+    }
+    .quick-add-card input[type="text"] { flex: 1; min-width: 200px; border: none; background: transparent; box-shadow: none; }
+
+    /* Task Cards (List View) */
+    .task-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem 1.15rem; margin-bottom: 0.75rem;
+      box-shadow: var(--shadow-sm); transition: border-color 0.15s, transform 0.15s;
+    }
+    .task-card:hover { border-color: var(--border-strong); }
+    .task-card.completed { opacity: 0.72; }
+    .check-box {
+      width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border-strong);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      margin-top: 2px; transition: all 0.15s;
+    }
+    .check-box.checked { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      text-transform: capitalize;
+    }
+    .prio-urgent { background: var(--rose-soft); color: var(--rose); }
+    .prio-high { background: var(--amber-soft); color: var(--amber); }
+    .prio-medium { background: var(--brand-soft); color: var(--brand); }
+    .prio-low { background: var(--bg-subtle); color: var(--text-muted); }
+
+    .progress-track { width: 100%; height: 6px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Kanban Board */
+    .kanban-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; align-items: start; }
+    @media (max-width: 1100px) { .kanban-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .kanban-grid { grid-template-columns: 1fr; } }
+    .kanban-col {
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 0.85rem; min-height: 460px;
+    }
+    .kanban-col.drag-over { border-color: var(--brand); background: var(--brand-soft); }
+    .kanban-item {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.85rem; margin-bottom: 0.65rem;
+      box-shadow: var(--shadow-sm); cursor: grab;
+    }
+
+    /* Calendar Grid */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day-header { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); padding: 0.4rem 0; }
+    .cal-cell {
+      min-height: 94px; background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.45rem; display: flex; flex-direction: column; gap: 3px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .cal-cell:hover { border-color: var(--brand); }
+    .cal-cell.today { border-color: var(--brand); background: var(--brand-soft); }
+    .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-task-chip {
+      font-size: 0.68rem; font-weight: 600; padding: 2px 5px; border-radius: 4px;
+      background: var(--brand-soft); color: var(--brand); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* Habits & Analytics */
+    .cards-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1rem; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.15rem;
+    }
+    .stat-val { font-size: 1.85rem; font-weight: 800; margin: 0.35rem 0; }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 60;
+    }
+    .modal-box {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); width: 100%; max-width: 560px; max-height: 90vh;
+      overflow-y: auto; box-shadow: var(--shadow-xl); padding: 1.5rem;
+    }
+    .toast-stack {
+      position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 100;
+      display: flex; flex-direction: column; gap: 0.5rem; max-width: 340px;
+    }
+    .toast {
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--brand); border-radius: var(--radius-md);
+      padding: 0.75rem 1rem; font-size: 0.82rem; font-weight: 600;
+      box-shadow: var(--shadow-lg, 0 10px 25px rgba(0,0,0,0.25));
+      animation: slideIn 0.2s ease;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .mobile-only { display: none; }
+    @media (max-width: 960px) { .mobile-only { display: inline-flex; } }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Stack -->
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <!-- =========================================================================
+       1. UPFRONT ACCOUNT GATE (LOGIN / SIGNUP / 6-DIGIT OTP VERIFICATION)
+       ========================================================================= -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <!-- Left Value Prop -->
+      <div class="auth-hero">
+        <div>
+          <div class="flex items-center gap-2">
+            <div class="hero-feat-icon" style="background: rgba(255,255,255,0.24);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <strong style="font-size: 1.25rem; letter-spacing: -0.02em;">Quicktasks</strong>
+            <span style="font-size: 0.68rem; font-weight: 700; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px;">STANDALONE PRO</span>
+          </div>
+          <h1>Master your tasks, habits &amp; deep focus in one place.</h1>
+          <p>100% self-contained workspace with local account security, 6-digit OTP verification, smart task breakdowns, Kanban boards, and Pomodoro focus tracking.</p>
+
+          <div class="hero-features">
+            <div class="hero-feat">
+              <div class="hero-feat-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div><strong>OTP-Verified Local Accounts</strong><br/><span style="opacity:0.8; font-size:0.78rem;">Personal &amp; Business tiers stored safely in your browser.</span></div>
+            </div>
+            <div class="hero-feat">
+              <div class="hero-feat-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </div>
+              <div><strong>5 Integrated Productivity Views</strong><br/><span style="opacity:0.8; font-size:0.78rem;">Smart List, Drag-and-Drop Kanban, Calendar, Habits &amp; Analytics.</span></div>
+            </div>
+            <div class="hero-feat">
+              <div class="hero-feat-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div><strong>Smart Breakdown &amp; Focus Timer</strong><br/><span style="opacity:0.8; font-size:0.78rem;">Instant action checklists and built-in Pomodoro sessions.</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size: 0.75rem; opacity: 0.75; margin-top: 1.5rem;">
+          Works 100% offline &amp; via local file:// • Zero server setup required
+        </div>
+      </div>
+
+      <!-- Right Auth Forms -->
+      <div class="auth-panel">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="auth-title" style="font-size: 1.4rem; font-weight: 800;">Sign in to Quicktasks</h2>
+            <p id="auth-subtitle" style="font-size: 0.82rem; color: var(--text-muted);">Enter your account credentials or use 1-click Demo</p>
+          </div>
+          <button type="button" onclick="toggleTheme()" class="icon-btn" title="Toggle Dark/Light Theme">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+          </button>
+        </div>
+
+        <!-- Auth Mode Switcher -->
+        <div id="auth-mode-tabs" class="auth-tabs">
+          <button type="button" id="tab-btn-login" class="auth-tab active" onclick="setAuthTab('login')">Sign In</button>
+          <button type="button" id="tab-btn-register" class="auth-tab" onclick="setAuthTab('register')">Create Account</button>
+        </div>
+
+        <div id="auth-alert" class="hidden" style="background: var(--rose-soft); color: var(--rose); padding: 0.6rem 0.85rem; border-radius: var(--radius-md); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.9rem;"></div>
+
+        <!-- STEP 1A: LOGIN FORM -->
+        <form id="login-form" onsubmit="handleLoginSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Email or Username</label>
+            <input type="text" id="login-identifier" class="w-full" required placeholder="alex@quicktasks.app" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pw-wrapper">
+              <input type="password" id="login-password" class="w-full" required placeholder="Enter your password" />
+              <button type="button" class="pw-toggle" onclick="togglePwVisibility('login-password', this)">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" style="margin-top: 0.4rem;">
+            Sign In to Workspace
+          </button>
+
+          <div style="text-align: center; margin: 0.85rem 0; font-size: 0.75rem; color: var(--text-faint);">— OR —</div>
+
+          <button type="button" onclick="loginWithDemoAccount()" class="btn btn-emerald w-full">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Quick Demo Account Login (Instant Access)
+          </button>
+        </form>
+
+        <!-- STEP 1B: REGISTRATION FORM -->
+        <form id="register-form" class="hidden" onsubmit="handleRegisterStep1(event)">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="reg-name" class="w-full" required placeholder="Alex Morgan" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email or Username</label>
+            <input type="text" id="reg-email" class="w-full" required placeholder="alex@company.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Workspace Tier</label>
+            <div class="tier-grid">
+              <button type="button" id="tier-personal" class="tier-option selected" onclick="selectRegTier('Personal')">
+                <span class="tier-title">Personal</span>
+                <span class="tier-desc">Tasks, habits &amp; focus</span>
+              </button>
+              <button type="button" id="tier-business" class="tier-option" onclick="selectRegTier('Business')">
+                <span class="tier-title">Business / Team</span>
+                <span class="tier-desc">Sprints, KPIs &amp; workflows</span>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Create Strong Password</label>
+            <div class="pw-wrapper">
+              <input type="password" id="reg-password" class="w-full" required placeholder="Min 8 chars, upper, lower &amp; number" oninput="evaluatePasswordStrength(this.value)" />
+              <button type="button" class="pw-toggle" onclick="togglePwVisibility('reg-password', this)">Show</button>
+            </div>
+            <div class="pw-rules">
+              <span id="rule-len" class="pw-rule">• 8+ chars</span>
+              <span id="rule-upper" class="pw-rule">• Uppercase</span>
+              <span id="rule-lower" class="pw-rule">• Lowercase</span>
+              <span id="rule-num" class="pw-rule">• Number</span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">
+            Continue to 6-Digit OTP Verification →
+          </button>
+        </form>
+
+        <!-- STEP 2: 6-DIGIT OTP VERIFICATION PANEL -->
+        <div id="otp-verify-panel" class="hidden">
+          <div class="otp-banner">
+            <div>
+              <div style="font-size: 0.72rem; font-weight: 700; color: var(--emerald);">SIMULATED SECURE INBOX</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Verification code: <span id="sim-otp-display" class="otp-code-display">000000</span></div>
+            </div>
+            <button type="button" onclick="autoFillRegOTP()" class="btn btn-emerald btn-sm">Auto-Fill OTP</button>
+          </div>
+
+          <p style="font-size: 0.82rem; color: var(--text-muted);">Enter the 6-digit security code to verify and activate <strong id="otp-target-email"></strong>:</p>
+
+          <div class="otp-inputs" id="reg-otp-boxes">
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" oninput="handleOtpInput(this, 0)" onkeydown="handleOtpKeydown(event, 0)" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" oninput="handleOtpInput(this, 1)" onkeydown="handleOtpKeydown(event, 1)" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" oninput="handleOtpInput(this, 2)" onkeydown="handleOtpKeydown(event, 2)" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" oninput="handleOtpInput(this, 3)" onkeydown="handleOtpKeydown(event, 3)" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" oninput="handleOtpInput(this, 4)" onkeydown="handleOtpKeydown(event, 4)" />
+            <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" oninput="handleOtpInput(this, 5)" onkeydown="handleOtpKeydown(event, 5)" />
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelOtpStep()" class="btn btn-ghost" style="flex: 1;">← Back</button>
+            <button type="button" onclick="verifyAndCreateAccount()" class="btn btn-primary" style="flex: 2;">Verify &amp; Launch Workspace</button>
+          </div>
+          <div style="text-align: center; margin-top: 0.75rem;">
+            <button type="button" onclick="regenerateRegOTP()" style="font-size: 0.78rem; color: var(--brand); font-weight: 600;">Resend New 6-Digit Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. MAIN QUICKTASKS WORKSPACE SHELL
+       ========================================================================= -->
+  <div id="app-shell" class="app-layout hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-scroll">
+        <div class="flex items-center justify-between" style="margin-bottom: 1.15rem;">
+          <div class="flex items-center gap-2">
+            <div class="avatar-circle" style="width: 32px; height: 32px; border-radius: 9px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div>
+              <strong style="font-size: 1.05rem; display: block; line-height: 1.1;">Quicktasks</strong>
+              <span id="sidebar-tier-badge" style="font-size: 0.65rem; font-weight: 700; color: var(--brand); text-transform: uppercase;">Personal</span>
+            </div>
+          </div>
+          <button class="icon-btn mobile-only" onclick="toggleSidebar()">✕</button>
+        </div>
+
+        <button onclick="openTaskModal()" class="btn btn-primary w-full" style="margin-bottom: 0.5rem;">
+          + New Task
+        </button>
+        <button onclick="openBreakdownModal()" class="btn btn-soft w-full btn-sm">
+          ✨ Smart Task Breakdown
+        </button>
+
+        <div class="nav-section-title">Workspace Views</div>
+        <button class="nav-item active" data-view="list" onclick="switchView('list')">
+          <span>📋 My Tasks</span>
+          <span id="nav-count-tasks" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="kanban" onclick="switchView('kanban')">
+          <span>🗂️ Kanban Board</span>
+        </button>
+        <button class="nav-item" data-view="calendar" onclick="switchView('calendar')">
+          <span>📅 Calendar &amp; Timeline</span>
+        </button>
+        <button class="nav-item" data-view="habits" onclick="switchView('habits')">
+          <span>🔥 Daily Habits &amp; Streaks</span>
+          <span id="nav-streak-badge" class="nav-badge">0d</span>
+        </button>
+        <button class="nav-item" data-view="analytics" onclick="switchView('analytics')">
+          <span>📊 Productivity Insights</span>
+        </button>
+
+        <div class="flex items-center justify-between" style="margin: 1.25rem 0 0.5rem 0.6rem;">
+          <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint);">Project Spaces</span>
+          <button onclick="openProjectModal()" style="font-size: 0.85rem; font-weight: 700; color: var(--brand); padding: 0 6px;" title="Add Project">+</button>
+        </div>
+        <div id="sidebar-projects"></div>
+      </div>
+
+      <!-- Account Profile Footer -->
+      <div class="sidebar-footer">
+        <div class="flex items-center gap-2" style="min-width: 0; cursor: pointer;" onclick="openAccountModal()">
+          <div id="user-avatar" class="avatar-circle">QT</div>
+          <div style="min-width: 0;">
+            <div id="user-name-label" class="truncate" style="font-size: 0.82rem; font-weight: 700;">User</div>
+            <div id="user-email-label" class="truncate" style="font-size: 0.7rem; color: var(--text-muted);">Account &amp; Security</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="openAccountModal()" class="icon-btn" title="Account & Security Settings">⚙️</button>
+          <button onclick="logoutUser()" class="icon-btn" title="Sign Out">🚪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="flex items-center gap-2" style="flex: 1;">
+          <button class="icon-btn mobile-only" onclick="toggleSidebar()">☰</button>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Search tasks, tags, projects..." oninput="renderActiveView()" />
+            <button type="button" class="kbd-hint" onclick="openCommandModal()">Ctrl+K</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openPomodoroModal()" class="pomo-pill" title="Open Pomodoro Focus Timer">
+            <span id="pomo-dot" class="pulse-dot"></span>
+            <span>⏱️ <span id="topbar-pomo-time">25:00</span></span>
+          </button>
+          <button onclick="exportWorkspaceJSON()" class="btn btn-ghost btn-sm" title="Export JSON Backup">Export</button>
+          <button onclick="toggleTheme()" class="icon-btn" title="Toggle Theme">🌓</button>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="workspace-container">
+        <div class="flex items-center justify-between" style="flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="page-heading" style="font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em;">My Tasks</h1>
+              <span id="active-project-badge" class="badge prio-medium hidden"></span>
+            </div>
+            <p id="page-subheading" style="font-size: 0.84rem; color: var(--text-muted);">Organize, prioritize, and execute your highest-impact work.</p>
+          </div>
+
+          <!-- Filters & Sort (Visible on List & Kanban) -->
+          <div id="filter-bar" class="flex items-center gap-2" style="flex-wrap: wrap;">
+            <select id="filter-status" onchange="renderActiveView()">
+              <option value="all">Status: All</option>
+              <option value="active">Active Only</option>
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="review">In Review</option>
+              <option value="done">Completed</option>
+            </select>
+            <select id="filter-priority" onchange="renderActiveView()">
+              <option value="all">Priority: All</option>
+              <option value="urgent">Urgent</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="filter-due" onchange="renderActiveView()">
+              <option value="all">Due: Any Time</option>
+              <option value="today">Due Today</option>
+              <option value="overdue">Overdue</option>
+            </select>
+            <select id="sort-tasks" onchange="renderActiveView()">
+              <option value="dueDate">Sort: Due Date</option>
+              <option value="priority">Sort: Priority</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Inline Quick-Add Bar -->
+        <div id="quick-add-bar" class="quick-add-card">
+          <span style="color: var(--brand); font-weight: 800; padding-left: 0.4rem;">+</span>
+          <input type="text" id="quick-title" placeholder="Quick add a task... (Press Enter to save)" onkeydown="if(event.key==='Enter') handleQuickAdd()" />
+          <select id="quick-project"></select>
+          <select id="quick-priority">
+            <option value="medium">Medium</option>
+            <option value="urgent">Urgent</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+          <input type="date" id="quick-date" />
+          <button onclick="handleQuickAdd()" class="btn btn-primary btn-sm">Add Task</button>
+        </div>
+
+        <!-- VIEW 1: SMART LIST VIEW -->
+        <section id="view-list"></section>
+
+        <!-- VIEW 2: KANBAN BOARD -->
+        <section id="view-kanban" class="hidden">
+          <div class="kanban-grid">
+            <div class="kanban-col" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropTask(event, 'todo')">
+              <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+                <strong style="font-size: 0.85rem;">To Do</strong>
+                <span id="kb-count-todo" class="nav-badge">0</span>
+              </div>
+              <div id="kb-list-todo"></div>
+            </div>
+            <div class="kanban-col" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropTask(event, 'in-progress')">
+              <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+                <strong style="font-size: 0.85rem; color: var(--brand);">In Progress</strong>
+                <span id="kb-count-in-progress" class="nav-badge">0</span>
+              </div>
+              <div id="kb-list-in-progress"></div>
+            </div>
+            <div class="kanban-col" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropTask(event, 'review')">
+              <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+                <strong style="font-size: 0.85rem; color: var(--amber);">In Review</strong>
+                <span id="kb-count-review" class="nav-badge">0</span>
+              </div>
+              <div id="kb-list-review"></div>
+            </div>
+            <div class="kanban-col" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="dropTask(event, 'done')">
+              <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+                <strong style="font-size: 0.85rem; color: var(--emerald);">Done</strong>
+                <span id="kb-count-done" class="nav-badge">0</span>
+              </div>
+              <div id="kb-list-done"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CALENDAR & TIMELINE -->
+        <section id="view-calendar" class="hidden">
+          <div style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem;">
+            <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
+              <div class="flex items-center gap-2">
+                <strong id="cal-month-title" style="font-size: 1.1rem;">Month Year</strong>
+                <button onclick="shiftCalendarMonth(0)" class="btn btn-ghost btn-sm">Today</button>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="shiftCalendarMonth(-1)" class="btn btn-ghost btn-sm">← Prev</button>
+                <button onclick="shiftCalendarMonth(1)" class="btn btn-ghost btn-sm">Next →</button>
+              </div>
+            </div>
+            <div class="cal-grid" style="margin-bottom: 4px;">
+              <div class="cal-day-header">Sun</div><div class="cal-day-header">Mon</div><div class="cal-day-header">Tue</div>
+              <div class="cal-day-header">Wed</div><div class="cal-day-header">Thu</div><div class="cal-day-header">Fri</div><div class="cal-day-header">Sat</div>
+            </div>
+            <div id="cal-days-grid" class="cal-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: DAILY HABITS & STREAKS -->
+        <section id="view-habits" class="hidden">
+          <div class="quick-add-card" style="margin-bottom: 1.25rem;">
+            <span style="font-size: 1.1rem; padding-left: 0.35rem;">🔥</span>
+            <input type="text" id="new-habit-title" placeholder="Add a daily habit (e.g., Read 20 pages, Deep work 90m)..." onkeydown="if(event.key==='Enter') addHabit()" />
+            <button onclick="addHabit()" class="btn btn-primary btn-sm">+ Add Habit</button>
+          </div>
+          <div id="habits-grid" class="cards-grid-3"></div>
+        </section>
+
+        <!-- VIEW 5: PRODUCTIVITY ANALYTICS -->
+        <section id="view-analytics" class="hidden">
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Completion Rate</div>
+              <div id="stat-rate" class="stat-val" style="color: var(--emerald);">0%</div>
+              <div class="progress-track"><div id="stat-rate-bar" class="progress-fill" style="background: var(--emerald); width: 0%;"></div></div>
+            </div>
+            <div class="stat-card">
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Focus Time Logged</div>
+              <div id="stat-focus-mins" class="stat-val" style="color: var(--rose);">0m</div>
+              <div id="stat-focus-sessions" style="font-size: 0.78rem; color: var(--text-muted);">0 Pomodoro sessions</div>
+            </div>
+            <div class="stat-card">
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Pending High/Urgent</div>
+              <div id="stat-urgent" class="stat-val" style="color: var(--amber);">0</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Priority items open</div>
+            </div>
+            <div class="stat-card">
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Top Habit Streak</div>
+              <div id="stat-streak" class="stat-val" style="color: var(--brand);">0d</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Consecutive days</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+            <div class="stat-card">
+              <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem;">Tasks by Project Space</h3>
+              <div id="chart-projects"></div>
+            </div>
+            <div class="stat-card">
+              <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem;">Workload by Priority</h3>
+              <div id="chart-priorities"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CREATE / EDIT TASK (WITH SMART SUBTASK GENERATOR)
+       ========================================================================= -->
+  <div id="task-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeTaskModal()">
+    <div class="modal-box">
+      <div class="flex items-center justify-between" style="margin-bottom: 1.15rem;">
+        <h3 id="task-modal-heading" style="font-size: 1.15rem; font-weight: 800;">Create New Task</h3>
+        <button onclick="closeTaskModal()" class="icon-btn">✕</button>
+      </div>
+
+      <form onsubmit="saveTaskModal(event)">
+        <input type="hidden" id="edit-task-id" />
+        <div class="form-group">
+          <div class="flex items-center justify-between" style="margin-bottom: 0.35rem;">
+            <label class="form-label" style="margin: 0;">Task Title *</label>
+            <button type="button" onclick="generateSubtasksForModal()" class="btn btn-soft btn-sm">✨ Smart Subtask Breakdown</button>
+          </div>
+          <input type="text" id="m-title" class="w-full" required placeholder="e.g., Launch Q4 Marketing Campaign" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description &amp; Notes</label>
+          <textarea id="m-desc" class="w-full" rows="2" placeholder="Add context, links, or deliverables..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label class="form-label">Project Space</label>
+            <select id="m-project" class="w-full"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select id="m-priority" class="w-full">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="m-status" class="w-full">
+              <option value="todo">To Do</option>
+              <option value="in-progress">In Progress</option>
+              <option value="review">In Review</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Due Date</label>
+            <input type="date" id="m-date" class="w-full" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Recurrence</label>
+            <select id="m-recurring" class="w-full">
+              <option value="none">One-time Task</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags (comma separated)</label>
+            <input type="text" id="m-tags" class="w-full" placeholder="design, sprint, urgent" />
+          </div>
+        </div>
+
+        <!-- Subtasks Checklist -->
+        <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 0.85rem; margin: 0.5rem 0 1rem;">
+          <div class="flex items-center justify-between" style="margin-bottom: 0.5rem;">
+            <strong style="font-size: 0.78rem;">Action Checklist (Subtasks)</strong>
+            <span id="m-sub-count" style="font-size: 0.72rem; color: var(--text-muted);">0 steps</span>
+          </div>
+          <div id="m-subtasks-list" style="display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.6rem;"></div>
+          <div class="flex gap-2">
+            <input type="text" id="m-new-sub" class="w-full" placeholder="Add a step..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); addModalSubtask(); }" />
+            <button type="button" onclick="addModalSubtask()" class="btn btn-ghost btn-sm">+ Add</button>
+          </div>
+        </div>
+
+        <div class="flex justify-between gap-2">
+          <button type="button" onclick="closeTaskModal()" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: SMART TASK BREAKDOWN ARCHITECT (STANDALONE ENGINE)
+       ========================================================================= -->
+  <div id="breakdown-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeBreakdownModal()">
+    <div class="modal-box">
+      <div class="flex items-center justify-between" style="margin-bottom: 0.75rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 800;">✨ Smart Task Breakdown Assistant</h3>
+        <button onclick="closeBreakdownModal()" class="icon-btn">✕</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Enter any goal, project, or routine. Quicktasks automatically structures a complete action plan with prioritized checklist steps.
+      </p>
+      <div class="form-group">
+        <label class="form-label">What do you want to accomplish?</label>
+        <input type="text" id="bd-goal-input" class="w-full" placeholder="e.g., Build and launch portfolio website, Prepare quarterly presentation..." onkeydown="if(event.key==='Enter') previewSmartPlan()" />
+      </div>
+      <div class="flex gap-2" style="margin-bottom: 1rem;">
+        <button type="button" onclick="previewSmartPlan()" class="btn btn-soft w-full">Generate Action Plan</button>
+      </div>
+      <div id="bd-preview" class="hidden" style="background: var(--bg-subtle); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+        <div class="flex items-center justify-between" style="margin-bottom: 0.5rem;">
+          <strong id="bd-prev-title" style="font-size: 0.95rem;"></strong>
+          <span id="bd-prev-badge" class="badge prio-high">High</span>
+        </div>
+        <ul id="bd-prev-steps" style="padding-left: 1.25rem; font-size: 0.82rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;"></ul>
+      </div>
+      <div id="bd-save-row" class="hidden flex justify-between gap-2">
+        <button type="button" onclick="closeBreakdownModal()" class="btn btn-ghost">Close</button>
+        <button type="button" onclick="commitSmartPlan()" class="btn btn-emerald">+ Add Plan to My Tasks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: POMODORO FOCUS TIMER
+       ========================================================================= -->
+  <div id="pomo-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closePomodoroModal()">
+    <div class="modal-box" style="max-width: 420px; text-align: center;">
+      <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
+        <strong style="font-size: 0.85rem; color: var(--rose);">⏱️ POMODORO DEEP FOCUS ENGINE</strong>
+        <button onclick="closePomodoroModal()" class="icon-btn">✕</button>
+      </div>
+
+      <div class="auth-tabs" style="margin-top: 0;">
+        <button type="button" id="pm-focus" class="auth-tab active" onclick="setPomoPreset('focus', 25)">Focus (25m)</button>
+        <button type="button" id="pm-short" class="auth-tab" onclick="setPomoPreset('short', 5)">Short Break (5m)</button>
+      </div>
+      <button type="button" id="pm-long" class="btn btn-ghost btn-sm w-full" style="margin-bottom: 1rem;" onclick="setPomoPreset('long', 15)">Long Recharge Break (15m)</button>
+
+      <div class="form-group" style="text-align: left;">
+        <label class="form-label">Focusing On Task:</label>
+        <select id="pomo-task-select" class="w-full"></select>
+      </div>
+
+      <div id="pomo-big-clock" style="font-size: 3.5rem; font-weight: 800; font-family: monospace; margin: 1rem 0;">25:00</div>
+
+      <div class="flex justify-center gap-2">
+        <button type="button" id="pomo-toggle-btn" onclick="togglePomoRunning()" class="btn btn-danger" style="padding: 0.7rem 1.75rem;">Start Focus</button>
+        <button type="button" onclick="resetPomoTimer()" class="btn btn-ghost">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ACCOUNT SETTINGS & 6-DIGIT OTP PERMANENT DELETION
+       ========================================================================= -->
+  <div id="account-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAccountModal()">
+    <div class="modal-box">
+      <div class="flex items-center justify-between" style="margin-bottom: 1rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 800;">Account &amp; Security Settings</h3>
+        <button onclick="closeAccountModal()" class="icon-btn">✕</button>
+      </div>
+
+      <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+        <div class="flex items-center justify-between">
+          <div>
+            <strong id="acc-prof-name" style="font-size: 1rem;">User</strong>
+            <div id="acc-prof-email" style="font-size: 0.8rem; color: var(--text-muted);">user@example.com</div>
+          </div>
+          <span id="acc-prof-tier" class="badge prio-medium">Personal</span>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="form-group">
+        <label class="form-label">Update Password</label>
+        <div class="flex gap-2">
+          <input type="password" id="acc-new-pw" class="w-full" placeholder="New strong password (min 8 chars)" />
+          <button type="button" onclick="updateAccountPassword()" class="btn btn-primary btn-sm">Update</button>
+        </div>
+      </div>
+
+      <!-- Data Portability -->
+      <div class="form-group">
+        <label class="form-label">Workspace Data Backup &amp; Sample Data</label>
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+          <button type="button" onclick="exportWorkspaceJSON()" class="btn btn-ghost btn-sm">Export JSON</button>
+          <button type="button" onclick="exportWorkspaceCSV()" class="btn btn-ghost btn-sm">Export CSV</button>
+          <button type="button" onclick="clearSampleTasks()" class="btn btn-ghost btn-sm">Clear Sample Data</button>
+        </div>
+      </div>
+
+      <!-- DANGER ZONE: Permanent Account Deletion with 6-Digit OTP Gate -->
+      <div style="margin-top: 1.5rem; padding: 1rem; border: 1px solid rgba(244, 63, 94, 0.35); background: var(--rose-soft); border-radius: var(--radius-md);">
+        <strong style="color: var(--rose); font-size: 0.88rem; display: block;">Danger Zone: Permanent Account Deletion</strong>
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0.3rem 0 0.75rem;">
+          Permanently erase your account profile, tasks, habits, and focus history from this browser. Protected by 6-digit OTP verification.
+        </p>
+
+        <div id="del-step-1">
+          <button type="button" onclick="initiateDeleteAccountOTP()" class="btn btn-danger btn-sm">Request Deletion OTP Code</button>
+        </div>
+
+        <div id="del-step-2" class="hidden">
+          <div style="background: var(--bg-surface); padding: 0.6rem; border-radius: var(--radius-sm); margin-bottom: 0.6rem; font-size: 0.78rem;">
+            Simulated Security Code: <strong id="del-otp-code" style="font-family: monospace; color: var(--rose); letter-spacing: 2px;">000000</strong>
+            <button type="button" onclick="document.getElementById('del-otp-input').value = window.pendingDeleteOTP" style="margin-left: 8px; color: var(--brand); font-weight: 700;">Auto-fill</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="del-otp-input" maxlength="6" placeholder="Enter 6-digit OTP" style="flex: 1; font-family: monospace; letter-spacing: 2px;" />
+            <button type="button" onclick="confirmPermanentDeletion()" class="btn btn-danger btn-sm">Confirm Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADD CUSTOM PROJECT SPACE & COMMAND PALETTE
+       ========================================================================= -->
+  <div id="project-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeProjectModal()">
+    <div class="modal-box" style="max-width: 380px;">
+      <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 0.9rem;">New Project Space</h3>
+      <div class="form-group">
+        <label class="form-label">Project Name</label>
+        <input type="text" id="new-proj-name" class="w-full" placeholder="e.g., Product Launch, Fitness" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Color Tag</label>
+        <select id="new-proj-color" class="w-full">
+          <option value="#6366f1">Indigo</option>
+          <option value="#10b981">Emerald</option>
+          <option value="#f43f5e">Rose</option>
+          <option value="#f59e0b">Amber</option>
+          <option value="#8b5cf6">Violet</option>
+          <option value="#06b6d4">Cyan</option>
+        </select>
+      </div>
+      <div class="flex justify-between gap-2">
+        <button type="button" onclick="closeProjectModal()" class="btn btn-ghost">Cancel</button>
+        <button type="button" onclick="createProjectSpace()" class="btn btn-primary">Create Space</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="command-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCommandModal()">
+    <div class="modal-box" style="max-width: 460px; padding: 1rem;">
+      <input type="text" id="cmd-search" class="w-full" placeholder="Type a command (e.g., New Task, Kanban, Pomodoro)..." oninput="renderCommandItems(this.value)" style="margin-bottom: 0.65rem;" />
+      <div id="cmd-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       3. STANDALONE CLIENT-SIDE APPLICATION ENGINE (100% OFFLINE & FILE:// SAFE)
+       ========================================================================= -->
+  <script>
+    // Safe Storage Adapter (Works on file://, http://, and private browsing fallback)
+    const memoryFallback = {};
+    const SafeStore = {
+      get(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return key in memoryFallback ? memoryFallback[key] : fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {
+          memoryFallback[key] = val;
+        }
+      },
+      remove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete memoryFallback[key];
+        }
+      }
+    };
+
+    const ACCOUNTS_KEY = 'qt_standalone_accounts_v1';
+    const SESSION_KEY = 'qt_standalone_session_v1';
+    const THEME_KEY = 'qt_standalone_theme_v1';
+
+    let currentUser = null;
+    let workspace = null;
+    let activeView = 'list';
+    let selectedProject = 'all';
+    let calendarCursor = new Date();
+    let modalSubtasks = [];
+    let pendingRegData = null;
+    let pendingRegOTP = '';
+    let selectedTier = 'Personal';
+    let draftSmartPlan = null;
+    window.pendingDeleteOTP = '';
+
+    // -------------------------------------------------------------------------
+    // UTILITIES & TOASTS
+    // -------------------------------------------------------------------------
+    function showToast(msg, borderColor = 'var(--brand)') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.style.borderLeftColor = borderColor;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function generate6DigitOTP() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      SafeStore.set(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // -------------------------------------------------------------------------
+    // AUTHENTICATION & 6-DIGIT OTP VERIFICATION
+    // -------------------------------------------------------------------------
+    function setAuthTab(tab) {
+      document.getElementById('auth-alert').classList.add('hidden');
+      document.getElementById('otp-verify-panel').classList.add('hidden');
+      document.getElementById('auth-mode-tabs').classList.remove('hidden');
+
+      if (tab === 'login') {
+        document.getElementById('tab-btn-login').classList.add('active');
+        document.getElementById('tab-btn-register').classList.remove('active');
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('register-form').classList.add('hidden');
+        document.getElementById('auth-title').textContent = 'Sign in to Quicktasks';
+        document.getElementById('auth-subtitle').textContent = 'Enter your account credentials or use 1-click Demo';
+      } else {
+        document.getElementById('tab-btn-register').classList.add('active');
+        document.getElementById('tab-btn-login').classList.remove('active');
+        document.getElementById('register-form').classList.remove('hidden');
+        document.getElementById('login-form').classList.add('hidden');
+        document.getElementById('auth-title').textContent = 'Create your account';
+        document.getElementById('auth-subtitle').textContent = 'Step 1 of 2: Account details & password';
+      }
+    }
+
+    function showAuthAlert(msg) {
+      const box = document.getElementById('auth-alert');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function togglePwVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      btn.textContent = isPw ? 'Hide' : 'Show';
+    }
+
+    function selectRegTier(tier) {
+      selectedTier = tier;
+      document.getElementById('tier-personal').classList.toggle('selected', tier === 'Personal');
+      document.getElementById('tier-business').classList.toggle('selected', tier === 'Business');
+    }
+
+    function evaluatePasswordStrength(pw) {
+      const checks = {
+        len: pw.length >= 8,
+        upper: /[A-Z]/.test(pw),
+        lower: /[a-z]/.test(pw),
+        num: /[0-9]/.test(pw)
+      };
+      document.getElementById('rule-len').classList.toggle('valid', checks.len);
+      document.getElementById('rule-upper').classList.toggle('valid', checks.upper);
+      document.getElementById('rule-lower').classList.toggle('valid', checks.lower);
+      document.getElementById('rule-num').classList.toggle('valid', checks.num);
+      return checks.len && checks.upper && checks.lower && checks.num;
+    }
+
+    function handleRegisterStep1(e) {
+      e.preventDefault();
+      document.getElementById('auth-alert').classList.add('hidden');
+
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (!name || !email) {
+        showAuthAlert('Please fill in your name and email/username.');
+        return;
+      }
+      if (!evaluatePasswordStrength(password)) {
+        showAuthAlert('Password must be at least 8 characters and include uppercase, lowercase, and a number.');
+        return;
+      }
+
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []);
+      if (accounts.some(a => a.email === email)) {
+        showAuthAlert('An account with this email/username already exists. Please sign in.');
+        return;
+      }
+
+      pendingRegData = {
+        id: 'usr_' + Date.now(),
+        name,
+        email,
+        password,
+        tier: selectedTier,
+        createdAt: Date.now()
+      };
+      pendingRegOTP = generate6DigitOTP();
+
+      // Switch to Step 2: 6-Digit OTP Verification
+      document.getElementById('register-form').classList.add('hidden');
+      document.getElementById('auth-mode-tabs').classList.add('hidden');
+      document.getElementById('otp-verify-panel').classList.remove('hidden');
+      document.getElementById('auth-title').textContent = 'Verify Your Account';
+      document.getElementById('auth-subtitle').textContent = 'Step 2 of 2: Enter the 6-digit security code';
+      document.getElementById('otp-target-email').textContent = email;
+      document.getElementById('sim-otp-display').textContent = pendingRegOTP;
+
+      document.querySelectorAll('#reg-otp-boxes .otp-digit').forEach(inp => inp.value = '');
+      document.querySelector('#reg-otp-boxes .otp-digit').focus();
+    }
+
+    function handleOtpInput(el, idx) {
+      el.value = el.value.replace(/\D/g, '').slice(0, 1);
+      const boxes = document.querySelectorAll('#reg-otp-boxes .otp-digit');
+      if (el.value && idx < 5) boxes[idx + 1].focus();
+    }
+
+    function handleOtpKeydown(e, idx) {
+      const boxes = document.querySelectorAll('#reg-otp-boxes .otp-digit');
+      if (e.key === 'Backspace' && !boxes[idx].value && idx > 0) {
+        boxes[idx - 1].focus();
+      }
+    }
+
+    function autoFillRegOTP() {
+      const boxes = document.querySelectorAll('#reg-otp-boxes .otp-digit');
+      pendingRegOTP.split('').forEach((digit, i) => {
+        if (boxes[i]) boxes[i].value = digit;
+      });
+    }
+
+    function regenerateRegOTP() {
+      pendingRegOTP = generate6DigitOTP();
+      document.getElementById('sim-otp-display').textContent = pendingRegOTP;
+      showToast('New 6-digit verification code generated!');
+    }
+
+    function cancelOtpStep() {
+      setAuthTab('register');
+    }
+
+    function verifyAndCreateAccount() {
+      const boxes = document.querySelectorAll('#reg-otp-boxes .otp-digit');
+      const entered = Array.from(boxes).map(b => b.value).join('');
+      if (entered.length < 6) {
+        showAuthAlert('Please enter all 6 digits of the verification code.');
+        return;
+      }
+      if (entered !== pendingRegOTP) {
+        showAuthAlert('Invalid 6-digit verification code. Check the simulated inbox above.');
+        return;
+      }
+
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []);
+      accounts.push(pendingRegData);
+      SafeStore.set(ACCOUNTS_KEY, accounts);
+
+      // Seed workspace and log in
+      createSeedWorkspaceForUser(pendingRegData.id);
+      SafeStore.set(SESSION_KEY, pendingRegData.id);
+      pendingRegData = null;
+      bootSession();
+      showToast('Account verified & workspace created!', 'var(--emerald)');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      document.getElementById('auth-alert').classList.add('hidden');
+      const iden = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const pw = document.getElementById('login-password').value;
+
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []);
+      const match = accounts.find(a => a.email === iden && a.password === pw);
+
+      if (!match) {
+        showAuthAlert('Invalid email/username or password. Try again or use Quick Demo Login.');
+        return;
+      }
+
+      SafeStore.set(SESSION_KEY, match.id);
+      bootSession();
+      showToast(`Welcome back, ${match.name}!`, 'var(--emerald)');
+    }
+
+    function loginWithDemoAccount() {
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []);
+      let demo = accounts.find(a => a.email === 'demo@quicktasks.app');
+      if (!demo) {
+        demo = {
+          id: 'usr_demo_01',
+          name: 'Alex Rivera (Demo)',
+          email: 'demo@quicktasks.app',
+          password: 'DemoUser123',
+          tier: 'Business',
+          createdAt: Date.now()
+        };
+        accounts.push(demo);
+        SafeStore.set(ACCOUNTS_KEY, accounts);
+        createSeedWorkspaceForUser(demo.id);
+      }
+      SafeStore.set(SESSION_KEY, demo.id);
+      bootSession();
+      showToast('Signed in to Demo Workspace!', 'var(--emerald)');
+    }
+
+    function logoutUser() {
+      SafeStore.remove(SESSION_KEY);
+      currentUser = null;
+      workspace = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      setAuthTab('login');
+      showToast('Signed out safely.');
+    }
+
+    // -------------------------------------------------------------------------
+    // WORKSPACE DATA & SEEDING
+    // -------------------------------------------------------------------------
+    function workspaceKey(userId) {
+      return `qt_workspace_${userId}`;
+    }
+
+    function saveWorkspace() {
+      if (!currentUser || !workspace) return;
+      SafeStore.set(workspaceKey(currentUser.id), workspace);
+    }
+
+    function createSeedWorkspaceForUser(userId) {
+      const today = todayISO();
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      const seeded = {
+        projects: [
+          { id: 'work', name: 'Work & Sprints', color: '#6366f1' },
+          { id: 'personal', name: 'Personal Goals', color: '#10b981' },
+          { id: 'study', name: 'Learning & Study', color: '#8b5cf6' },
+          { id: 'health', name: 'Health & Fitness', color: '#f43f5e' }
+        ],
+        tasks: [
+          {
+            id: 't_1',
+            title: 'Finalize Q4 Product Launch Roadmap',
+            desc: 'Review deliverables, assign owners, and verify milestone dates.',
+            project: 'work',
+            priority: 'urgent',
+            status: 'in-progress',
+            dueDate: today,
+            recurring: 'none',
+            tags: ['product', 'q4', 'launch'],
+            isSample: true,
+            subtasks: [
+              { id: 'st1', text: 'Audit sprint backlog priorities', done: true },
+              { id: 'st2', text: 'Confirm UI sign-off with design lead', done: true },
+              { id: 'st3', text: 'Publish release checklist to team', done: false }
+            ],
+            createdAt: Date.now()
+          },
+          {
+            id: 't_2',
+            title: 'Test Smart Task Breakdown & Kanban Drag-and-Drop',
+            desc: 'Click "+ New Task" or drag cards across columns to organize your workflow.',
+            project: 'personal',
+            priority: 'high',
+            status: 'todo',
+            dueDate: today,
+            recurring: 'none',
+            tags: ['quicktasks', 'guide'],
+            isSample: true,
+            subtasks: [
+              { id: 'st4', text: 'Try Smart Task Breakdown modal', done: false },
+              { id: 'st5', text: 'Run a 25-minute Pomodoro Focus session', done: false }
+            ],
+            createdAt: Date.now() - 1000
+          },
+          {
+            id: 't_3',
+            title: 'Weekly System Architecture Review',
+            desc: 'Evaluate offline storage performance and UX responsiveness.',
+            project: 'study',
+            priority: 'medium',
+            status: 'review',
+            dueDate: tomorrow,
+            recurring: 'weekly',
+            tags: ['engineering'],
+            isSample: true,
+            subtasks: [],
+            createdAt: Date.now() - 2000
+          }
+        ],
+        habits: [
+          { id: 'h_1', title: 'Plan Top 3 Daily Priorities', streak: 5, lastDone: today },
+          { id: 'h_2', title: 'Deep Work Focus Block (45 mins)', streak: 3, lastDone: '' },
+          { id: 'h_3', title: 'Read 20 Pages of Non-Fiction', streak: 9, lastDone: today }
+        ],
+        pomoStats: { sessions: 2, minutes: 50 }
+      };
+
+      SafeStore.set(workspaceKey(userId), seeded);
+    }
+
+    function bootSession() {
+      const sessionId = SafeStore.get(SESSION_KEY, null);
+      if (!sessionId) return;
+
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []);
+      const user = accounts.find(a => a.id === sessionId);
+      if (!user) {
+        SafeStore.remove(SESSION_KEY);
+        return;
+      }
+
+      currentUser = user;
+      workspace = SafeStore.get(workspaceKey(user.id), null);
+      if (!workspace) {
+        createSeedWorkspaceForUser(user.id);
+        workspace = SafeStore.get(workspaceKey(user.id), null);
+      }
+
+      // Populate UI Header & Sidebar Profile
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const initials = user.name.split(' ').map(p => p[0]).join('').toUpperCase().slice(0, 2);
+      document.getElementById('user-avatar').textContent = initials || 'QT';
+      document.getElementById('user-name-label').textContent = user.name;
+      document.getElementById('user-email-label').textContent = `${user.tier} • ${user.email}`;
+      document.getElementById('sidebar-tier-badge').textContent = `${user.tier} Workspace`;
+      document.getElementById('quick-date').value = todayISO();
+
+      renderSidebarProjects();
+      switchView('list');
+    }
+
+    // -------------------------------------------------------------------------
+    // NAVIGATION & FILTERING
+    // -------------------------------------------------------------------------
+    function switchView(view) {
+      activeView = view;
+      document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+
+      ['list', 'kanban', 'calendar', 'habits', 'analytics'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+
+      const showTaskTools = view === 'list' || view === 'kanban';
+      document.getElementById('filter-bar').classList.toggle('hidden', !showTaskTools);
+      document.getElementById('quick-add-bar').classList.toggle('hidden', !showTaskTools && view !== 'calendar');
+
+      const meta = {
+        list: ['My Tasks', 'Organize, prioritize, and execute your highest-impact work.'],
+        kanban: ['Kanban Workflow Board', 'Drag cards across stages or use quick arrows to update status.'],
+        calendar: ['Calendar & Timeline', 'Click any day to inspect or schedule tasks on your timeline.'],
+        habits: ['Daily Habits & Streaks', 'Build daily consistency with streak tracking.'],
+        analytics: ['Productivity Insights', 'Real-time metrics across tasks, priorities, habits, and focus sessions.']
+      };
+      document.getElementById('page-heading').textContent = meta[view][0];
+      document.getElementById('page-subheading').textContent = meta[view][1];
+      document.getElementById('sidebar').classList.remove('open');
+
+      renderActiveView();
+    }
+
+    function selectProjectFilter(projId) {
+      selectedProject = projId;
+      const badge = document.getElementById('active-project-badge');
+      if (projId === 'all') {
+        badge.classList.add('hidden');
+      } else {
+        const p = workspace.projects.find(x => x.id === projId);
+        badge.textContent = p ? p.name : projId;
+        badge.classList.remove('hidden');
+      }
+      renderSidebarProjects();
+      renderActiveView();
+    }
+
+    function renderSidebarProjects() {
+      const container = document.getElementById('sidebar-projects');
+      const allCount = workspace.tasks.length;
+      let html = `
+        <button class="nav-item ${selectedProject === 'all' ? 'active' : ''}" onclick="selectProjectFilter('all')">
+          <span class="flex items-center gap-2"><span class="project-dot" style="background: var(--text-muted);"></span>All Spaces</span>
+          <span class="nav-badge">${allCount}</span>
+        </button>
+      `;
+
+      workspace.projects.forEach(p => {
+        const openCount = workspace.tasks.filter(t => t.project === p.id && t.status !== 'done').length;
+        html += `
+          <button class="nav-item ${selectedProject === p.id ? 'active' : ''}" onclick="selectProjectFilter('${p.id}')">
+            <span class="flex items-center gap-2 truncate"><span class="project-dot" style="background: ${p.color};"></span><span class="truncate">${escapeHtml(p.name)}</span></span>
+            <span class="nav-badge">${openCount}</span>
+          </button>
+        `;
+      });
+      container.innerHTML = html;
+
+      // Sync project dropdowns
+      const opts = workspace.projects.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      document.getElementById('quick-project').innerHTML = opts;
+      document.getElementById('m-project').innerHTML = opts;
+    }
+
+    function getFilteredTasks() {
+      const q = document.getElementById('global-search').value.trim().toLowerCase();
+      const st = document.getElementById('filter-status').value;
+      const pr = document.getElementById('filter-priority').value;
+      const due = document.getElementById('filter-due').value;
+      const sort = document.getElementById('sort-tasks').value;
+      const today = todayISO();
+      const weights = { urgent: 4, high: 3, medium: 2, low: 1 };
+
+      return workspace.tasks
+        .filter(t => {
+          if (selectedProject !== 'all' && t.project !== selectedProject) return false;
+          if (st === 'active' && t.status === 'done') return false;
+          if (st !== 'all' && st !== 'active' && t.status !== st) return false;
+          if (pr !== 'all' && t.priority !== pr) return false;
+          if (due === 'today' && t.dueDate !== today) return false;
+          if (due === 'overdue' && (!t.dueDate || t.dueDate >= today || t.status === 'done')) return false;
+          if (q) {
+            const hay = `${t.title} ${t.desc || ''} ${(t.tags || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (sort === 'priority') return (weights[b.priority] || 0) - (weights[a.priority] || 0);
+          if (sort === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+          return (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31');
+        });
+    }
+
+    function renderActiveView() {
+      if (!workspace) return;
+      const activeTasks = workspace.tasks.filter(t => t.status !== 'done').length;
+      document.getElementById('nav-count-tasks').textContent = activeTasks;
+      const topStreak = workspace.habits.reduce((m, h) => Math.max(m, h.streak || 0), 0);
+      document.getElementById('nav-streak-badge').textContent = `${topStreak}d`;
+      renderSidebarProjects();
+
+      if (activeView === 'list') renderListView();
+      else if (activeView === 'kanban') renderKanbanView();
+      else if (activeView === 'calendar') renderCalendarView();
+      else if (activeView === 'habits') renderHabitsView();
+      else if (activeView === 'analytics') renderAnalyticsView();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 1: SMART LIST VIEW
+    // -------------------------------------------------------------------------
+    function renderListView() {
+      const container = document.getElementById('view-list');
+      const tasks = getFilteredTasks();
+
+      if (tasks.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 3rem 1rem; background: var(--bg-surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg);">
+            <strong style="font-size: 1rem;">No tasks match your current view</strong>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.3rem;">Add a task using the quick bar above or try the Smart Task Breakdown assistant.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = tasks.map(t => {
+        const done = t.status === 'done';
+        const subs = t.subtasks || [];
+        const subDone = subs.filter(s => s.done).length;
+        const pct = subs.length ? Math.round((subDone / subs.length) * 100) : 0;
+        const proj = workspace.projects.find(p => p.id === t.project);
+
+        return `
+          <div class="task-card ${done ? 'completed' : ''}">
+            <div class="flex items-center justify-between" style="align-items: flex-start; gap: 0.75rem;">
+              <div class="flex gap-3" style="flex: 1; min-width: 0;">
+                <button type="button" onclick="toggleTaskDone('${t.id}')" class="check-box ${done ? 'checked' : ''}" title="Toggle Complete">
+                  ${done ? '✓' : ''}
+                </button>
+                <div style="flex: 1; min-width: 0;">
+                  <div class="flex items-center justify-between" style="flex-wrap: wrap; gap: 0.5rem;">
+                    <strong style="font-size: 0.95rem; ${done ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${escapeHtml(t.title)}</strong>
+                    <div class="flex items-center gap-1">
+                      <span class="badge prio-${t.priority || 'medium'}">${t.priority || 'medium'}</span>
+                      <select onchange="changeTaskStatus('${t.id}', this.value)" style="padding: 2px 6px; font-size: 0.72rem; border-radius: 6px;">
+                        <option value="todo" ${t.status === 'todo' ? 'selected' : ''}>To Do</option>
+                        <option value="in-progress" ${t.status === 'in-progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="review" ${t.status === 'review' ? 'selected' : ''}>In Review</option>
+                        <option value="done" ${t.status === 'done' ? 'selected' : ''}>Done</option>
+                      </select>
+                      <button onclick="openTaskModal('${t.id}')" class="icon-btn" title="Edit">✏️</button>
+                      <button onclick="deleteTask('${t.id}')" class="icon-btn" title="Delete">🗑️</button>
+                    </div>
+                  </div>
+                  ${t.desc ? `<p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">${escapeHtml(t.desc)}</p>` : ''}
+
+                  <div class="flex items-center gap-2" style="flex-wrap: wrap; margin-top: 0.6rem; font-size: 0.72rem; color: var(--text-muted);">
+                    <span class="badge" style="background: var(--bg-subtle);">
+                      <span class="project-dot" style="background: ${proj ? proj.color : '#6366f1'};"></span>
+                      ${escapeHtml(proj ? proj.name : t.project)}
+                    </span>
+                    ${t.dueDate ? `<span>📅 ${t.dueDate}</span>` : ''}
+                    ${t.recurring && t.recurring !== 'none' ? `<span class="badge prio-medium">🔁 ${t.recurring}</span>` : ''}
+                    ${(t.tags || []).map(tag => `<span style="color: var(--brand); font-weight: 600;">#${escapeHtml(tag)}</span>`).join('')}
+                  </div>
+
+                  ${subs.length > 0 ? `
+                    <div style="margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--border);">
+                      <div class="flex justify-between" style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 4px;">
+                        <span>Checklist (${subDone}/${subs.length})</span>
+                        <span>${pct}%</span>
+                      </div>
+                      <div class="progress-track" style="margin-bottom: 0.5rem;"><div class="progress-fill" style="width: ${pct}%;"></div></div>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px;">
+                        ${subs.map(s => `
+                          <label class="flex items-center gap-2" style="font-size: 0.78rem; cursor: pointer;">
+                            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleSubtask('${t.id}', '${s.id}')" />
+                            <span style="${s.done ? 'text-decoration: line-through; color: var(--text-faint);' : ''}">${escapeHtml(s.text)}</span>
+                          </label>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 2: KANBAN BOARD (DRAG-AND-DROP + ARROW CONTROLS)
+    // -------------------------------------------------------------------------
+    function renderKanbanView() {
+      const tasks = getFilteredTasks();
+      const cols = ['todo', 'in-progress', 'review', 'done'];
+
+      cols.forEach(col => {
+        const items = tasks.filter(t => (t.status || 'todo') === col);
+        document.getElementById('kb-count-' + col).textContent = items.length;
+        document.getElementById('kb-list-' + col).innerHTML = items.map(t => {
+          const idx = cols.indexOf(col);
+          const prevCol = idx > 0 ? cols[idx - 1] : null;
+          const nextCol = idx < cols.length - 1 ? cols[idx + 1] : null;
+          return `
+            <div class="kanban-item" draggable="true" ondragstart="dragTask(event, '${t.id}')">
+              <div class="flex items-center justify-between" style="margin-bottom: 0.4rem;">
+                <span class="badge prio-${t.priority || 'medium'}">${t.priority || 'medium'}</span>
+                <div class="flex gap-1">
+                  ${prevCol ? `<button onclick="changeTaskStatus('${t.id}', '${prevCol}')" class="icon-btn" style="width:24px;height:24px;" title="Move Left">←</button>` : ''}
+                  ${nextCol ? `<button onclick="changeTaskStatus('${t.id}', '${nextCol}')" class="icon-btn" style="width:24px;height:24px;" title="Move Right">→</button>` : ''}
+                  <button onclick="openTaskModal('${t.id}')" class="icon-btn" style="width:24px;height:24px;">✏️</button>
+                </div>
+              </div>
+              <strong style="font-size: 0.86rem; display: block; margin-bottom: 0.25rem; ${t.status === 'done' ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${escapeHtml(t.title)}</strong>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${t.dueDate || 'No due date'}</div>
+            </div>
+          `;
+        }).join('');
+      });
+    }
+
+    let draggedId = null;
+    function dragTask(e, id) { draggedId = id; }
+    function allowDrop(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function leaveDrop(e) { e.currentTarget.classList.remove('drag-over'); }
+    function dropTask(e, status) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (draggedId) { changeTaskStatus(draggedId, status); draggedId = null; }
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 3: CALENDAR & TIMELINE
+    // -------------------------------------------------------------------------
+    function shiftCalendarMonth(delta) {
+      if (delta === 0) calendarCursor = new Date();
+      else calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1);
+      renderCalendarView();
+    }
+
+    function renderCalendarView() {
+      const y = calendarCursor.getFullYear();
+      const m = calendarCursor.getMonth();
+      const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('cal-month-title').textContent = `${names[m]} ${y}`;
+
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = todayISO();
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dayTasks = workspace.tasks.filter(t => t.dueDate === dateStr);
+        html += `
+          <div class="cal-cell ${dateStr === today ? 'today' : ''}" onclick="openTaskModal(null, '${dateStr}')">
+            <div class="flex justify-between" style="font-size: 0.75rem; font-weight: 700;">
+              <span>${d}</span>
+              ${dayTasks.length ? `<span style="color: var(--text-muted);">${dayTasks.length}</span>` : ''}
+            </div>
+            ${dayTasks.slice(0, 3).map(t => `<div class="cal-task-chip" onclick="event.stopPropagation(); openTaskModal('${t.id}')">${escapeHtml(t.title)}</div>`).join('')}
+          </div>
+        `;
+      }
+      document.getElementById('cal-days-grid').innerHTML = html;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 4: DAILY HABITS & STREAKS
+    // -------------------------------------------------------------------------
+    function addHabit() {
+      const inp = document.getElementById('new-habit-title');
+      const title = inp.value.trim();
+      if (!title) return;
+      workspace.habits.push({ id: 'h_' + Date.now(), title, streak: 0, lastDone: '' });
+      inp.value = '';
+      saveWorkspace();
+      renderActiveView();
+      showToast('Habit added to tracker!', 'var(--emerald)');
+    }
+
+    function toggleHabit(id) {
+      const h = workspace.habits.find(x => x.id === id);
+      if (!h) return;
+      const today = todayISO();
+      if (h.lastDone === today) {
+        h.lastDone = '';
+        h.streak = Math.max(0, (h.streak || 1) - 1);
+      } else {
+        h.lastDone = today;
+        h.streak = (h.streak || 0) + 1;
+        playChime();
+        showToast(`Streak up to ${h.streak} days! 🔥`, 'var(--emerald)');
+      }
+      saveWorkspace();
+      renderActiveView();
+    }
+
+    function deleteHabit(id) {
+      workspace.habits = workspace.habits.filter(h => h.id !== id);
+      saveWorkspace();
+      renderActiveView();
+    }
+
+    function renderHabitsView() {
+      const grid = document.getElementById('habits-grid');
+      const today = todayISO();
+      if (!workspace.habits.length) {
+        grid.innerHTML = `<div class="stat-card">No habits tracked yet. Create your first daily habit above!</div>`;
+        return;
+      }
+      grid.innerHTML = workspace.habits.map(h => {
+        const done = h.lastDone === today;
+        return `
+          <div class="stat-card flex" style="flex-direction: column; justify-content: space-between;">
+            <div class="flex justify-between" style="align-items: flex-start; margin-bottom: 0.9rem;">
+              <div>
+                <span class="badge prio-high" style="margin-bottom: 0.4rem;">🔥 ${h.streak || 0} Day Streak</span>
+                <strong style="display: block; font-size: 0.95rem;">${escapeHtml(h.title)}</strong>
+              </div>
+              <button onclick="deleteHabit('${h.id}')" class="icon-btn">🗑️</button>
+            </div>
+            <button onclick="toggleHabit('${h.id}')" class="btn ${done ? 'btn-emerald' : 'btn-ghost'} w-full btn-sm">
+              ${done ? '✓ Completed Today' : 'Check In for Today'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 5: PRODUCTIVITY ANALYTICS
+    // -------------------------------------------------------------------------
+    function renderAnalyticsView() {
+      const total = workspace.tasks.length;
+      const done = workspace.tasks.filter(t => t.status === 'done').length;
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('stat-rate').textContent = `${rate}%`;
+      document.getElementById('stat-rate-bar').style.width = `${rate}%`;
+      document.getElementById('stat-focus-mins').textContent = `${workspace.pomoStats.minutes || 0}m`;
+      document.getElementById('stat-focus-sessions').textContent = `${workspace.pomoStats.sessions || 0} Pomodoro sessions`;
+      document.getElementById('stat-urgent').textContent = workspace.tasks.filter(t => t.status !== 'done' && (t.priority === 'urgent' || t.priority === 'high')).length;
+      document.getElementById('stat-streak').textContent = `${workspace.habits.reduce((m, h) => Math.max(m, h.streak || 0), 0)}d`;
+
+      document.getElementById('chart-projects').innerHTML = workspace.projects.map(p => {
+        const cnt = workspace.tasks.filter(t => t.project === p.id).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        return `
+          <div style="margin-bottom: 0.75rem;">
+            <div class="flex justify-between" style="font-size: 0.78rem; font-weight: 600; margin-bottom: 3px;">
+              <span>${escapeHtml(p.name)}</span><span>${cnt} (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${p.color};"></div></div>
+          </div>
+        `;
+      }).join('');
+
+      const prios = [
+        { k: 'urgent', l: 'Urgent', c: 'var(--rose)' },
+        { k: 'high', l: 'High', c: 'var(--amber)' },
+        { k: 'medium', l: 'Medium', c: 'var(--brand)' },
+        { k: 'low', l: 'Low', c: 'var(--text-muted)' }
+      ];
+      document.getElementById('chart-priorities').innerHTML = prios.map(p => {
+        const cnt = workspace.tasks.filter(t => t.priority === p.k).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        return `
+          <div style="margin-bottom: 0.75rem;">
+            <div class="flex justify-between" style="font-size: 0.78rem; font-weight: 600; margin-bottom: 3px;">
+              <span>${p.l}</span><span>${cnt} (${pct}%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${p.c};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // TASK CRUD & SMART SUBTASK ENGINE
+    // -------------------------------------------------------------------------
+    function handleQuickAdd() {
+      const inp = document.getElementById('quick-title');
+      const title = inp.value.trim();
+      if (!title) return;
+
+      workspace.tasks.unshift({
+        id: 't_' + Date.now(),
+        title,
+        desc: '',
+        project: document.getElementById('quick-project').value,
+        priority: document.getElementById('quick-priority').value,
+        status: 'todo',
+        dueDate: document.getElementById('quick-date').value || todayISO(),
+        recurring: 'none',
+        tags: [],
+        subtasks: [],
+        createdAt: Date.now()
+      });
+
+      inp.value = '';
+      saveWorkspace();
+      renderActiveView();
+      showToast('Task added!', 'var(--emerald)');
+    }
+
+    function toggleTaskDone(id) {
+      const t = workspace.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = t.status === 'done' ? 'todo' : 'done';
+      if (t.status === 'done') {
+        playChime();
+        showToast('Task completed! 🎉', 'var(--emerald)');
+      }
+      saveWorkspace();
+      renderActiveView();
+    }
+
+    function changeTaskStatus(id, status) {
+      const t = workspace.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = status;
+      if (status === 'done') playChime();
+      saveWorkspace();
+      renderActiveView();
+    }
+
+    function toggleSubtask(taskId, subId) {
+      const t = workspace.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      const s = t.subtasks.find(x => x.id === subId);
+      if (s) s.done = !s.done;
+      saveWorkspace();
+      renderActiveView();
+    }
+
+    function deleteTask(id) {
+      workspace.tasks = workspace.tasks.filter(t => t.id !== id);
+      saveWorkspace();
+      renderActiveView();
+      showToast('Task deleted.');
+    }
+
+    function openTaskModal(taskId = null, presetDate = null) {
+      const modal = document.getElementById('task-modal');
+      if (taskId) {
+        const t = workspace.tasks.find(x => x.id === taskId);
+        if (!t) return;
+        document.getElementById('task-modal-heading').textContent = 'Edit Task';
+        document.getElementById('edit-task-id').value = t.id;
+        document.getElementById('m-title').value = t.title;
+        document.getElementById('m-desc').value = t.desc || '';
+        document.getElementById('m-project').value = t.project;
+        document.getElementById('m-priority').value = t.priority;
+        document.getElementById('m-status').value = t.status;
+        document.getElementById('m-date').value = t.dueDate || '';
+        document.getElementById('m-recurring').value = t.recurring || 'none';
+        document.getElementById('m-tags').value = (t.tags || []).join(', ');
+        modalSubtasks = JSON.parse(JSON.stringify(t.subtasks || []));
+      } else {
+        document.getElementById('task-modal-heading').textContent = 'Create New Task';
+        document.getElementById('edit-task-id').value = '';
+        document.getElementById('m-title').value = '';
+        document.getElementById('m-desc').value = '';
+        document.getElementById('m-priority').value = 'medium';
+        document.getElementById('m-status').value = 'todo';
+        document.getElementById('m-date').value = presetDate || todayISO();
+        document.getElementById('m-recurring').value = 'none';
+        document.getElementById('m-tags').value = '';
+        modalSubtasks = [];
+      }
+      renderModalSubtasks();
+      modal.classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+    }
+
+    function addModalSubtask() {
+      const inp = document.getElementById('m-new-sub');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      modalSubtasks.push({ id: 's_' + Date.now() + Math.random().toString(36).slice(2, 5), text: txt, done: false });
+      inp.value = '';
+      renderModalSubtasks();
+    }
+
+    function renderModalSubtasks() {
+      document.getElementById('m-sub-count').textContent = `${modalSubtasks.length} steps`;
+      document.getElementById('m-subtasks-list').innerHTML = modalSubtasks.map((s, i) => `
+        <div class="flex items-center justify-between" style="background: var(--bg-surface); padding: 4px 8px; border-radius: 6px; font-size: 0.78rem;">
+          <span class="truncate">${escapeHtml(s.text)}</span>
+          <button type="button" onclick="modalSubtasks.splice(${i},1); renderModalSubtasks();" style="color: var(--rose); font-weight: 700;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function saveTaskModal(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-task-id').value;
+      const tags = document.getElementById('m-tags').value.split(',').map(x => x.trim()).filter(Boolean);
+      const data = {
+        title: document.getElementById('m-title').value.trim(),
+        desc: document.getElementById('m-desc').value.trim(),
+        project: document.getElementById('m-project').value,
+        priority: document.getElementById('m-priority').value,
+        status: document.getElementById('m-status').value,
+        dueDate: document.getElementById('m-date').value,
+        recurring: document.getElementById('m-recurring').value,
+        tags,
+        subtasks: modalSubtasks
+      };
+
+      if (editId) {
+        const idx = workspace.tasks.findIndex(t => t.id === editId);
+        if (idx !== -1) workspace.tasks[idx] = { ...workspace.tasks[idx], ...data };
+        showToast('Task updated!');
+      } else {
+        workspace.tasks.unshift({ id: 't_' + Date.now(), ...data, createdAt: Date.now() });
+        showToast('Task created!', 'var(--emerald)');
+      }
+
+      saveWorkspace();
+      closeTaskModal();
+      renderActiveView();
+    }
+
+    // Built-in Offline Smart Task Breakdown Engine
+    function synthesizeStepsFromGoal(goalText) {
+      const lower = goalText.toLowerCase();
+      if (/code|app|website|build|dev|api|bug|feature/.test(lower)) {
+        return {
+          priority: 'high',
+          project: 'work',
+          steps: [
+            'Define functional requirements & edge cases',
+            'Design component architecture and data flow',
+            'Implement core logic & clean UI states',
+            'Test responsiveness, offline behavior & edge cases',
+            'Deploy final build & document usage'
+          ]
+        };
+      }
+      if (/launch|marketing|campaign|product|client|pitch|meeting/.test(lower)) {
+        return {
+          priority: 'urgent',
+          project: 'work',
+          steps: [
+            'Clarify target audience & core value proposition',
+            'Prepare key messaging, slides, or visual assets',
+            'Review timeline and dependencies with stakeholders',
+            'Execute launch checklist & monitor feedback'
+          ]
+        };
+      }
+      if (/study|exam|learn|course|read|book|research/.test(lower)) {
+        return {
+          priority: 'medium',
+          project: 'study',
+          steps: [
+            'Gather reference notes and outline key chapters',
+            'Complete a focused 45-minute deep study session',
+            'Summarize core concepts in your own words',
+            'Self-test with practice questions or flashcards'
+          ]
+        };
+      }
+      if (/workout|fitness|health|diet|run|gym/.test(lower)) {
+        return {
+          priority: 'medium',
+          project: 'health',
+          steps: [
+            'Prepare gear, hydration, and schedule time slot',
+            'Complete 10-minute dynamic warm-up',
+            'Execute main training routine at steady pace',
+            'Log recovery notes and stretch'
+          ]
+        };
+      }
+      return {
+        priority: 'high',
+        project: 'personal',
+        steps: [
+          `Define clear success criteria for "${goalText}"`,
+          'Break deliverables into 30-minute focus blocks',
+          'Gather required tools, links, and resources',
+          'Execute primary milestone and review quality'
+        ]
+      };
+    }
+
+    function generateSubtasksForModal() {
+      const title = document.getElementById('m-title').value.trim();
+      if (!title) {
+        showToast('Enter a task title first so Smart Breakdown can generate steps.', 'var(--amber)');
+        return;
+      }
+      const plan = synthesizeStepsFromGoal(title);
+      plan.steps.forEach((st, i) => {
+        modalSubtasks.push({ id: 'sb_' + Date.now() + '_' + i, text: st, done: false });
+      });
+      renderModalSubtasks();
+      showToast('Added smart checklist steps!', 'var(--emerald)');
+    }
+
+    function openBreakdownModal() {
+      document.getElementById('bd-goal-input').value = '';
+      document.getElementById('bd-preview').classList.add('hidden');
+      document.getElementById('bd-save-row').classList.add('hidden');
+      draftSmartPlan = null;
+      document.getElementById('breakdown-modal').classList.remove('hidden');
+    }
+    function closeBreakdownModal() { document.getElementById('breakdown-modal').classList.add('hidden'); }
+
+    function previewSmartPlan() {
+      const goal = document.getElementById('bd-goal-input').value.trim();
+      if (!goal) return;
+      const plan = synthesizeStepsFromGoal(goal);
+      draftSmartPlan = {
+        id: 't_' + Date.now(),
+        title: goal,
+        desc: 'Generated via Quicktasks Smart Breakdown Assistant',
+        project: workspace.projects.some(p => p.id === plan.project) ? plan.project : workspace.projects[0].id,
+        priority: plan.priority,
+        status: 'todo',
+        dueDate: todayISO(),
+        recurring: 'none',
+        tags: ['smart-plan'],
+        subtasks: plan.steps.map((s, i) => ({ id: 'sp_' + Date.now() + '_' + i, text: s, done: false })),
+        createdAt: Date.now()
+      };
+      document.getElementById('bd-prev-title').textContent = goal;
+      document.getElementById('bd-prev-badge').textContent = plan.priority;
+      document.getElementById('bd-prev-steps').innerHTML = plan.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('');
+      document.getElementById('bd-preview').classList.remove('hidden');
+      document.getElementById('bd-save-row').classList.remove('hidden');
+    }
+
+    function commitSmartPlan() {
+      if (!draftSmartPlan) return;
+      workspace.tasks.unshift(draftSmartPlan);
+      saveWorkspace();
+      closeBreakdownModal();
+      renderActiveView();
+      showToast('Smart Action Plan added to your tasks!', 'var(--emerald)');
+    }
+
+    // -------------------------------------------------------------------------
+    // POMODORO FOCUS TIMER & WEB AUDIO CHIME
+    // -------------------------------------------------------------------------
+    let pomoSeconds = 25 * 60;
+    let pomoTotal = 25 * 60;
+    let pomoTimer = null;
+    let pomoMode = 'focus';
+
+    function openPomodoroModal() {
+      const sel = document.getElementById('pomo-task-select');
+      const openTasks = workspace.tasks.filter(t => t.status !== 'done');
+      sel.innerHTML = `<option value="">General Deep Work Session</option>` +
+        openTasks.map(t => `<option value="${t.id}">${escapeHtml(t.title)}</option>`).join('');
+      document.getElementById('pomo-modal').classList.remove('hidden');
+    }
+    function closePomodoroModal() { document.getElementById('pomo-modal').classList.add('hidden'); }
+
+    function setPomoPreset(mode, mins) {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+      pomoMode = mode;
+      pomoTotal = mins * 60;
+      pomoSeconds = pomoTotal;
+      document.getElementById('pm-focus').classList.toggle('active', mode === 'focus');
+      document.getElementById('pm-short').classList.toggle('active', mode === 'short');
+      document.getElementById('pomo-dot').classList.remove('running');
+      document.getElementById('pomo-toggle-btn').textContent = 'Start';
+      updatePomoDisplay();
+    }
+
+    function togglePomoRunning() {
+      const btn = document.getElementById('pomo-toggle-btn');
+      const dot = document.getElementById('pomo-dot');
+      if (pomoTimer) {
+        clearInterval(pomoTimer);
+        pomoTimer = null;
+        btn.textContent = 'Resume';
+        dot.classList.remove('running');
+      } else {
+        btn.textContent = 'Pause';
+        dot.classList.add('running');
+        pomoTimer = setInterval(() => {
+          pomoSeconds--;
+          updatePomoDisplay();
+          if (pomoSeconds <= 0) {
+            clearInterval(pomoTimer);
+            pomoTimer = null;
+            dot.classList.remove('running');
+            playChime();
+            if (pomoMode === 'focus') {
+              const logged = Math.round(pomoTotal / 60);
+              workspace.pomoStats.sessions = (workspace.pomoStats.sessions || 0) + 1;
+              workspace.pomoStats.minutes = (workspace.pomoStats.minutes || 0) + logged;
+              saveWorkspace();
+              renderActiveView();
+              showToast(`Focus session complete! +${logged}m logged.`, 'var(--emerald)');
+            } else {
+              showToast('Break complete! Ready to focus.');
+            }
+            resetPomoTimer();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetPomoTimer() {
+      if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; }
+      pomoSeconds = pomoTotal;
+      document.getElementById('pomo-dot').classList.remove('running');
+      document.getElementById('pomo-toggle-btn').textContent = 'Start';
+      updatePomoDisplay();
+    }
+
+    function updatePomoDisplay() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      const str = `${m}:${s}`;
+      document.getElementById('pomo-big-clock').textContent = str;
+      document.getElementById('topbar-pomo-time').textContent = str;
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    // -------------------------------------------------------------------------
+    // ACCOUNT SETTINGS, PERMANENT DELETION OTP, PROJECTS, EXPORT & COMMANDS
+    // -------------------------------------------------------------------------
+    function openAccountModal() {
+      document.getElementById('acc-prof-name').textContent = currentUser.name;
+      document.getElementById('acc-prof-email').textContent = currentUser.email;
+      document.getElementById('acc-prof-tier').textContent = `${currentUser.tier} Tier`;
+      document.getElementById('acc-new-pw').value = '';
+      document.getElementById('del-step-1').classList.remove('hidden');
+      document.getElementById('del-step-2').classList.add('hidden');
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+    function closeAccountModal() { document.getElementById('account-modal').classList.add('hidden'); }
+
+    function updateAccountPassword() {
+      const pw = document.getElementById('acc-new-pw').value;
+      if (pw.length < 8) {
+        showToast('Password must be at least 8 characters.', 'var(--rose)');
+        return;
+      }
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []);
+      const idx = accounts.findIndex(a => a.id === currentUser.id);
+      if (idx !== -1) {
+        accounts[idx].password = pw;
+        SafeStore.set(ACCOUNTS_KEY, accounts);
+        currentUser.password = pw;
+        document.getElementById('acc-new-pw').value = '';
+        showToast('Account password updated!', 'var(--emerald)');
+      }
+    }
+
+    function clearSampleTasks() {
+      workspace.tasks = workspace.tasks.filter(t => !t.isSample);
+      saveWorkspace();
+      renderActiveView();
+      showToast('Sample tasks removed.');
+    }
+
+    function initiateDeleteAccountOTP() {
+      window.pendingDeleteOTP = generate6DigitOTP();
+      document.getElementById('del-otp-code').textContent = window.pendingDeleteOTP;
+      document.getElementById('del-otp-input').value = '';
+      document.getElementById('del-step-1').classList.add('hidden');
+      document.getElementById('del-step-2').classList.remove('hidden');
+    }
+
+    function confirmPermanentDeletion() {
+      const entered = document.getElementById('del-otp-input').value.trim();
+      if (!entered || entered !== window.pendingDeleteOTP) {
+        showToast('Invalid 6-digit deletion OTP.', 'var(--rose)');
+        return;
+      }
+      const userId = currentUser.id;
+      const accounts = SafeStore.get(ACCOUNTS_KEY, []).filter(a => a.id !== userId);
+      SafeStore.set(ACCOUNTS_KEY, accounts);
+      SafeStore.remove(workspaceKey(userId));
+      closeAccountModal();
+      logoutUser();
+      showToast('Account and all workspace data permanently deleted.', 'var(--rose)');
+    }
+
+    function openProjectModal() {
+      document.getElementById('new-proj-name').value = '';
+      document.getElementById('project-modal').classList.remove('hidden');
+    }
+    function closeProjectModal() { document.getElementById('project-modal').classList.add('hidden'); }
+
+    function createProjectSpace() {
+      const name = document.getElementById('new-proj-name').value.trim();
+      const color = document.getElementById('new-proj-color').value;
+      if (!name) return;
+      const id = 'proj_' + Date.now();
+      workspace.projects.push({ id, name, color });
+      saveWorkspace();
+      closeProjectModal();
+      renderSidebarProjects();
+      showToast(`Project "${name}" created!`, 'var(--emerald)');
+    }
+
+    function exportWorkspaceJSON() {
+      const blob = new Blob([JSON.stringify({ account: { name: currentUser.name, email: currentUser.email, tier: currentUser.tier }, workspace }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quicktasks-backup.json';
+      a.click();
+      showToast('Exported JSON backup!');
+    }
+
+    function exportWorkspaceCSV() {
+      const rows = [['Title', 'Status', 'Priority', 'Project', 'DueDate'].join(',')];
+      workspace.tasks.forEach(t => {
+        rows.push([`"${(t.title || '').replace(/"/g, '""')}"`, t.status, t.priority, t.project, t.dueDate || ''].join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quicktasks-tasks.csv';
+      a.click();
+      showToast('Exported CSV spreadsheet!');
+    }
+
+    // Command Palette
+    const CMD_ACTIONS = [
+      { label: '+ Create New Task', fn: () => openTaskModal() },
+      { label: '✨ Smart Task Breakdown Assistant', fn: () => openBreakdownModal() },
+      { label: '⏱️ Open Pomodoro Focus Timer', fn: () => openPomodoroModal() },
+      { label: '📋 Go to My Tasks (List View)', fn: () => switchView('list') },
+      { label: '🗂️ Go to Kanban Board', fn: () => switchView('kanban') },
+      { label: '📅 Go to Calendar & Timeline', fn: () => switchView('calendar') },
+      { label: '🔥 Go to Daily Habits & Streaks', fn: () => switchView('habits') },
+      { label: '📊 Go to Productivity Insights', fn: () => switchView('analytics') },
+      { label: '⚙️ Account & Security Settings', fn: () => openAccountModal() },
+      { label: '🌓 Toggle Dark / Light Theme', fn: () => toggleTheme() }
+    ];
+
+    function openCommandModal() {
+      document.getElementById('cmd-search').value = '';
+      renderCommandItems('');
+      document.getElementById('command-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('cmd-search').focus(), 40);
+    }
+    function closeCommandModal() { document.getElementById('command-modal').classList.add('hidden'); }
+
+    function renderCommandItems(q) {
+      const filtered = CMD_ACTIONS.filter(c => c.label.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById('cmd-list').innerHTML = filtered.map(c => `
+        <button type="button" class="nav-item" onclick="closeCommandModal(); (${c.fn.toString()})()">
+          <span>${c.label}</span>
+        </button>
+      `).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (currentUser) openCommandModal();
+      } else if (e.key === 'Escape') {
+        closeCommandModal(); closeTaskModal(); closeBreakdownModal(); closePomodoroModal(); closeAccountModal(); closeProjectModal();
+      }
+    });
+
+    // Boot App on Load
+    (function init() {
+      const savedTheme = SafeStore.get(THEME_KEY, 'dark');
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+      bootSession();
+    })();
+  </script>
+</body>
+</html>
