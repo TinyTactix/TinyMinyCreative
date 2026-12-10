@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProptGiver — Topic-Anchored AI Prompt Engineering Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(6px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #07070b;
+            color: #f4f4f6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #262636; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f56; }
+
+        .glass-panel {
+            background: rgba(16, 16, 24, 0.84);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8 0%, #38bdf8 50%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glow-btn {
+            box-shadow: 0 0 26px rgba(99, 102, 241, 0.35);
+            transition: all 0.22s ease;
+        }
+        .glow-btn:hover:not(:disabled) {
+            box-shadow: 0 0 36px rgba(56, 189, 248, 0.55);
+            transform: translateY(-1px);
+        }
+        .otp-digit:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Ambient Gradient Glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-44 -left-44 w-[480px] h-[480px] bg-indigo-600/15 rounded-full blur-[130px]"></div>
+        <div class="absolute top-1/3 -right-44 w-[480px] h-[480px] bg-cyan-500/10 rounded-full blur-[130px]"></div>
+        <div class="absolute -bottom-44 left-1/3 w-[480px] h-[480px] bg-emerald-500/10 rounded-full blur-[130px]"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. UPFRONT ACCOUNT GATE SCREEN (With 6-Digit OTP & Quick Demo Access) -->
+    <!-- ===================================================================== -->
+    <section id="auth-gate-screen" class="relative z-20 flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 glass-panel rounded-3xl overflow-hidden shadow-2xl border border-zinc-800/90 animate-fade-in">
+            
+            <!-- Left Feature Column -->
+            <div class="lg:col-span-6 p-7 sm:p-10 bg-gradient-to-br from-indigo-950/75 via-zinc-900/95 to-zinc-950 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-zinc-800/80 space-y-7">
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-400 flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-brain text-zinc-950 text-xl"></i>
+                        </div>
+                        <div>
+                            <span class="font-extrabold text-2xl tracking-tight text-white">Propt<span class="text-cyan-400">Giver</span></span>
+                            <span class="ml-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Topic-Grounded v4</span>
+                        </div>
+                    </div>
+
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight pt-1">
+                        Zero Generic Filler. <span class="gradient-text">100% Anchored to Your Exact Topic.</span>
+                    </h1>
+                    <p class="text-sm text-zinc-400 leading-relaxed">
+                        ProptGiver deconstructs your exact subject, extracts domain entities, constraints, and visual/technical specifics, and crafts bespoke mega-prompts for every leading AI.
+                    </p>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-zinc-900/75 border border-zinc-800">
+                        <i class="fa-solid fa-bullseye text-cyan-400 mt-0.5 text-sm"></i>
+                        <div>
+                            <p class="font-semibold text-zinc-100">Deep Topic Entity & Domain Extraction</p>
+                            <p class="text-zinc-400 mt-0.5">Every section—role, reasoning steps, edge cases, and deliverables—is custom-engineered around your exact words.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-zinc-900/75 border border-zinc-800">
+                        <i class="fa-solid fa-layer-group text-indigo-400 mt-0.5 text-sm"></i>
+                        <div>
+                            <p class="font-semibold text-zinc-100">Native Syntax for Every Major AI</p>
+                            <p class="text-zinc-400 mt-0.5">Claude XML &lt;thinking&gt;, ChatGPT Rubric Trees, Gemini Trade-Off Matrices, Grok First-Principles, Midjourney/Imagen & Veo/Sora.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-3 rounded-xl bg-zinc-900/75 border border-zinc-800">
+                        <i class="fa-solid fa-vault text-emerald-400 mt-0.5 text-sm"></i>
+                        <div>
+                            <p class="font-semibold text-zinc-100">Personal Prompt Vault & JSON Backup</p>
+                            <p class="text-zinc-400 mt-0.5">Save, filter, refine, export, and import your custom prompt library under your account.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Auth & 6-Digit OTP Column -->
+            <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center bg-zinc-950/70">
+                
+                <!-- Form Step -->
+                <div id="gate-form-container" class="space-y-5">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">Enter ProptGiver Studio</h2>
+                        <p class="text-xs text-zinc-400 mt-1">Sign in, create an OTP-verified account, or launch Quick Demo Access.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-900 border border-zinc-800">
+                        <button type="button" id="gate-tab-login" onclick="setGateMode('login')" class="py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all cursor-pointer">Sign In</button>
+                        <button type="button" id="gate-tab-signup" onclick="setGateMode('signup')" class="py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all cursor-pointer">Create Account (OTP)</button>
+                    </div>
+
+                    <form id="gate-auth-form" onsubmit="handleGateSubmit(event)" class="space-y-4">
+                        <div id="gate-name-wrap" class="hidden space-y-1.5">
+                            <label class="text-xs font-medium text-zinc-300">Full Name / Creator Handle</label>
+                            <input type="text" id="gate-name" placeholder="e.g., Rohan Verma" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 focus:border-indigo-500 text-sm text-white focus:outline-none">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-medium text-zinc-300">Email Address</label>
+                            <input type="email" id="gate-email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 focus:border-indigo-500 text-sm text-white focus:outline-none">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-medium text-zinc-300">Password</label>
+                                <span id="pass-hint" class="hidden text-[11px] text-zinc-500">Min 8 chars</span>
+                            </div>
+                            <input type="password" id="gate-password" required minlength="8" placeholder="•••••••• (min 8 characters)" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 focus:border-indigo-500 text-sm text-white focus:outline-none">
+                        </div>
+
+                        <div id="gate-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl p-3"></div>
+
+                        <button type="submit" id="gate-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-semibold text-sm glow-btn cursor-pointer">
+                            Sign In to Studio
+                        </button>
+                    </form>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-zinc-800"></div>
+                        <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-zinc-500">Instant Access</span>
+                        <div class="flex-grow border-t border-zinc-800"></div>
+                    </div>
+
+                    <button type="button" onclick="launchQuickDemoAccess()" class="w-full py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/90 hover:border-cyan-500/50 text-zinc-100 font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer">
+                        <i class="fa-solid fa-bolt text-amber-400"></i>
+                        <span>Quick Demo Access (1-Click Enter)</span>
+                    </button>
+                </div>
+
+                <!-- 6-Digit OTP Verification Step -->
+                <div id="gate-otp-container" class="hidden space-y-5 animate-fade-in">
+                    <div class="text-center space-y-2">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mx-auto text-xl">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white">Verify 6-Digit Security OTP</h3>
+                        <p class="text-xs text-zinc-400">
+                            Enter the 6-digit verification code sent to <span id="otp-target-email" class="text-cyan-300 font-mono"></span>.
+                        </p>
+                    </div>
+
+                    <!-- Interactive Simulated Inbox Banner -->
+                    <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-between">
+                        <span class="text-xs text-indigo-200"><i class="fa-solid fa-envelope-open-text mr-1.5"></i> Simulated Inbox OTP:</span>
+                        <span id="simulated-otp-display" class="font-mono font-bold text-base tracking-widest text-cyan-300 bg-zinc-950 px-3 py-1 rounded-lg border border-zinc-800">000000</span>
+                    </div>
+
+                    <div class="flex justify-center gap-2" id="signup-otp-inputs">
+                        <input type="text" maxlength="1" inputmode="numeric" class="otp-digit w-11 h-12 text-center font-mono text-lg font-bold rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none">
+                        <input type="text" maxlength="1" inputmode="numeric" class="otp-digit w-11 h-12 text-center font-mono text-lg font-bold rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none">
+                        <input type="text" maxlength="1" inputmode="numeric" class="otp-digit w-11 h-12 text-center font-mono text-lg font-bold rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none">
+                        <input type="text" maxlength="1" inputmode="numeric" class="otp-digit w-11 h-12 text-center font-mono text-lg font-bold rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none">
+                        <input type="text" maxlength="1" inputmode="numeric" class="otp-digit w-11 h-12 text-center font-mono text-lg font-bold rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none">
+                        <input type="text" maxlength="1" inputmode="numeric" class="otp-digit w-11 h-12 text-center font-mono text-lg font-bold rounded-xl bg-zinc-900 border border-zinc-700 text-white focus:outline-none">
+                    </div>
+
+                    <div id="otp-error" class="hidden text-xs text-red-400 text-center"></div>
+
+                    <button type="button" onclick="verifySignupOTP()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-zinc-950 font-bold text-sm transition-all cursor-pointer">
+                        Verify OTP & Unlock Studio
+                    </button>
+
+                    <div class="flex items-center justify-between text-xs text-zinc-400 pt-1">
+                        <button type="button" onclick="cancelOTPStep()" class="hover:text-white cursor-pointer"><i class="fa-solid fa-arrow-left mr-1"></i> Back</button>
+                        <button type="button" onclick="resendSignupOTP()" class="text-cyan-400 hover:text-cyan-300 cursor-pointer">Resend Code</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. MAIN PROPTGIVER STUDIO WORKSPACE                                   -->
+    <!-- ===================================================================== -->
+    <div id="studio-app-shell" class="hidden flex-1 flex flex-col relative z-10">
+
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-40 glass-panel border-b border-zinc-800/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+                <!-- Logo & Active Engine Mode Badge -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchStudioTab('architect')">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-400 flex items-center justify-center shadow-md shrink-0">
+                        <i class="fa-solid fa-brain text-zinc-950 text-base"></i>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-lg tracking-tight text-white">Propt<span class="text-cyan-400">Giver</span></span>
+                        <span id="header-engine-status" class="hidden sm:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Live AI Synthesis Active
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1.5 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800">
+                    <button id="tab-btn-architect" onclick="switchStudioTab('architect')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Studio</span>
+                    </button>
+                    <button id="tab-btn-vault" onclick="switchStudioTab('vault')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-vault"></i>
+                        <span>Saved Vault</span>
+                        <span id="vault-badge" class="px-1.5 py-0.2 text-[11px] rounded-full bg-zinc-800 text-cyan-300 font-mono">0</span>
+                    </button>
+                </nav>
+
+                <!-- Account Button -->
+                <button onclick="openAccountModal()" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition-all cursor-pointer">
+                    <div id="nav-avatar" class="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-500 to-cyan-500 flex items-center justify-center text-xs font-extrabold text-zinc-950">
+                        PG
+                    </div>
+                    <div class="hidden md:block text-left">
+                        <p id="nav-user-name" class="text-xs font-semibold text-zinc-100 leading-none">Creator</p>
+                        <p id="nav-user-badge" class="text-[10px] text-emerald-400 leading-tight mt-0.5">Verified OTP</p>
+                    </div>
+                    <i class="fa-solid fa-gear text-zinc-400 text-xs ml-0.5"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Container -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+            <!-- ============================================================= -->
+            <!-- VIEW 1: PROMPT ARCHITECT STUDIO                               -->
+            <!-- ============================================================= -->
+            <div id="studio-view-architect" class="space-y-7 animate-fade-in">
+
+                <div class="glass-panel rounded-2xl p-5 sm:p-7 border border-zinc-800/90 shadow-2xl space-y-6">
+                    
+                    <!-- Row 1: Modality & Depth Selector -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        <!-- Modality Switcher (7 cols) -->
+                        <div class="lg:col-span-7 space-y-2">
+                            <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-mono">1</span>
+                                Modality Switcher
+                            </label>
+                            <div class="grid grid-cols-3 gap-2.5">
+                                <button type="button" data-modality="text" onclick="setModality('text')" class="modality-btn p-3 rounded-xl border border-indigo-500 bg-indigo-500/15 text-left transition-all cursor-pointer">
+                                    <i class="fa-solid fa-pen-nib text-indigo-400 text-sm mb-1 block"></i>
+                                    <div class="text-xs sm:text-sm font-bold text-white">Text & Reasoning</div>
+                                    <div class="text-[10px] text-zinc-400">Claude, ChatGPT, Gemini, Grok</div>
+                                </button>
+                                <button type="button" data-modality="image" onclick="setModality('image')" class="modality-btn p-3 rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 text-left transition-all cursor-pointer">
+                                    <i class="fa-solid fa-camera-retro text-pink-400 text-sm mb-1 block"></i>
+                                    <div class="text-xs sm:text-sm font-bold text-white">Image Generation</div>
+                                    <div class="text-[10px] text-zinc-400">Midjourney, Imagen 3, Flux, DALL-E</div>
+                                </button>
+                                <button type="button" data-modality="video" onclick="setModality('video')" class="modality-btn p-3 rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 text-left transition-all cursor-pointer">
+                                    <i class="fa-solid fa-clapperboard text-cyan-400 text-sm mb-1 block"></i>
+                                    <div class="text-xs sm:text-sm font-bold text-white">Video Generation</div>
+                                    <div class="text-[10px] text-zinc-400">Veo / Sora, Runway, Kling, Pika</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Depth Selector (5 cols) -->
+                        <div class="lg:col-span-5 space-y-2">
+                            <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-mono">2</span>
+                                Prompt Depth Selector
+                            </label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" data-depth="focused" onclick="setDepth('focused')" class="depth-btn p-3 rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 text-left transition-all cursor-pointer">
+                                    <div class="text-xs font-bold text-white">Focused</div>
+                                    <div class="text-[10px] text-zinc-400 mt-0.5">~250w</div>
+                                    <div class="text-[10px] text-indigo-400 mt-1">Crisp & Direct</div>
+                                </button>
+                                <button type="button" data-depth="architect" onclick="setDepth('architect')" class="depth-btn p-3 rounded-xl border border-cyan-500 bg-cyan-500/15 text-left transition-all cursor-pointer">
+                                    <div class="text-xs font-bold text-white">Deep Architect</div>
+                                    <div class="text-[10px] text-zinc-300 mt-0.5">~500w</div>
+                                    <div class="text-[10px] text-cyan-300 mt-1 font-semibold">Full Blueprint</div>
+                                </button>
+                                <button type="button" data-depth="mastermind" onclick="setDepth('mastermind')" class="depth-btn p-3 rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 text-left transition-all cursor-pointer">
+                                    <div class="text-xs font-bold text-white">Mastermind</div>
+                                    <div class="text-[10px] text-zinc-400 mt-0.5">800w+</div>
+                                    <div class="text-[10px] text-emerald-400 mt-1">Max Rigor</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Target AI Filter (Dynamic per Modality) -->
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-md bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-mono">3</span>
+                            Target AI Filter
+                        </label>
+                        <div class="flex flex-wrap gap-2" id="ai-filter-pills">
+                            <!-- Rendered dynamically based on Modality -->
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Main Topic Input Box -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label for="topic-input" class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-md bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-mono">4</span>
+                                Write Your Exact Topic, Idea, or Project
+                            </label>
+                            <button type="button" onclick="clearTopicInputs()" class="text-xs text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer">
+                                Clear Topic
+                            </button>
+                        </div>
+                        <textarea id="topic-input" rows="3" placeholder="e.g., Build a high-converting SaaS landing page for an AI fitness coach | Cyberpunk samurai standing in neon Tokyo rain at midnight | Drone shot flying through a bioluminescent avatar-style forest" class="w-full rounded-xl bg-zinc-950/95 border border-zinc-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-zinc-100 placeholder-zinc-600 p-4 text-sm sm:text-base transition-all resize-none"></textarea>
+
+                        <!-- One-Click Smart Topic Chips / Modifiers -->
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                            <span class="text-[11px] font-semibold text-zinc-500 mr-1"><i class="fa-solid fa-sparkles text-amber-400 mr-1"></i>Smart Boosters:</span>
+                            <button type="button" data-chip="Step-by-Step Reasoning" onclick="toggleSmartChip(this)" class="smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer">+ Step-by-Step Reasoning</button>
+                            <button type="button" data-chip="Edge Cases & Critique" onclick="toggleSmartChip(this)" class="smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer">+ Edge Cases & Critique</button>
+                            <button type="button" data-chip="Photorealistic 8K Optics" onclick="toggleSmartChip(this)" class="smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer">+ Photorealistic 8K Optics</button>
+                            <button type="button" data-chip="Cinematic Camera Motion" onclick="toggleSmartChip(this)" class="smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer">+ Cinematic Camera Motion</button>
+                            <button type="button" data-chip="Actionable Examples" onclick="toggleSmartChip(this)" class="smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer">+ Actionable Examples</button>
+                        </div>
+                    </div>
+
+                    <!-- Optional Context & Specifics Collapsible Drawer -->
+                    <div class="rounded-xl border border-zinc-800/90 bg-zinc-950/60 overflow-hidden">
+                        <button type="button" onclick="toggleContextDrawer()" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-zinc-900/50 transition-colors cursor-pointer">
+                            <div class="flex items-center gap-2 text-xs font-semibold text-zinc-300">
+                                <i class="fa-solid fa-sliders text-cyan-400"></i>
+                                <span>Optional: Context & Specifics (Target Audience, Tone/Style, Key Details/Constraints)</span>
+                            </div>
+                            <i id="context-drawer-chevron" class="fa-solid fa-chevron-down text-xs text-zinc-500 transition-transform"></i>
+                        </button>
+                        <div id="context-drawer-body" class="hidden px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-zinc-800/70">
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-medium text-zinc-400">Target Audience / End Viewer</label>
+                                <input type="text" id="ctx-audience" placeholder="e.g., Busy tech founders, Gen-Z gamers, IMAX audience" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-medium text-zinc-400">Tone / Aesthetic Style</label>
+                                <input type="text" id="ctx-tone" placeholder="e.g., Persuasive & data-backed, Neo-noir, Architectural" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[11px] font-medium text-zinc-400">Key Details / Must-Include Constraints</label>
+                                <input type="text" id="ctx-constraints" placeholder="e.g., Include pricing tiers, 16:9 ratio, no clichés" class="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primary Generate Action Bar -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 border-t border-zinc-800/80">
+                        <div class="text-xs text-zinc-400 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-check text-emerald-400"></i>
+                            <span>Every section is strictly anchored to your exact topic—zero generic templates.</span>
+                        </div>
+                        <button id="synthesize-btn" onclick="generateTopicPrompts()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm sm:text-base glow-btn flex items-center justify-center gap-2.5 cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Generate Topic-Tailored Prompts</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Synthesis Loading State -->
+                <div id="synthesis-loader" class="hidden glass-panel rounded-2xl p-10 text-center space-y-4 border border-indigo-500/30">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-cyan-400 flex items-center justify-center mx-auto">
+                        <i class="fa-solid fa-atom fa-spin text-2xl"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h3 class="text-lg font-bold text-white">Deconstructing Your Topic & Engineering Prompts...</h3>
+                        <p id="loader-topic-preview" class="text-xs text-cyan-300 font-mono max-w-xl mx-auto truncate"></p>
+                        <p class="text-xs text-zinc-400 max-w-md mx-auto">Extracting domain entities, audience psychology, edge cases, and native AI syntax tailored specifically to your input.</p>
+                    </div>
+                </div>
+
+                <!-- Generated Output Cards Container -->
+                <div id="results-wrapper" class="hidden space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-zinc-900/80 border border-zinc-800 p-4 rounded-2xl">
+                        <div class="space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-base sm:text-lg font-bold text-white">Topic-Engineered Prompts Ready</h2>
+                                <span id="result-engine-badge" class="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live AI Synthesis Active</span>
+                            </div>
+                            <p id="result-topic-summary" class="text-xs text-zinc-400 truncate max-w-2xl"></p>
+                        </div>
+                        <button onclick="copyAllResults()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shrink-0">
+                            <i class="fa-regular fa-copy"></i> Copy All Prompts
+                        </button>
+                    </div>
+
+                    <div id="prompts-output-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <!-- Prompt Cards Injected Here -->
+                    </div>
+                </div>
+
+                <!-- Instant Examples Bar -->
+                <div class="space-y-3 pt-1">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-amber-400"></i> Try Instant Topic Examples (Click to Test)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                        <button type="button" onclick="runExample('text', 'Build a high-converting SaaS landing page for an AI fitness coach that adapts workouts from Apple Watch HRV data')" class="p-4 rounded-xl bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 hover:border-indigo-500/50 text-left transition-all space-y-1.5 cursor-pointer group">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">Text & Reasoning</span>
+                            <div class="text-xs font-bold text-zinc-100 group-hover:text-white">SaaS Landing Page for AI Fitness Coach</div>
+                            <p class="text-[11px] text-zinc-500 line-clamp-2">Weaves Apple Watch HRV data, conversion copywriting, and objection handling into Claude, ChatGPT, Gemini & Grok.</p>
+                        </button>
+
+                        <button type="button" onclick="runExample('image', 'Cyberpunk samurai standing in neon Tokyo rain at midnight, reflection of holographic kanji on wet katana blade')" class="p-4 rounded-xl bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 hover:border-pink-500/50 text-left transition-all space-y-1.5 cursor-pointer group">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500/15 text-pink-300">Image Generation</span>
+                            <div class="text-xs font-bold text-zinc-100 group-hover:text-white">Cyberpunk Samurai in Neon Tokyo Rain</div>
+                            <p class="text-[11px] text-zinc-500 line-clamp-2">Generates bespoke optics, wet metal specular lighting, and clean prompts for Midjourney v6, Imagen 3, Flux.1 & DALL-E 3.</p>
+                        </button>
+
+                        <button type="button" onclick="runExample('video', 'FPV drone shot flying rapidly through a bioluminescent avatar-style forest at twilight with glowing spores and floating waterfalls')" class="p-4 rounded-xl bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 hover:border-cyan-500/50 text-left transition-all space-y-1.5 cursor-pointer group">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Video Generation</span>
+                            <div class="text-xs font-bold text-zinc-100 group-hover:text-white">Bioluminescent Forest FPV Drone Shot</div>
+                            <p class="text-[11px] text-zinc-500 line-clamp-2">Creates time-coded [00:00–00:08] motion trajectories for Veo / Sora, Runway Gen-3, Kling / Luma & Pika.</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- VIEW 2: SAVED PROMPT VAULT                                    -->
+            <!-- ============================================================= -->
+            <div id="studio-view-vault" class="hidden space-y-6 animate-fade-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                            <i class="fa-solid fa-vault text-cyan-400"></i> Saved Prompt Vault
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-1">Search, filter, copy, or load any saved prompt back into the Studio.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="vault-search" oninput="renderVault()" placeholder="Search topic or AI..." class="px-3.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <select id="vault-filter-mod" onchange="renderVault()" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 focus:outline-none">
+                            <option value="all">All Modalities</option>
+                            <option value="text">Text & Reasoning</option>
+                            <option value="image">Image Generation</option>
+                            <option value="video">Video Generation</option>
+                        </select>
+                        <select id="vault-filter-ai" onchange="renderVault()" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 focus:outline-none">
+                            <option value="all">All AIs</option>
+                            <option value="Claude">Claude</option>
+                            <option value="ChatGPT">ChatGPT</option>
+                            <option value="Gemini">Gemini</option>
+                            <option value="Grok">Grok</option>
+                            <option value="Midjourney">Midjourney v6</option>
+                            <option value="Imagen">Imagen 3</option>
+                            <option value="Flux">Flux.1</option>
+                            <option value="DALL-E">DALL-E 3</option>
+                            <option value="Veo">Veo / Sora</option>
+                            <option value="Runway">Runway Gen-3</option>
+                            <option value="Kling">Kling / Luma</option>
+                            <option value="Pika">Pika</option>
+                        </select>
+                        <button onclick="switchStudioTab('architect')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all cursor-pointer">
+                            + New Prompt
+                        </button>
+                    </div>
+                </div>
+
+                <div id="vault-empty" class="hidden glass-panel rounded-2xl p-12 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-500 flex items-center justify-center mx-auto text-xl">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-zinc-200">No Saved Prompts Found</h3>
+                    <p class="text-xs text-zinc-500 max-w-sm mx-auto">Generate topic-tailored prompts in the Studio and click "Save to Vault" to build your personal library.</p>
+                    <button onclick="switchStudioTab('architect')" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Go to Studio</button>
+                </div>
+
+                <div id="vault-grid" class="grid grid-cols-1 gap-5">
+                    <!-- Saved Cards Injected Here -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. ACCOUNT SETTINGS, JSON EXPORT/IMPORT & OTP DELETION MODAL          -->
+    <!-- ===================================================================== -->
+    <div id="account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+        <div class="glass-panel w-full max-w-md rounded-2xl p-6 sm:p-7 border border-zinc-800 shadow-2xl relative space-y-5 max-h-[92vh] overflow-y-auto">
+            <button onclick="closeAccountModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3.5">
+                <div id="modal-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-cyan-500 flex items-center justify-center text-base font-extrabold text-zinc-950">
+                    PG
+                </div>
+                <div>
+                    <h3 id="modal-user-name" class="text-lg font-bold text-white">Creator</h3>
+                    <p id="modal-user-email" class="text-xs text-zinc-400 font-mono">creator@proptgiver.ai</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-zinc-950/80 border border-zinc-800">
+                <div>
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Account Status</p>
+                    <p id="modal-account-tier" class="text-xs font-bold text-emerald-400 mt-0.5">Verified OTP</p>
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-wider text-zinc-500">Saved Vault</p>
+                    <p id="modal-vault-count" class="text-xs font-bold text-cyan-300 font-mono mt-0.5">0 Prompts</p>
+                </div>
+            </div>
+
+            <!-- Export / Import Saved Prompts JSON -->
+            <div class="space-y-2 pt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Vault Backup & Portability (JSON)</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="exportVaultJSON()" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <i class="fa-solid fa-download text-cyan-400"></i> Export JSON
+                    </button>
+                    <label class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <i class="fa-solid fa-upload text-indigo-400"></i> Import JSON
+                        <input type="file" id="import-json-input" accept=".json" onchange="importVaultJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Sign Out -->
+            <button type="button" onclick="signOutCurrentUser()" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </button>
+
+            <!-- Danger Zone: Permanent Account Deletion with 6-Digit OTP -->
+            <div class="pt-4 border-t border-zinc-800/90 space-y-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-red-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Danger Zone — Delete Account
+                </p>
+
+                <div id="delete-init-box">
+                    <button type="button" onclick="initiateDeleteOTP()" class="w-full py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-semibold transition-all cursor-pointer">
+                        Request 6-Digit OTP to Delete Account
+                    </button>
+                </div>
+
+                <div id="delete-otp-box" class="hidden space-y-3 p-3.5 rounded-xl bg-red-950/25 border border-red-500/30 animate-fade-in">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-red-200">Deletion OTP Code:</span>
+                        <span id="delete-simulated-otp" class="font-mono font-bold text-red-300 bg-zinc-950 px-2.5 py-0.5 rounded border border-red-500/30">000000</span>
+                    </div>
+                    <input type="text" id="delete-otp-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-red-500/40 text-center font-mono text-sm text-white tracking-widest focus:outline-none">
+                    <button type="button" onclick="confirmDeleteAccountWithOTP()" class="w-full py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all cursor-pointer">
+                        Permanently Delete Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-stack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: AUTH, TOPIC PARSER, LIVE GEMINI API & LOCAL ENGINE        -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_USERS_KEY = 'proptgiver_users_v4';
+        const STORAGE_SESSION_KEY = 'proptgiver_session_v4';
+
+        const MODALITY_MODELS = {
+            text: [
+                { id: 'Claude', label: 'Claude (XML + <thinking>)', icon: 'fa-feather-pointed text-amber-400' },
+                { id: 'ChatGPT', label: 'ChatGPT (Role + Rubric)', icon: 'fa-bolt text-emerald-400' },
+                { id: 'Gemini', label: 'Gemini (Multi-Angle Matrix)', icon: 'fa-diamond text-blue-400' },
+                { id: 'Grok', label: 'Grok (First-Principles)', icon: 'fa-xmark text-zinc-200' }
+            ],
+            image: [
+                { id: 'Midjourney v6', label: 'Midjourney v6', icon: 'fa-palette text-pink-400' },
+                { id: 'Imagen 3', label: 'Imagen 3 / Gemini Image', icon: 'fa-wand-magic-sparkles text-blue-400' },
+                { id: 'Flux.1', label: 'Flux.1 / Stable Diffusion', icon: 'fa-sliders text-purple-400' },
+                { id: 'DALL-E 3', label: 'DALL-E 3', icon: 'fa-image text-emerald-400' }
+            ],
+            video: [
+                { id: 'Veo / Sora', label: 'Veo / Sora', icon: 'fa-film text-cyan-400' },
+                { id: 'Runway Gen-3', label: 'Runway Gen-3', icon: 'fa-video text-indigo-400' },
+                { id: 'Kling / Luma', label: 'Kling / Luma', icon: 'fa-clapperboard text-amber-400' },
+                { id: 'Pika', label: 'Pika', icon: 'fa-bolt text-pink-400' }
+            ]
+        };
+
+        const state = {
+            gateMode: 'login',
+            pendingRegistration: null,
+            activeOTP: null,
+            deleteOTP: null,
+            currentUser: null,
+            modality: 'text',
+            depth: 'architect',
+            targetAI: 'all',
+            activeChips: new Set(),
+            currentResults: [],
+            engineStatusText: 'Live AI Synthesis Active'
+        };
+
+        // ---------------------------------------------------------------------
+        // 1. UTILITIES (TOAST, CLIPBOARD, ESCAPE, WORD/TOKEN COUNTER)
+        // ---------------------------------------------------------------------
+        function showToast(msg, type = 'success') {
+            const stack = document.getElementById('toast-stack');
+            const el = document.createElement('div');
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                info: 'fa-circle-info text-cyan-400',
+                warn: 'fa-triangle-exclamation text-amber-400',
+                error: 'fa-circle-xmark text-red-400'
+            };
+            el.className = "pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-zinc-900/95 border border-zinc-700/90 text-zinc-100 text-xs font-medium shadow-2xl animate-fade-in max-w-sm";
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm shrink-0"></i><span>${msg}</span>`;
+            stack.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(6px)';
+                el.style.transition = 'all 0.25s ease';
+                setTimeout(() => el.remove(), 250);
+            }, 3400);
+        }
+
+        function copyTextSafe(text, btnEl = null) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied to clipboard! Ready to paste into your AI.');
+                if (btnEl) {
+                    const orig = btnEl.innerHTML;
+                    btnEl.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-300">Copied!</span>`;
+                    setTimeout(() => { btnEl.innerHTML = orig; }, 1800);
+                }
+            } catch {
+                showToast('Select text and press Ctrl+C / Cmd+C to copy.', 'warn');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getCounts(text) {
+            const words = text.trim().split(/\s+/).filter(Boolean).length;
+            return { words, tokens: Math.round(words * 1.33) };
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. UPFRONT ACCOUNT GATE (6-DIGIT OTP + QUICK DEMO ACCESS)
+        // ---------------------------------------------------------------------
+        function getUsersDB() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '{}'); }
+            catch { return {}; }
+        }
+
+        function saveUsersDB(db) {
+            localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(db));
+        }
+
+        function genOTP() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        function setGateMode(mode) {
+            state.gateMode = mode;
+            const loginTab = document.getElementById('gate-tab-login');
+            const signupTab = document.getElementById('gate-tab-signup');
+            const nameWrap = document.getElementById('gate-name-wrap');
+            const passHint = document.getElementById('pass-hint');
+            const submitBtn = document.getElementById('gate-submit-btn');
+            document.getElementById('gate-error').classList.add('hidden');
+
+            if (mode === 'login') {
+                loginTab.className = "py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all cursor-pointer";
+                signupTab.className = "py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all cursor-pointer";
+                nameWrap.classList.add('hidden');
+                passHint.classList.add('hidden');
+                submitBtn.textContent = "Sign In to Studio";
+            } else {
+                signupTab.className = "py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-all cursor-pointer";
+                loginTab.className = "py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all cursor-pointer";
+                nameWrap.classList.remove('hidden');
+                passHint.classList.remove('hidden');
+                submitBtn.textContent = "Send 6-Digit Verification OTP";
+            }
+        }
+
+        function handleGateSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('gate-email').value.trim().toLowerCase();
+            const password = document.getElementById('gate-password').value;
+            const name = document.getElementById('gate-name').value.trim() || email.split('@')[0];
+            const errEl = document.getElementById('gate-error');
+            errEl.classList.add('hidden');
+
+            const db = getUsersDB();
+
+            if (state.gateMode === 'login') {
+                const user = db[email];
+                if (!user) {
+                    errEl.textContent = "Account not found. Switch to 'Create Account (OTP)' or use Quick Demo Access.";
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (user.password !== password) {
+                    errEl.textContent = "Incorrect password. Please check and try again.";
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                enterStudio(user);
+                showToast(`Welcome back, ${user.name}!`);
+            } else {
+                if (password.length < 8) {
+                    errEl.textContent = "Password must be at least 8 characters long.";
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (db[email]) {
+                    errEl.textContent = "An account with this email already exists. Please Sign In.";
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                const otp = genOTP();
+                state.activeOTP = otp;
+                state.pendingRegistration = { email, password, name, isDemo: false, vault: [] };
+
+                document.getElementById('otp-target-email').textContent = email;
+                document.getElementById('simulated-otp-display').textContent = otp;
+                document.getElementById('gate-form-container').classList.add('hidden');
+                document.getElementById('gate-otp-container').classList.remove('hidden');
+                document.getElementById('otp-error').classList.add('hidden');
+                clearOTPBoxes();
+                showToast(`Simulated Inbox OTP: ${otp}`, 'info');
+            }
+        }
+
+        function resendSignupOTP() {
+            if (!state.pendingRegistration) return;
+            const otp = genOTP();
+            state.activeOTP = otp;
+            document.getElementById('simulated-otp-display').textContent = otp;
+            clearOTPBoxes();
+            showToast(`New 6-digit OTP generated: ${otp}`, 'info');
+        }
+
+        function cancelOTPStep() {
+            document.getElementById('gate-otp-container').classList.add('hidden');
+            document.getElementById('gate-form-container').classList.remove('hidden');
+        }
+
+        function verifySignupOTP() {
+            const boxes = document.querySelectorAll('#signup-otp-inputs .otp-digit');
+            const code = Array.from(boxes).map(b => b.value.trim()).join('');
+            const otpErr = document.getElementById('otp-error');
+
+            if (code.length !== 6 || code !== state.activeOTP) {
+                otpErr.textContent = "Invalid 6-digit OTP. Check the simulated inbox code shown above.";
+                otpErr.classList.remove('hidden');
+                return;
+            }
+
+            const newUser = state.pendingRegistration;
+            const db = getUsersDB();
+            db[newUser.email] = newUser;
+            saveUsersDB(db);
+
+            state.pendingRegistration = null;
+            state.activeOTP = null;
+            enterStudio(newUser);
+            showToast('Account verified with 6-digit OTP!');
+        }
+
+        function launchQuickDemoAccess() {
+            const db = getUsersDB();
+            const demoEmail = 'demo@proptgiver.studio';
+            if (!db[demoEmail]) {
+                db[demoEmail] = {
+                    email: demoEmail,
+                    name: 'Demo Creator',
+                    password: 'DemoUser123',
+                    isDemo: true,
+                    vault: []
+                };
+                saveUsersDB(db);
+            }
+            enterStudio(db[demoEmail]);
+            showToast('Entered Studio via Quick Demo Access!');
+        }
+
+        function enterStudio(user) {
+            state.currentUser = user;
+            localStorage.setItem(STORAGE_SESSION_KEY, user.email);
+
+            document.getElementById('auth-gate-screen').classList.add('hidden');
+            document.getElementById('studio-app-shell').classList.remove('hidden');
+
+            const initials = (user.name || 'PG').slice(0, 2).toUpperCase();
+            document.getElementById('nav-avatar').textContent = initials;
+            document.getElementById('nav-user-name').textContent = user.name;
+            document.getElementById('nav-user-badge').textContent = user.isDemo ? 'Demo Mode' : 'Verified OTP';
+
+            document.getElementById('modal-avatar').textContent = initials;
+            document.getElementById('modal-user-name').textContent = user.name;
+            document.getElementById('modal-user-email').textContent = user.email;
+            document.getElementById('modal-account-tier').textContent = user.isDemo ? 'Quick Demo Session' : 'Verified OTP Account';
+
+            renderAIFilterPills();
+            updateVaultBadge();
+        }
+
+        function signOutCurrentUser() {
+            closeAccountModal();
+            state.currentUser = null;
+            localStorage.removeItem(STORAGE_SESSION_KEY);
+            document.getElementById('studio-app-shell').classList.add('hidden');
+            document.getElementById('auth-gate-screen').classList.remove('hidden');
+            document.getElementById('gate-otp-container').classList.add('hidden');
+            document.getElementById('gate-form-container').classList.remove('hidden');
+            showToast('Signed out.', 'info');
+        }
+
+        // Account Modal, JSON Export/Import & OTP Deletion
+        function openAccountModal() {
+            document.getElementById('delete-init-box').classList.remove('hidden');
+            document.getElementById('delete-otp-box').classList.add('hidden');
+            document.getElementById('modal-vault-count').textContent = `${(state.currentUser?.vault || []).length} Prompts`;
+            const modal = document.getElementById('account-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAccountModal() {
+            const modal = document.getElementById('account-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function exportVaultJSON() {
+            const vaultData = state.currentUser?.vault || [];
+            const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), prompts: vaultData }, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `proptgiver-vault-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Vault exported as JSON!');
+        }
+
+        function importVaultJSON(e) {
+            const file = e.target.files?.[0];
+            if (!file || !state.currentUser) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(reader.result);
+                    const incoming = Array.isArray(parsed) ? parsed : (parsed.prompts || []);
+                    if (!Array.isArray(incoming)) throw new Error('Invalid format');
+
+                    const db = getUsersDB();
+                    const user = db[state.currentUser.email];
+                    const existingTexts = new Set((user.vault || []).map(v => v.fullPrompt));
+                    let added = 0;
+
+                    incoming.forEach((item, i) => {
+                        if (item.fullPrompt && !existingTexts.has(item.fullPrompt)) {
+                            user.vault.unshift({
+                                vaultId: `imp-${Date.now()}-${i}`,
+                                aiName: item.aiName || 'AI Model',
+                                architectureTag: item.architectureTag || 'Imported Prompt',
+                                badgeTheme: item.badgeTheme || 'blue',
+                                modality: item.modality || 'text',
+                                topic: item.topic || 'Imported Topic',
+                                fullPrompt: item.fullPrompt,
+                                cleanCopyPrompt: item.cleanCopyPrompt || ''
+                            });
+                            added++;
+                        }
+                    });
+
+                    db[state.currentUser.email] = user;
+                    saveUsersDB(db);
+                    state.currentUser = user;
+                    updateVaultBadge();
+                    document.getElementById('modal-vault-count').textContent = `${user.vault.length} Prompts`;
+                    renderVault();
+                    showToast(`Imported ${added} prompt(s) into your Vault!`);
+                } catch {
+                    showToast('Invalid JSON file format.', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function initiateDeleteOTP() {
+            const otp = genOTP();
+            state.deleteOTP = otp;
+            document.getElementById('delete-simulated-otp').textContent = otp;
+            document.getElementById('delete-otp-input').value = '';
+            document.getElementById('delete-init-box').classList.add('hidden');
+            document.getElementById('delete-otp-box').classList.remove('hidden');
+            showToast(`Deletion OTP sent: ${otp}`, 'warn');
+        }
+
+        function confirmDeleteAccountWithOTP() {
+            const val = document.getElementById('delete-otp-input').value.trim();
+            if (val !== state.deleteOTP) {
+                showToast('Incorrect 6-digit deletion OTP.', 'error');
+                return;
+            }
+            if (state.currentUser) {
+                const db = getUsersDB();
+                delete db[state.currentUser.email];
+                saveUsersDB(db);
+            }
+            state.deleteOTP = null;
+            signOutCurrentUser();
+            showToast('Account & saved vault permanently deleted.', 'info');
+        }
+
+        function clearOTPBoxes() {
+            const boxes = document.querySelectorAll('#signup-otp-inputs .otp-digit');
+            boxes.forEach(b => b.value = '');
+            if (boxes[0]) boxes[0].focus();
+        }
+
+        document.querySelectorAll('#signup-otp-inputs .otp-digit').forEach((box, idx, all) => {
+            box.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                if (e.target.value && idx < all.length - 1) all[idx + 1].focus();
+            });
+            box.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && idx > 0) all[idx - 1].focus();
+            });
+        });
+
+        // ---------------------------------------------------------------------
+        // 3. STUDIO CONTROLS, MODALITY, TARGET AI & SMART CHIPS
+        // ---------------------------------------------------------------------
+        function switchStudioTab(tab) {
+            const archView = document.getElementById('studio-view-architect');
+            const vaultView = document.getElementById('studio-view-vault');
+            const btnArch = document.getElementById('tab-btn-architect');
+            const btnVault = document.getElementById('tab-btn-vault');
+
+            if (tab === 'architect') {
+                archView.classList.remove('hidden');
+                vaultView.classList.add('hidden');
+                btnArch.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition-all flex items-center gap-1.5 cursor-pointer";
+                btnVault.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer";
+            } else {
+                archView.classList.add('hidden');
+                vaultView.classList.remove('hidden');
+                btnVault.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition-all flex items-center gap-1.5 cursor-pointer";
+                btnArch.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition-all flex items-center gap-1.5 cursor-pointer";
+                renderVault();
+            }
+        }
+
+        function setModality(mod) {
+            state.modality = mod;
+            state.targetAI = 'all';
+            document.querySelectorAll('.modality-btn').forEach(btn => {
+                const active = btn.dataset.modality === mod;
+                btn.className = active
+                    ? "modality-btn p-3 rounded-xl border border-indigo-500 bg-indigo-500/15 text-left transition-all cursor-pointer"
+                    : "modality-btn p-3 rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 text-left transition-all cursor-pointer";
+            });
+            renderAIFilterPills();
+        }
+
+        function setDepth(depth) {
+            state.depth = depth;
+            document.querySelectorAll('.depth-btn').forEach(btn => {
+                const active = btn.dataset.depth === depth;
+                btn.className = active
+                    ? "depth-btn p-3 rounded-xl border border-cyan-500 bg-cyan-500/15 text-left transition-all cursor-pointer"
+                    : "depth-btn p-3 rounded-xl border border-zinc-800 bg-zinc-900/70 hover:border-zinc-700 text-left transition-all cursor-pointer";
+            });
+        }
+
+        function renderAIFilterPills() {
+            const container = document.getElementById('ai-filter-pills');
+            const models = MODALITY_MODELS[state.modality] || MODALITY_MODELS.text;
+
+            let html = `
+                <button type="button" onclick="setTargetAI('all')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-2 cursor-pointer ${state.targetAI === 'all' ? 'border-indigo-500 bg-indigo-600/25 text-white' : 'border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-700'}">
+                    <i class="fa-solid fa-layer-group text-indigo-300"></i> All AIs (Compare)
+                </button>
+            `;
+
+            models.forEach(m => {
+                const active = state.targetAI === m.id;
+                html += `
+                    <button type="button" onclick="setTargetAI('${escapeHTML(m.id)}')" class="px-3.5 py-2 rounded-xl text-xs font-medium border transition-all flex items-center gap-2 cursor-pointer ${active ? 'border-indigo-500 bg-indigo-600/25 text-white font-semibold' : 'border-zinc-800 bg-zinc-900/80 text-zinc-300 hover:border-zinc-700'}">
+                        <i class="fa-solid ${m.icon}"></i> ${escapeHTML(m.label)}
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function setTargetAI(aiId) {
+            state.targetAI = aiId;
+            renderAIFilterPills();
+        }
+
+        function toggleSmartChip(btn) {
+            const chip = btn.dataset.chip;
+            if (state.activeChips.has(chip)) {
+                state.activeChips.delete(chip);
+                btn.className = "smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer";
+            } else {
+                state.activeChips.add(chip);
+                btn.className = "smart-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600/25 border border-indigo-500 text-indigo-200 transition-all cursor-pointer";
+            }
+        }
+
+        function toggleContextDrawer() {
+            const body = document.getElementById('context-drawer-body');
+            const chev = document.getElementById('context-drawer-chevron');
+            const isHidden = body.classList.contains('hidden');
+            if (isHidden) {
+                body.classList.remove('hidden');
+                chev.style.transform = 'rotate(180deg)';
+            } else {
+                body.classList.add('hidden');
+                chev.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function clearTopicInputs() {
+            document.getElementById('topic-input').value = '';
+            document.getElementById('ctx-audience').value = '';
+            document.getElementById('ctx-tone').value = '';
+            document.getElementById('ctx-constraints').value = '';
+            state.activeChips.clear();
+            document.querySelectorAll('.smart-chip').forEach(b => {
+                b.className = "smart-chip px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-all cursor-pointer";
+            });
+            document.getElementById('topic-input').focus();
+        }
+
+        function runExample(modality, topic) {
+            setModality(modality);
+            setDepth('architect');
+            const box = document.getElementById('topic-input');
+            box.value = topic;
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            generateTopicPrompts();
+        }
+
+        function updateHeaderStatusBadge(isLive) {
+            const badge = document.getElementById('header-engine-status');
+            if (!badge) return;
+            if (isLive) {
+                badge.className = "hidden sm:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live AI Synthesis Active`;
+            } else {
+                badge.className = "hidden sm:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Smart Topic-Grounded Engine`;
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 4. REAL GEMINI API ENGINE WITH STRICT TOPIC ANCHORING
+        // ---------------------------------------------------------------------
+        async function generateTopicPrompts(refineTargetIndex = null) {
+            const rawTopic = document.getElementById('topic-input').value.trim();
+            if (!rawTopic) {
+                showToast('Please write your topic in Step 4 first!', 'warn');
+                document.getElementById('topic-input').focus();
+                return;
+            }
+
+            const audience = document.getElementById('ctx-audience').value.trim();
+            const tone = document.getElementById('ctx-tone').value.trim();
+            const constraints = document.getElementById('ctx-constraints').value.trim();
+            const chips = Array.from(state.activeChips);
+
+            const availableModels = MODALITY_MODELS[state.modality] || MODALITY_MODELS.text;
+            let modelsToGenerate = state.targetAI === 'all'
+                ? availableModels.map(m => m.id)
+                : [state.targetAI];
+
+            if (refineTargetIndex !== null && state.currentResults[refineTargetIndex]) {
+                modelsToGenerate = [state.currentResults[refineTargetIndex].aiName];
+            }
+
+            const btn = document.getElementById('synthesize-btn');
+            const loader = document.getElementById('synthesis-loader');
+            const resultsWrapper = document.getElementById('results-wrapper');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            document.getElementById('loader-topic-preview').textContent = `Topic: "${rawTopic}"`;
+            loader.classList.remove('hidden');
+            if (refineTargetIndex === null) {
+                resultsWrapper.classList.add('hidden');
+            }
+
+            const wordGoal = (state.depth === 'mastermind' || refineTargetIndex !== null)
+                ? '750 to 950 words'
+                : state.depth === 'architect'
+                ? '450 to 650 words'
+                : '240 to 320 words';
+
+            const systemPrompt = `You are ProptGiver's Lead Prompt Engineer.
+CRITICAL ANTI-BOILERPLATE RULE:
+Every single prompt you generate MUST be 100% deeply anchored to the user's EXACT topic: "${rawTopic}".
+NEVER write generic filler like "break the topic into pillars" or "solve the problem thoroughly" without naming the EXACT domain concepts, entities, technologies, visual details, audience pain points, and deliverables specific to "${rawTopic}".
+Before writing each prompt, mentally extract:
+1. The exact domain & specialized vocabulary of "${rawTopic}".
+2. Specific sub-components, real-world metrics, edge cases, or visual/cinematic elements inherent to "${rawTopic}".
+3. Weave those exact specifics into EVERY paragraph of the generated prompt.
+
+Tailor each prompt to its target AI's native syntax:
+- Claude: Use rich XML tags (<role>, <topic_deconstruction>, <thinking_protocol>, <domain_constraints>, <deliverables_blueprint>) tailored specifically to "${rawTopic}".
+- ChatGPT: Use structured Markdown headers (### Role & Domain Expertise, ### Exact Objective for [Topic], ### Step-by-Step Reasoning Rubric, ### Specific Edge Cases, ### Output Format).
+- Gemini: Use Multi-Angle Analytical Synthesis with concrete comparative trade-off tables, risk matrices, and domain-specific verification steps for "${rawTopic}".
+- Grok: Use First-Principles Contrarian Framing—stripping clichés and attacking the hardest real-world truths of "${rawTopic}".
+- Midjourney v6 / Imagen 3 / Flux.1 / DALL-E 3: Build detailed visual layers (Subject Anatomy & Materials, Environment & Atmosphere, Lighting Physics, Camera/Lens Optics, Composition) explicitly describing "${rawTopic}", plus a single-paragraph 'cleanCopyPrompt'.
+- Veo / Sora / Runway Gen-3 / Kling / Luma / Pika: Build a chronological Time-Coded Shot Script ([00:00-00:02], [00:02-00:05], [00:05-00:08]) depicting the exact action, camera movement, lighting, and physics of "${rawTopic}", plus a single-paragraph 'cleanCopyPrompt'.
+
+Target Length: ${wordGoal} per prompt.`;
+
+            const userQuery = `Generate deeply topic-anchored prompts for:
+- EXACT TOPIC: "${rawTopic}"
+- Modality: "${state.modality}"
+- Target AI Models: ${JSON.stringify(modelsToGenerate)}
+- Depth Level: "${state.depth}" ${refineTargetIndex !== null ? '(REFINE & DEEPEN MODE: expand with deeper domain specifics, concrete examples, and edge cases)' : ''}
+- Smart Boosters Selected: ${chips.length ? chips.join(', ') : 'None'}
+- Target Audience: ${audience || 'Infer the ideal target audience directly from the topic'}
+- Tone / Style: ${tone || 'Infer the most effective expert tone/aesthetic directly from the topic'}
+- Key Details / Constraints: ${constraints || 'Infer critical real-world constraints directly from the topic'}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                aiName: { type: "STRING" },
+                                strategyBadge: { type: "STRING", description: "Short label explaining why this prompt architecture fits this AI." },
+                                themeColor: { type: "STRING", description: "amber, emerald, blue, zinc, pink, or cyan" },
+                                fullPrompt: { type: "STRING", description: "The complete, deeply topic-specific engineered prompt." },
+                                cleanCopyPrompt: { type: "STRING", description: "Single-block copyable prompt for image/video AIs, or empty string for text." }
+                            },
+                            required: ["aiName", "strategyBadge", "themeColor", "fullPrompt", "cleanCopyPrompt"]
+                        }
+                    }
+                }
+            };
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            let results = null;
+            let isLiveAI = false;
+            const delays = [1000, 2000, 4000];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (rawText) {
+                        const parsed = JSON.parse(rawText);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            results = parsed;
+                            isLiveAI = true;
+                            break;
+                        }
+                    }
+                } catch {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
+                }
+            }
+
+            // Dynamic Topic-Grounded Fallback Engine (100% parsed from user's exact topic!)
+            if (!results) {
+                results = buildTopicGroundedFallback(rawTopic, state.modality, state.depth, modelsToGenerate, {
+                    audience,
+                    tone,
+                    constraints,
+                    chips,
+                    isDeepened: refineTargetIndex !== null
+                });
+                isLiveAI = false;
+            }
+
+            updateHeaderStatusBadge(isLiveAI);
+            state.engineStatusText = isLiveAI ? 'Live AI Synthesis Active' : 'Smart Topic-Grounded Engine';
+
+            if (refineTargetIndex !== null && results[0]) {
+                state.currentResults[refineTargetIndex] = {
+                    ...results[0],
+                    id: `res-${Date.now()}-${refineTargetIndex}`,
+                    modality: state.modality,
+                    topic: rawTopic
+                };
+                showToast(`Deepened ${results[0].aiName} prompt with extra specifics for "${rawTopic.slice(0, 35)}..."!`);
+            } else {
+                state.currentResults = results.map((item, idx) => ({
+                    ...item,
+                    id: `res-${Date.now()}-${idx}`,
+                    modality: state.modality,
+                    topic: rawTopic
+                }));
+            }
+
+            renderPromptResults(rawTopic);
+
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
+            loader.classList.add('hidden');
+            resultsWrapper.classList.remove('hidden');
+            resultsWrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. TOPIC-GROUNDED DYNAMIC LOCAL ENGINE (ZERO GENERIC BOILERPLATE)
+        // ---------------------------------------------------------------------
+        function analyzeUserTopic(topic) {
+            const lower = topic.toLowerCase();
+
+            // Extract meaningful keywords/entities from the user's exact sentence
+            const stopWords = new Set(['a','an','the','for','and','or','but','in','on','at','to','of','with','by','as','is','are','was','were','be','been','being','have','has','had','do','does','did','will','would','shall','should','can','could','may','might','must','that','this','these','those','it','its','from','into','through','during','before','after','above','below','between','out','off','over','under','again','further','then','once','here','there','when','where','why','how','all','any','both','each','few','more','most','other','some','such','no','nor','not','only','own','same','so','than','too','very','just','build','create','make','write','generate','design','shot','image','video','prompt']);
+            const tokens = topic
+                .replace(/[^\w\s-]/g, ' ')
+                .split(/\s+/)
+                .filter(w => w.length > 2 && !stopWords.has(w.toLowerCase()));
+            const uniqueEntities = Array.from(new Set(tokens)).slice(0, 8);
+            const entityPhrase = uniqueEntities.length > 0 ? uniqueEntities.join(', ') : topic;
+
+            // Detect domain profile based on user's topic keywords
+            let domain = {
+                id: 'general',
+                roleTitle: `Principal Specialist & Strategist in ${uniqueEntities.slice(0, 3).join(' / ') || topic}`,
+                methodology: `domain-specific decomposition of "${topic}"`,
+                edgeCases: `real-world bottlenecks, audience friction, and implementation pitfalls unique to "${topic}"`,
+                deliverableFormat: `an end-to-end execution blueprint, concrete examples, and verification checklist tailored to "${topic}"`,
+                visualAtmosphere: `authentic environmental storytelling, tactile surface textures, and dramatic depth centered on ${topic}`,
+                cameraStyle: `cinematic 35mm anamorphic framing tracking ${topic}`
+            };
+
+            if (/(code|app|saas|software|api|website|landing page|react|python|node|database|ai |startup|fitness|coach|hrv|dashboard|algorithm)/i.test(lower)) {
+                domain = {
+                    id: 'tech_saas',
+                    roleTitle: `Principal Product Architect, Growth Strategist & Staff Engineer specializing in ${uniqueEntities.slice(0, 3).join(', ')}`,
+                    methodology: `user conversion psychology, technical system architecture, value-proposition hierarchy, and retention loops specifically for "${topic}"`,
+                    edgeCases: `user onboarding drop-off, trust/credibility objections, data privacy/latency edge cases, and competitive differentiation around ${entityPhrase}`,
+                    deliverableFormat: `exact section-by-section wireframes/copy or system architecture, concrete user-facing examples, pricing/conversion triggers, and a launch checklist for "${topic}"`,
+                    visualAtmosphere: `sleek high-contrast product aesthetics, crisp UI/hardware ergonomics, and realistic studio lighting showcasing ${topic}`,
+                    cameraStyle: `smooth macro slider & parallax reveal highlighting ${topic}`
+                };
+            } else if (/(cyberpunk|samurai|neon|tokyo|sci-fi|futuristic|robot|mech|space|alien|dystopia|hologram|katana|rain)/i.test(lower)) {
+                domain = {
+                    id: 'scifi_cyberpunk',
+                    roleTitle: `Lead Sci-Fi Worldbuilder, Concept Art Director & Cinematographer`,
+                    methodology: `grounded futuristic worldbuilding, material wear, optical reflections, and atmospheric tension for "${topic}"`,
+                    edgeCases: `avoiding generic neon clutter by anchoring every light source, wet surface reflection, and silhouette detail to "${topic}"`,
+                    deliverableFormat: `richly layered visual & narrative specifications detailing ${entityPhrase}`,
+                    visualAtmosphere: `rain-slicked asphalt, volumetric magenta-and-cyan neon bounce light, micro-scratched metallic armor/surfaces, and dense atmospheric mist surrounding ${topic}`,
+                    cameraStyle: `low-angle 24mm anamorphic tracking shot with rain streaks and shallow bokeh around ${topic}`
+                };
+            } else if (/(drone|fpv|forest|bioluminescent|nature|mountain|ocean|waterfall|avatar|landscape|volcano|iceland|twilight)/i.test(lower)) {
+                domain = {
+                    id: 'nature_cinematic',
+                    roleTitle: `IMAX Nature Cinematographer, Aerial FPV Director & VFX Environment Supervisor`,
+                    methodology: `aerial spatial choreography, natural light scattering, volumetric atmosphere, and fluid/foliage physics for "${topic}"`,
+                    edgeCases: `maintaining horizon lock, natural scale parallax, and photorealistic organic textures without CGI plastic sheen across ${entityPhrase}`,
+                    deliverableFormat: `precise optical, atmospheric, and temporal motion specifications capturing "${topic}"`,
+                    visualAtmosphere: `twilight volumetric god-rays, glowing botanical/mineral luminescence, drifting mist particles, and rich foreground-to-horizon depth across ${topic}`,
+                    cameraStyle: `high-speed stabilized FPV cinema drone weaving smoothly through ${topic}`
+                };
+            } else if (/(marketing|brand|business|finance|investing|sales|seo|content|youtube|course|strategy|legal|contract)/i.test(lower)) {
+                domain = {
+                    id: 'business_growth',
+                    roleTitle: `Executive Growth Strategist & Direct-Response Specialist for ${uniqueEntities.slice(0, 3).join(', ')}`,
+                    methodology: `customer psychology, unit economics, positioning differentiation, and high-leverage distribution channels for "${topic}"`,
+                    edgeCases: `market saturation, customer acquisition cost (CAC) spikes, buyer skepticism, and execution bottlenecks specific to ${entityPhrase}`,
+                    deliverableFormat: `a phased 30-60-90 day playbook, exact messaging scripts/frameworks, KPI benchmarks, and risk mitigations for "${topic}"`,
+                    visualAtmosphere: `editorial magazine lighting, authentic human expression, and clean compositional hierarchy representing ${topic}`,
+                    cameraStyle: `steady Steadicam medium shot with natural rack focus on ${topic}`
+                };
+            } else if (/(story|novel|script|poem|character|fantasy|dragon|castle|mystery|thriller|lore)/i.test(lower)) {
+                domain = {
+                    id: 'creative_story',
+                    roleTitle: `Bestselling Narrative Architect, Worldbuilder & Literary Editor`,
+                    methodology: `sensory immersion, subtext-rich dialogue, character motivation arcs, and pacing tension for "${topic}"`,
+                    edgeCases: `eliminating exposition dumps, flat archetypes, and predictable plot beats while deepening ${entityPhrase}`,
+                    deliverableFormat: `a vivid scene-by-scene narrative blueprint, sensory details, character voice notes, and prose execution for "${topic}"`,
+                    visualAtmosphere: `painterly chiaroscuro lighting, rich historical/mythic textures, and dramatic silhouette framing for ${topic}`,
+                    cameraStyle: `slow sweeping crane shot revealing the scale and emotion of ${topic}`
+                };
+            }
+
+            return { topic, lower, uniqueEntities, entityPhrase, domain };
+        }
+
+        function buildTopicGroundedFallback(topic, modality, depth, models, opts) {
+            const parsed = analyzeUserTopic(topic);
+            const { domain, entityPhrase } = parsed;
+            const isDeep = depth === 'architect' || depth === 'mastermind' || opts.isDeepened;
+            const isMax = depth === 'mastermind' || opts.isDeepened;
+
+            const audienceLine = opts.audience ? `Target Audience / Viewer: ${opts.audience}.` : `Target Audience: Tailor directly to the primary stakeholders and end-users implied by "${topic}".`;
+            const toneLine = opts.tone ? `Tone & Aesthetic Direction: ${opts.tone}.` : `Tone & Direction: Authoritative, vivid, and domain-authentic to "${topic}".`;
+            const constraintLine = opts.constraints ? `Mandatory Constraints: ${opts.constraints}.` : `Mandatory Constraints: Stay 100% focused on "${topic}" (${entityPhrase}) with concrete, non-generic specifics.`;
+            const boostersLine = opts.chips.length > 0 ? `Active Enhancements: ${opts.chips.join(' + ')}.` : '';
+
+            return models.map(aiName => {
+                // IMAGE MODALITY
+                if (modality === 'image') {
+                    const cleanBlock = `${topic}, ${domain.visualAtmosphere}, ${opts.tone ? opts.tone + ' aesthetic, ' : ''}captured on Hasselblad H6D-100c medium format camera with 50mm f/1.4 prime lens, intricate micro-textures across ${entityPhrase}, dramatic volumetric lighting with rich rim highlights and deep shadow detail, rule-of-thirds composition, photorealistic 8K UHD clarity, zero artifacts${aiName.includes('Midjourney') ? ' --ar 16:9 --v 6.1 --stylize 300' : ''}`;
+
+                    const extraLayer = isMax ? `\n\n[5. MICRO-STORYTELLING & SECONDARY PROPS]\n- Populate the scene around "${topic}" with authentic secondary details, environmental wear, atmospheric particles, and light bounce consistent with ${entityPhrase}.` : '';
+
+                    const fullPrompt = `=== ${aiName.toUpperCase()} VISUAL ARCHITECTURE FOR: "${topic}" ===
+
+[1. PRIMARY SUBJECT & MATERIAL MICRO-DETAILS]
+- Core Subject: ${topic}.
+- Render every element of ${entityPhrase} with tactile physical realism—authentic surface textures, natural material imperfections, specular reflections, and grounded proportions.
+
+[2. ENVIRONMENT & ATMOSPHERIC DEPTH]
+- Setting: ${domain.visualAtmosphere}.
+- Establish clear foreground framing, a sharp focal midground centered on "${topic}", and a layered atmospheric background with natural depth haze.
+
+[3. LIGHTING PHYSICS & COLOR PALETTE]
+- Key & Rim Lighting: Directional volumetric lighting sculpting the contours of "${topic}", paired with soft ambient fill and realistic shadow falloff.
+- ${toneLine}
+- ${constraintLine}
+
+[4. CAMERA BODY, LENS OPTICS & FRAMING]
+- Camera & Lens: Medium-format cinema sensor, 50mm f/1.4 prime lens, shallow depth of field with creamy bokeh, crisp micro-contrast on "${topic}", subtle 35mm film grain.${extraLayer}
+
+[READY-TO-PASTE ${aiName.toUpperCase()} PROMPT]
+${cleanBlock}`;
+
+                    return {
+                        aiName,
+                        strategyBadge: `Topic-Anchored Visual & Optics Breakdown (${entityPhrase.split(',')[0]})`,
+                        themeColor: aiName.includes('Midjourney') ? 'pink' : aiName.includes('Imagen') ? 'blue' : aiName.includes('Flux') ? 'cyan' : 'emerald',
+                        fullPrompt,
+                        cleanCopyPrompt: cleanBlock
+                    };
+                }
+
+                // VIDEO MODALITY
+                if (modality === 'video') {
+                    const cleanBlock = `Cinematic 4K 24fps continuous shot of ${topic}. [00:00-00:02] Establishing ${domain.cameraStyle}, introducing the full environment and atmospheric lighting around ${entityPhrase}. [00:02-00:05] Smooth forward tracking motion capturing dynamic physical movement, realistic secondary motion, and shifting volumetric light across ${topic}. [00:05-00:08] Controlled orbital arc with subtle rack focus onto the focal subject of "${topic}", shallow depth of field, IMAX 70mm film texture, locked temporal consistency.`;
+
+                    const extraShot = isMax ? `\n\n[00:08 – 00:10 | EXTENDED RESOLUTION & SOUND-DESIGN CUES]\n- Hold on a dramatic wide-to-medium pull-back revealing the full scale of "${topic}" as atmospheric particles settle in the volumetric light.` : '';
+
+                    const fullPrompt = `=== ${aiName.toUpperCase()} TIME-CODED SHOT SCRIPT FOR: "${topic}" ===
+${audienceLine}
+${toneLine}
+${constraintLine}
+
+[00:00 – 00:02 | OPENING FRAME & CAMERA TRAJECTORY]
+- Camera Rig: ${domain.cameraStyle}.
+- Visual Action: Establish the spatial scale and atmosphere of "${topic}", highlighting key elements (${entityPhrase}) with natural environmental motion.
+
+[00:02 – 00:05 | CORE SUBJECT MOTION & LIGHTING EVOLUTION]
+- Motion Physics: Track smoothly alongside "${topic}" at matched velocity with natural 180-degree shutter motion blur, realistic weight, and dynamic light reflections across surfaces.
+
+[00:05 – 00:08 | CLIMAX FRAMING & RACK FOCUS]
+- Camera Finish: Execute a controlled orbital arc culminating in a crisp rack focus on the centerpiece of "${topic}", preserving object permanence and rich cinematic color grading.${extraShot}
+
+[READY-TO-PASTE ${aiName.toUpperCase()} VIDEO PROMPT]
+${cleanBlock}`;
+
+                    return {
+                        aiName,
+                        strategyBadge: `Time-Coded Motion Script for "${topic.slice(0, 32)}..."`,
+                        themeColor: aiName.includes('Veo') ? 'cyan' : aiName.includes('Runway') ? 'blue' : aiName.includes('Kling') ? 'amber' : 'pink',
+                        fullPrompt,
+                        cleanCopyPrompt: cleanBlock
+                    };
+                }
+
+                // TEXT & REASONING MODALITY (MODEL-SPECIFIC ARCHITECTURES)
+                const deepSection = isMax ? `\n- Concrete Worked Examples: Provide real, copy-ready examples, scripts, or implementation snippets specifically built for "${topic}" (${entityPhrase}) rather than abstract advice.\n- Second-Order Failure Analysis: Model what happens at scale for "${topic}" and how to prevent hidden breakdowns.` : '';
+
+                if (aiName === 'Claude') {
+                    const fullPrompt = `<role>
+You are a ${domain.roleTitle}. You combine deep domain mastery with practical, execution-ready precision tailored specifically to "${topic}".
+</role>
+
+<topic_and_context>
+Primary Objective: "${topic}"
+Core Domain Entities to Address: ${entityPhrase}
+${audienceLine}
+${toneLine}
+${constraintLine}
+${boostersLine}
+</topic_and_context>
+
+<thinking_protocol>
+Before writing your response, use an internal <thinking> block to analyze "${topic}" rigorously:
+1. DOMAIN ARCHITECTURE: Deconstruct "${topic}" using ${domain.methodology}.
+2. EDGE CASES & TRAPS: Diagnose ${domain.edgeCases}, and design concrete safeguards against each.
+3. LEVERAGE POINTS: Identify the highest-impact decisions that separate an average execution of "${topic}" from a top-1% outcome.${deepSection}
+</thinking_protocol>
+
+<strict_rules>
+- Anchor every single section, example, and recommendation directly to "${topic}" (${entityPhrase}). Zero generic filler or introductory fluff.
+- Replace vague suggestions with exact steps, concrete metrics, and ready-to-use templates specific to "${topic}".
+</strict_rules>
+
+<deliverables_blueprint>
+Deliver ${domain.deliverableFormat}, organized clearly into:
+1. Strategic Diagnosis & Core Architecture for "${topic}"
+2. Step-by-Step Execution Blueprint (with exact specifics for ${entityPhrase})
+3. Edge-Case & Risk Mitigation Playbook
+4. Prioritized Action Checklist
+</deliverables_blueprint>`;
+
+                    return {
+                        aiName: 'Claude',
+                        strategyBadge: `XML + <thinking> Protocol Anchored to ${entityPhrase.split(',')[0]}`,
+                        themeColor: 'amber',
+                        fullPrompt,
+                        cleanCopyPrompt: ''
+                    };
+                }
+
+                if (aiName === 'ChatGPT') {
+                    const fullPrompt = `### 1. ROLE & DOMAIN CALIBRATION
+Act as a ${domain.roleTitle}. Your task is to build an authoritative, deeply practical master plan for:
+> **"${topic}"**
+
+### 2. TARGET CONTEXT & CONSTRAINTS
+- **Core Focus Areas:** ${entityPhrase}
+- **${audienceLine}**
+- **${toneLine}**
+- **${constraintLine}**
+${boostersLine ? `- **${boostersLine}**` : ''}
+
+### 3. STEP-BY-STEP REASONING RUBRIC
+Work through "${topic}" systematically across three analytical stages:
+- **Stage 1 — Core Mechanics:** Apply ${domain.methodology} to establish the exact foundation needed for "${topic}".
+- **Stage 2 — Execution & Specificity:** Detail the exact components, workflows, or copy/code required for ${entityPhrase}, explaining *what* to build, *why* it works, and *how* to measure success.
+- **Stage 3 — Edge Cases & Critique:** Address ${domain.edgeCases} with concrete counter-strategies.${deepSection}
+
+### 4. OUTPUT FORMAT & QUALITY BAR
+Deliver ${domain.deliverableFormat}. Skip all conversational intros and generic advice—every paragraph must directly advance "${topic}". Conclude with a brief **Self-Critique Checklist** verifying that every constraint above was satisfied.`;
+
+                    return {
+                        aiName: 'ChatGPT',
+                        strategyBadge: `Role + Reasoning Rubric Tailored to "${topic.slice(0, 28)}..."`,
+                        themeColor: 'emerald',
+                        fullPrompt,
+                        cleanCopyPrompt: ''
+                    };
+                }
+
+                if (aiName === 'Grok') {
+                    const fullPrompt = `SYSTEM DIRECTIVE: FIRST-PRINCIPLES & ZERO-FLUFF EXECUTION
+Role: ${domain.roleTitle}
+
+EXACT TOPIC TO SOLVE:
+"${topic}"
+
+CONTEXT & PARAMETERS:
+- Key Elements: ${entityPhrase}
+- ${audienceLine}
+- ${constraintLine}
+
+NON-NEGOTIABLE OPERATING RULES:
+1. ZERO CORPORATE FLUFF: Cut all throat-clearing, disclaimers, and generic textbook advice. Every sentence must deliver high-signal insight directly about "${topic}".
+2. FIRST-PRINCIPLES BREAKDOWN: Strip away conventional assumptions around ${entityPhrase}. Focus on ${domain.methodology}.
+3. UNFILTERED EDGE-CASE REALITY: Explicitly call out ${domain.edgeCases} and show the exact contrarian moves that actually work.${deepSection}
+
+REQUIRED OUTPUT FOR "${topic}":
+- **01 // THE REAL BOTTLENECK:** What actually determines success or failure in "${topic}".
+- **02 // HIGH-SIGNAL EXECUTION BLUEPRINT:** Exact, step-by-step plan covering ${entityPhrase}.
+- **03 // HARD TRADE-OFFS & FAILURE MODES:** What to avoid and how to bulletproof execution.
+- **04 // IMMEDIATE HIGH-LEVERAGE MOVES:** Concrete next actions to execute right now.`;
+
+                    return {
+                        aiName: 'Grok',
+                        strategyBadge: `First-Principles Contrarian Engine for ${entityPhrase.split(',')[0]}`,
+                        themeColor: 'zinc',
+                        fullPrompt,
+                        cleanCopyPrompt: ''
+                    };
+                }
+
+                // GEMINI
+                const fullPrompt = `# ROLE & MULTI-ANGLE SYNTHESIS MANDATE
+You are a ${domain.roleTitle}. Perform a comprehensive, multi-dimensional analysis and produce an execution-ready blueprint specifically for:
+**"${topic}"**
+
+# DOMAIN PARAMETERS & CONSTRAINTS
+- **Core Topic Entities:** ${entityPhrase}
+- **${audienceLine}**
+- **${toneLine}**
+- **${constraintLine}**
+${boostersLine ? `- **${boostersLine}**` : ''}
+
+# FOUR-PHASE SYNTHESIS METHODOLOGY
+1. **Phase 1 — Domain Framing for "${topic}":** Deconstruct the problem space using ${domain.methodology}, defining measurable success criteria and hidden dependencies across ${entityPhrase}.
+2. **Phase 2 — End-to-End Solution Architecture:** Deliver ${domain.deliverableFormat}, ensuring every step is concrete, specific to "${topic}", and immediately actionable.${deepSection}
+3. **Phase 3 — Comparative Trade-Off & Risk Matrix:** Build a structured Markdown table comparing key strategic/technical choices for "${topic}" across **Impact**, **Effort**, **Trade-Off**, and **Mitigation** (explicitly addressing ${domain.edgeCases}).
+4. **Phase 4 — Prioritized Implementation Roadmap:** Sequence the highest-leverage actions from Day 1 quick wins to long-term scale for "${topic}".
+
+Begin directly with Phase 1 using clear headers, structured tables, and zero introductory filler.`;
+
+                return {
+                    aiName: 'Gemini',
+                    strategyBadge: `Multi-Angle Synthesis & Trade-Off Matrix for "${topic.slice(0, 26)}..."`,
+                    themeColor: 'blue',
+                    fullPrompt,
+                    cleanCopyPrompt: ''
+                };
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. RENDERING PROMPT OUTPUT CARDS & VAULT OPERATIONS
+        // ---------------------------------------------------------------------
+        function getBadgeColors(color) {
+            const map = {
+                amber: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+                emerald: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+                blue: 'bg-blue-500/15 text-blue-300 border-blue-500/35',
+                zinc: 'bg-zinc-700/45 text-zinc-200 border-zinc-600/50',
+                pink: 'bg-pink-500/15 text-pink-300 border-pink-500/35',
+                cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+            };
+            return map[color] || map.blue;
+        }
+
+        function renderPromptResults(topic) {
+            const grid = document.getElementById('prompts-output-grid');
+            document.getElementById('result-engine-badge').textContent = state.engineStatusText;
+            document.getElementById('result-topic-summary').textContent = `Anchored to topic: "${topic}"`;
+
+            grid.className = state.currentResults.length === 1
+                ? "grid grid-cols-1 max-w-4xl mx-auto gap-6"
+                : "grid grid-cols-1 xl:grid-cols-2 gap-6";
+
+            grid.innerHTML = '';
+            const vault = state.currentUser?.vault || [];
+
+            state.currentResults.forEach((item, idx) => {
+                const { words, tokens } = getCounts(item.fullPrompt);
+                const badgeStyle = getBadgeColors(item.themeColor);
+                const isSaved = vault.some(v => v.fullPrompt === item.fullPrompt);
+                const hasClean = item.cleanCopyPrompt && item.cleanCopyPrompt.trim().length > 0;
+
+                const card = document.createElement('article');
+                card.className = "glass-panel rounded-2xl p-5 sm:p-6 border border-zinc-800/90 hover:border-zinc-700 transition-all flex flex-col justify-between space-y-4 animate-fade-in shadow-xl";
+
+                card.innerHTML = `
+                    <div class="space-y-3">
+                        <!-- Top Meta Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-lg text-xs font-extrabold border ${badgeStyle}">
+                                    ${escapeHTML(item.aiName)}
+                                </span>
+                                <span class="text-[11px] font-medium text-zinc-300 bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800">
+                                    ${escapeHTML(item.strategyBadge)}
+                                </span>
+                            </div>
+
+                            <span class="text-[11px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 px-2.5 py-1 rounded-lg">
+                                ${words}w • ~${tokens} tok
+                            </span>
+                        </div>
+
+                        <!-- Prompt Text Box -->
+                        <pre id="card-pre-${idx}" class="w-full rounded-xl bg-zinc-950/95 border border-zinc-800 p-4 text-xs sm:text-[13px] leading-relaxed font-mono text-zinc-200 whitespace-pre-wrap break-words max-h-96 overflow-y-auto transition-all">${escapeHTML(item.fullPrompt)}</pre>
+                    </div>
+
+                    <!-- Card Footer Actions -->
+                    <div class="pt-1 flex flex-wrap items-center gap-2">
+                        <button onclick="copyResultCard(${idx}, 'full', this)" class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy Prompt</span>
+                        </button>
+
+                        ${hasClean ? `
+                        <button onclick="copyResultCard(${idx}, 'clean', this)" class="py-2.5 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-semibold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-wand-sparkles"></i>
+                            <span>Copy Clean String</span>
+                        </button>
+                        ` : ''}
+
+                        <button onclick="generateTopicPrompts(${idx})" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-cyan-500/40 text-cyan-300 text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer" title="Expand and deepen this specific prompt">
+                            <i class="fa-solid fa-arrow-up-right-dots"></i>
+                            <span>Refine / Deepen</span>
+                        </button>
+
+                        <button onclick="savePromptToVault(${idx}, this)" class="py-2.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${isSaved ? 'text-indigo-400 border-indigo-500/40' : 'text-zinc-300'}">
+                            <i class="fa-${isSaved ? 'solid' : 'regular'} fa-bookmark"></i>
+                            <span>${isSaved ? 'Saved' : 'Save to Vault'}</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function copyResultCard(idx, mode, btn) {
+            const item = state.currentResults[idx];
+            if (!item) return;
+            const txt = (mode === 'clean' && item.cleanCopyPrompt) ? item.cleanCopyPrompt : item.fullPrompt;
+            copyTextSafe(txt, btn);
+        }
+
+        function copyAllResults() {
+            if (!state.currentResults.length) return;
+            const combined = state.currentResults
+                .map(r => `=== ${r.aiName.toUpperCase()} (${r.strategyBadge}) ===\n${r.fullPrompt}`)
+                .join('\n\n--------------------------------------------------\n\n');
+            copyTextSafe(combined);
+        }
+
+        function savePromptToVault(idx, btn) {
+            if (!state.currentUser) return;
+            const item = state.currentResults[idx];
+            if (!item) return;
+
+            const db = getUsersDB();
+            const user = db[state.currentUser.email];
+            if (!user) return;
+            if (!Array.isArray(user.vault)) user.vault = [];
+
+            if (user.vault.some(v => v.fullPrompt === item.fullPrompt)) {
+                showToast('Already saved in your Vault.', 'info');
+                return;
+            }
+
+            user.vault.unshift({
+                vaultId: `v-${Date.now()}-${idx}`,
+                aiName: item.aiName,
+                strategyBadge: item.strategyBadge,
+                themeColor: item.themeColor,
+                modality: item.modality,
+                topic: item.topic,
+                fullPrompt: item.fullPrompt,
+                cleanCopyPrompt: item.cleanCopyPrompt || ''
+            });
+
+            db[state.currentUser.email] = user;
+            saveUsersDB(db);
+            state.currentUser = user;
+            updateVaultBadge();
+
+            if (btn) {
+                btn.innerHTML = `<i class="fa-solid fa-bookmark text-indigo-400"></i> <span class="text-indigo-300">Saved</span>`;
+            }
+            showToast('Saved to your Personal Vault!');
+        }
+
+        function updateVaultBadge() {
+            const len = (state.currentUser?.vault || []).length;
+            document.getElementById('vault-badge').textContent = len;
+        }
+
+        function renderVault() {
+            const grid = document.getElementById('vault-grid');
+            const empty = document.getElementById('vault-empty');
+            const q = (document.getElementById('vault-search')?.value || '').toLowerCase();
+            const modFilter = document.getElementById('vault-filter-mod')?.value || 'all';
+            const aiFilter = (document.getElementById('vault-filter-ai')?.value || 'all').toLowerCase();
+
+            const list = (state.currentUser?.vault || []).filter(item => {
+                const matchMod = modFilter === 'all' || item.modality === modFilter;
+                const matchAI = aiFilter === 'all' || (item.aiName || '').toLowerCase().includes(aiFilter);
+                const matchQ = !q ||
+                    (item.topic || '').toLowerCase().includes(q) ||
+                    (item.aiName || '').toLowerCase().includes(q) ||
+                    (item.fullPrompt || '').toLowerCase().includes(q);
+                return matchMod && matchAI && matchQ;
+            });
+
+            if (list.length === 0) {
+                empty.classList.remove('hidden');
+                grid.innerHTML = '';
+                return;
+            }
+
+            empty.classList.add('hidden');
+            grid.innerHTML = '';
+
+            list.forEach(item => {
+                const { words, tokens } = getCounts(item.fullPrompt);
+                const badgeStyle = getBadgeColors(item.themeColor);
+                const card = document.createElement('div');
+                card.className = "glass-panel rounded-2xl p-5 border border-zinc-800/90 space-y-3 animate-fade-in";
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-lg text-xs font-extrabold border ${badgeStyle}">${escapeHTML(item.aiName)}</span>
+                            <span class="text-[11px] uppercase font-mono text-zinc-400 bg-zinc-900 px-2.5 py-0.5 rounded border border-zinc-800">${escapeHTML(item.modality)}</span>
+                            <span class="text-[11px] font-mono text-cyan-300">${words}w • ~${tokens} tok</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="loadVaultIntoStudio('${item.vaultId}')" class="px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs text-zinc-200 hover:text-white transition-all cursor-pointer">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Load in Studio
+                            </button>
+                            <button onclick="removeVaultItem('${item.vaultId}')" class="p-1.5 rounded-lg bg-zinc-900 hover:bg-red-500/15 border border-zinc-800 text-zinc-400 hover:text-red-400 transition-all cursor-pointer" title="Delete">
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-xs text-zinc-400">
+                        <strong class="text-zinc-200">Topic:</strong> ${escapeHTML(item.topic)}
+                    </div>
+
+                    <pre class="w-full rounded-xl bg-zinc-950/95 border border-zinc-800 p-4 text-xs leading-relaxed font-mono text-zinc-200 whitespace-pre-wrap break-words max-h-64 overflow-y-auto">${escapeHTML(item.fullPrompt)}</pre>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyVaultPrompt('${item.vaultId}', 'full', this)" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/40 text-indigo-200 hover:text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i> Copy Prompt
+                        </button>
+                        ${item.cleanCopyPrompt ? `
+                        <button onclick="copyVaultPrompt('${item.vaultId}', 'clean', this)" class="py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-wand-sparkles"></i> Copy Clean String
+                        </button>
+                        ` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function copyVaultPrompt(vaultId, mode, btn) {
+            const item = (state.currentUser?.vault || []).find(v => v.vaultId === vaultId);
+            if (!item) return;
+            const txt = (mode === 'clean' && item.cleanCopyPrompt) ? item.cleanCopyPrompt : item.fullPrompt;
+            copyTextSafe(txt, btn);
+        }
+
+        function loadVaultIntoStudio(vaultId) {
+            const item = (state.currentUser?.vault || []).find(v => v.vaultId === vaultId);
+            if (!item) return;
+            setModality(item.modality || 'text');
+            document.getElementById('topic-input').value = item.topic || '';
+            switchStudioTab('architect');
+            showToast('Topic loaded into Studio!');
+        }
+
+        function removeVaultItem(vaultId) {
+            if (!state.currentUser) return;
+            const db = getUsersDB();
+            const user = db[state.currentUser.email];
+            if (!user) return;
+            user.vault = (user.vault || []).filter(v => v.vaultId !== vaultId);
+            db[state.currentUser.email] = user;
+            saveUsersDB(db);
+            state.currentUser = user;
+            updateVaultBadge();
+            renderVault();
+            showToast('Removed from Vault.', 'info');
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. INITIALIZE SESSION ON PAGE LOAD
+        // ---------------------------------------------------------------------
+        (function init() {
+            renderAIFilterPills();
+            const savedEmail = localStorage.getItem(STORAGE_SESSION_KEY);
+            if (savedEmail) {
+                const db = getUsersDB();
+                if (db[savedEmail]) {
+                    enterStudio(db[savedEmail]);
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
