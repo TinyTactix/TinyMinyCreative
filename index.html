@@ -70,11 +70,11 @@
         </span>
         <h1 id="auth-gate-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Create Your Studio Account</h1>
         <p id="auth-gate-subtitle" class="mt-1 text-xs sm:text-sm text-slate-400 max-w-lg">
-          Complete the 4-step studio onboarding and 6-digit email OTP verification to unlock Blender Lite, EasyLearn, EasyliyEdit, and PixelForge.
+          Complete the 4-step studio onboarding and 6-digit email OTP verification to unlock all 14 standalone TinyMinyCreative apps.
         </p>
       </div>
 
-      <!-- Mode Switcher: Create Account vs Sign In vs Password Recovery -->
+      <!-- Mode Switcher: Create Account vs Sign In -->
       <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-1.5 mb-6">
         <button type="button" id="auth-tab-register" onclick="switchAuthMode('register')"
           class="rounded-lg bg-indigo-600 text-white py-2 text-xs sm:text-sm font-bold shadow transition">
@@ -90,7 +90,6 @@
       <!-- PANEL A: 4-STEP ACCOUNT CREATION WIZARD                             -->
       <!-- =================================================================== -->
       <div id="auth-panel-register" class="space-y-5">
-        <!-- 4-Step Progress Bar & Step Indicators -->
         <div class="space-y-2.5">
           <div class="grid grid-cols-4 gap-2 text-center">
             <div id="step-pill-1" class="rounded-xl border border-indigo-500 bg-indigo-500/15 px-2 py-2">
@@ -189,7 +188,6 @@
             </div>
           </div>
 
-          <!-- Conditional Business Fields -->
           <div id="business-extra-fields" class="hidden rounded-xl border border-indigo-500/35 bg-indigo-950/25 p-4 space-y-3">
             <p class="text-xs font-bold uppercase tracking-wider text-indigo-300">Business Team Workspace Details</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -209,7 +207,6 @@
             </div>
           </div>
 
-          <!-- Conditional Child Safety Fields -->
           <div id="child-extra-fields" class="hidden rounded-xl border border-blue-500/35 bg-blue-950/25 p-4 space-y-3">
             <p class="text-xs font-bold uppercase tracking-wider text-blue-300">Parent / Guardian Verification (Child Tier)</p>
             <div>
@@ -219,12 +216,12 @@
             </div>
             <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer">
               <input id="reg-parent-consent" type="checkbox" class="mt-0.5 rounded border-slate-600 bg-slate-950 text-blue-600 focus:ring-blue-500" />
-              <span>I confirm a parent or legal guardian approves this Child Studio account and EasyLearn guided mode.</span>
+              <span>I confirm a parent or legal guardian approves this Child Studio account and KidSpark / EasyLearn guided mode.</span>
             </label>
           </div>
 
           <p id="role-tier-summary" class="rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-xs text-slate-300">
-            Personal + Adult grants unrestricted access to Blender Lite, EasyLearn, EasyliyEdit, and PixelForge with a 10-character minimum password policy.
+            Personal + Adult grants unrestricted access to all 14 TinyMinyCreative apps with a 10-character minimum password policy.
           </p>
 
           <p id="step-2-error" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-300"></p>
@@ -259,7 +256,6 @@
             </div>
           </div>
 
-          <!-- Live Security Checklist -->
           <div class="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold text-slate-300">Password Policy Checklist</span>
@@ -274,7 +270,6 @@
             </div>
           </div>
 
-          <!-- Security Question & Primary App -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label for="reg-sec-question" class="block text-xs font-semibold text-slate-300 mb-1">Security Recovery Question *</label>
@@ -298,6 +293,10 @@
               <option value="Blender Lite">Blender Lite (3D Modeling &amp; Rigs)</option>
               <option value="EasyliyEdit">EasyliyEdit (Dual-Monitor Video NLE)</option>
               <option value="PixelForge">PixelForge (Sprite &amp; Visual Studio)</option>
+              <option value="QuickCoder">QuickCoder (In-Browser Code Studio)</option>
+              <option value="TinyPDF">TinyPDF (PDF Merge, Split &amp; Tools)</option>
+              <option value="KidSpark">KidSpark (Kids Rewards &amp; Learning)</option>
+              <option value="TeacherSpark">TeacherSpark (Classroom &amp; Lesson Hub)</option>
             </select>
           </div>
 
@@ -401,7 +400,6 @@
           </button>
         </form>
 
-        <!-- Forgot Password Recovery Sub-Card -->
         <div id="forgot-password-box" class="hidden rounded-xl border border-amber-500/35 bg-amber-950/20 p-4 space-y-3">
           <p class="text-xs font-bold uppercase tracking-wider text-amber-300">Account Password Recovery</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -444,7 +442,7 @@
           <div class="truncate">
             <span class="text-sm sm:text-base font-extrabold tracking-tight text-white">TinyMinyCreative</span>
             <span class="hidden md:inline-block ml-2 rounded-full bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[11px] font-semibold text-blue-300">
-              Studio &amp; App Hub
+              14-App Studio Hub
             </span>
           </div>
         </div>
@@ -453,7 +451,7 @@
         <nav class="flex items-center gap-1 sm:gap-2" aria-label="Primary Workspace Sections">
           <button type="button" id="nav-launcher" onclick="switchWorkspaceSection('launcher')"
             class="nav-tab rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-blue-600 text-white transition">
-            Launcher
+            Launcher (14)
           </button>
           <button type="button" id="nav-account" onclick="switchWorkspaceSection('account')"
             class="nav-tab rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
@@ -492,17 +490,17 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-600/20 border border-blue-400/40 px-3 py-1 text-xs font-semibold text-blue-200">
                 <span class="h-2 w-2 rounded-full bg-blue-400"></span>
-                EasyLearn Blue Palette Active
+                14 Standalone Apps Ready
               </span>
               <span id="launcher-mode-pill" class="inline-flex items-center rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
                 Personal • Adult
               </span>
             </div>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              All TinyMinyCreative Apps in One Place
+              All 14 TinyMinyCreative Apps in One Place
             </h2>
             <p class="text-sm text-slate-300">
-              Launch, download standalone <span class="font-mono text-xs text-blue-300">.html</span> builds directly from <span class="font-semibold text-white">TinyTactix/TinyMinyCreative</span> on GitHub, and organize studio projects across Blender Lite, EasyLearn, EasyliyEdit, and PixelForge.
+              Launch, preview, or directly download standalone <span class="font-mono text-xs text-blue-300">.html</span> builds from <span class="font-semibold text-white">TinyTactix/TinyMinyCreative</span> on GitHub — featuring Creative Suite, Education, Developer &amp; AI, Security &amp; Storage, and Productivity tools.
             </p>
           </div>
 
@@ -523,27 +521,29 @@
         </div>
 
         <!-- Search & Category Filter Bar -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div class="relative flex-1 max-w-md">
-            <input id="app-search-input" type="text" oninput="renderAppsGrid()" placeholder="Search apps by name, feature, or tag..."
+            <input id="app-search-input" type="text" oninput="renderAppsGrid()" placeholder="Search all 14 apps by name, .html file, or feature..."
               class="w-full rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none" />
           </div>
 
           <div id="category-filters" class="flex flex-wrap items-center gap-2">
             <button type="button" data-cat="All" onclick="setCategoryFilter('All')"
-              class="cat-btn rounded-xl bg-blue-600 text-white px-3.5 py-2 text-xs font-bold transition">All Apps</button>
-            <button type="button" data-cat="3D & Modeling" onclick="setCategoryFilter('3D & Modeling')"
-              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">3D &amp; Modeling</button>
-            <button type="button" data-cat="Education" onclick="setCategoryFilter('Education')"
-              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-blue-500/50 px-3.5 py-2 text-xs font-semibold transition">Education</button>
-            <button type="button" data-cat="Video Editing" onclick="setCategoryFilter('Video Editing')"
-              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">Video Editing</button>
-            <button type="button" data-cat="Design & Art" onclick="setCategoryFilter('Design & Art')"
-              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">Design &amp; Art</button>
+              class="cat-btn rounded-xl bg-blue-600 text-white px-3.5 py-2 text-xs font-bold transition">All (14)</button>
+            <button type="button" data-cat="Creative Studio" onclick="setCategoryFilter('Creative Studio')"
+              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">Creative Studio (3)</button>
+            <button type="button" data-cat="Education & Kids" onclick="setCategoryFilter('Education & Kids')"
+              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-blue-500/50 px-3.5 py-2 text-xs font-semibold transition">Education &amp; Kids (3)</button>
+            <button type="button" data-cat="Developer & AI" onclick="setCategoryFilter('Developer & AI')"
+              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">Developer &amp; AI (2)</button>
+            <button type="button" data-cat="Security & Storage" onclick="setCategoryFilter('Security & Storage')"
+              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">Security &amp; Storage (2)</button>
+            <button type="button" data-cat="Productivity & Docs" onclick="setCategoryFilter('Productivity & Docs')"
+              class="cat-btn rounded-xl border border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 px-3.5 py-2 text-xs font-semibold transition">Productivity &amp; Docs (4)</button>
           </div>
         </div>
 
-        <!-- Pre-Populated Apps Grid -->
+        <!-- Pre-Populated 14 Apps Grid -->
         <div id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
         <!-- Project & Download Manager -->
@@ -551,7 +551,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
               <h3 class="text-lg font-bold text-white">Project &amp; GitHub Download Manager</h3>
-              <p class="text-xs text-slate-400">Track studio projects across apps and manage your TinyTactix/TinyMinyCreative GitHub download links.</p>
+              <p class="text-xs text-slate-400">Track studio projects across all 14 apps and manage your TinyTactix/TinyMinyCreative GitHub download links.</p>
             </div>
             <button type="button" onclick="exportHubManifest()"
               class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-200 transition">
@@ -567,10 +567,6 @@
                 <div>
                   <label for="proj-app-select" class="block text-xs text-slate-400 mb-1">App</label>
                   <select id="proj-app-select" class="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
-                    <option value="Blender Lite">Blender Lite</option>
-                    <option value="EasyLearn">EasyLearn</option>
-                    <option value="EasyliyEdit">EasyliyEdit</option>
-                    <option value="PixelForge">PixelForge</option>
                   </select>
                 </div>
                 <div>
@@ -582,20 +578,20 @@
               <button type="submit" class="w-full rounded-lg bg-blue-600 hover:bg-blue-500 px-3.5 py-2 text-xs font-bold text-white transition">
                 Save Project to Hub
               </button>
-              <div id="projects-list" class="pt-2 space-y-2 max-h-48 overflow-y-auto"></div>
+              <div id="projects-list" class="pt-2 space-y-2 max-h-64 overflow-y-auto"></div>
             </form>
 
             <!-- GitHub Download Link Configuration -->
             <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-bold text-white">GitHub Download Links</h4>
+                <h4 class="text-sm font-bold text-white">All 14 GitHub Download Links</h4>
                 <button type="button" onclick="resetOfficialGitHubLinks()"
                   class="text-[11px] font-semibold text-sky-400 hover:underline">
                   Reset to Official TinyTactix Links
                 </button>
               </div>
-              <p class="text-xs text-slate-400">All four official TinyTactix/TinyMinyCreative file URLs are pre-configured below.</p>
-              <div id="github-links-form" class="space-y-2.5"></div>
+              <p class="text-xs text-slate-400">All 14 official TinyTactix/TinyMinyCreative file URLs are pre-configured below.</p>
+              <div id="github-links-form" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
               <button type="button" onclick="saveGitHubLinks()"
                 class="w-full rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-bold text-white transition">
                 Save GitHub Download Links
@@ -630,10 +626,8 @@
             </div>
           </div>
 
-          <!-- Detailed Metadata Grid -->
           <div id="profile-details-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
 
-          <!-- Update Role / Tier Preferences -->
           <form onsubmit="handleUpdateTierPreferences(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div>
               <label for="edit-org-tier" class="block text-xs font-semibold text-slate-300 mb-1">Workspace Tier</label>
@@ -707,19 +701,19 @@
               <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
                 <p class="font-bold text-blue-300">How does the 4-step account creation process work?</p>
                 <p class="mt-1 text-xs text-slate-300 leading-relaxed">
-                  You configure your Identity &amp; @StudioHandle, choose Personal/Business and Adult/Child safety tiers, set a strong password with a security recovery question, and verify via a 6-digit email OTP before unlocking the launcher.
+                  You configure your Identity &amp; @StudioHandle, choose Personal/Business and Adult/Child safety tiers, set a strong password with a security recovery question, and verify via a 6-digit email OTP before unlocking all 14 apps.
                 </p>
               </div>
               <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
                 <p class="font-bold text-blue-300">How do the GitHub Download buttons work?</p>
                 <p class="mt-1 text-xs text-slate-300 leading-relaxed">
-                  Clicking <span class="font-semibold text-white">Download .html</span> fetches the standalone HTML file directly from <span class="font-mono text-blue-300">TinyTactix/TinyMinyCreative</span> on GitHub and saves it to your computer, while <span class="font-semibold text-white">GitHub Link</span> opens the repository file page.
+                  Clicking <span class="font-semibold text-white">Download .html</span> fetches the standalone single-file HTML build directly from <span class="font-mono text-blue-300">TinyTactix/TinyMinyCreative</span> on GitHub and saves it to your computer, while <span class="font-semibold text-white">GitHub Link</span> opens the repository file page.
                 </p>
               </div>
               <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-4">
-                <p class="font-bold text-blue-300">How does the EasyLearn blue palette work?</p>
+                <p class="font-bold text-blue-300">What is included in the 14-App TinyMinyCreative Lineup?</p>
                 <p class="mt-1 text-xs text-slate-300 leading-relaxed">
-                  EasyLearn uses a dedicated blue study palette (Cobalt Blue or Sky Study) across its launcher card, badges, and interactive controls.
+                  Creative Studio (Blender Lite, EasyliyEdit, PixelForge), Education &amp; Kids (EasyLearn, KidSpark, TeacherSpark), Developer &amp; AI (QuickCoder, ProptGiver), Security &amp; Storage (MorePassword, MoreStor), and Productivity &amp; Docs (Digilids, QuickTask, TinyPDF, TinyTrack).
                 </p>
               </div>
             </div>
@@ -727,28 +721,11 @@
 
           <!-- Creator Credits -->
           <div class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 space-y-4">
-            <h2 class="text-xl font-extrabold text-white">Creator Credits &amp; Official GitHub Lineup</h2>
+            <h2 class="text-xl font-extrabold text-white">Creator Credits &amp; Complete 14-App Lineup</h2>
             <p class="text-sm text-slate-300 leading-relaxed">
-              Built by <span class="font-bold text-white">TinyTactix / TinyMinyCreative</span> — download or launch all four standalone web applications below.
+              Built by <span class="font-bold text-white">TinyTactix / TinyMinyCreative</span> — every app is a self-contained single-file HTML tool with zero backend dependencies.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                <p class="text-xs font-bold text-amber-400">Blender Lite (Blender_Lite_V2.html)</p>
-                <p class="text-xs text-slate-400 mt-0.5">3D Modeling, Reliefs, Rigs &amp; JS Scripts</p>
-              </div>
-              <div class="rounded-xl border border-blue-500/40 bg-blue-950/30 p-3.5">
-                <p class="text-xs font-bold text-blue-300">EasyLearn (Easy_Learn.html)</p>
-                <p class="text-xs text-slate-300 mt-0.5">Grammar &amp; Literature Tracks + Daily Tests</p>
-              </div>
-              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                <p class="text-xs font-bold text-indigo-400">EasyliyEdit (Easyliy_Edit.html)</p>
-                <p class="text-xs text-slate-400 mt-0.5">Dual-Monitor Timeline &amp; WebM Export</p>
-              </div>
-              <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                <p class="text-xs font-bold text-emerald-400">PixelForge (Pixel_Forge.html)</p>
-                <p class="text-xs text-slate-400 mt-0.5">Sprite, Canvas &amp; Visual Asset Studio</p>
-              </div>
-            </div>
+            <div id="credits-lineup-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 max-h-96 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </section>
@@ -767,7 +744,7 @@
           </div>
           <div>
             <h3 id="modal-app-title" class="text-lg font-extrabold text-white">App Name</h3>
-            <p id="modal-app-meta" class="text-xs text-slate-400">Category • Version</p>
+            <p id="modal-app-meta" class="text-xs text-slate-400">Category • File</p>
           </div>
         </div>
         <button type="button" onclick="closeLaunchModal()" class="rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-300">
@@ -797,7 +774,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tinyminycreative_hub_v2';
+    const STORAGE_KEY = 'tinyminycreative_hub_v3';
 
     const LEGACY_GITHUB_URLS = {
       'blender-lite': 'https://github.com/tinyminycreative/blender-lite/releases',
@@ -812,9 +789,8 @@
         name: 'Blender Lite',
         fileName: 'Blender_Lite_V2.html',
         shortCode: 'BL',
-        category: '3D & Modeling',
-        version: 'v2.0',
-        palette: 'amber',
+        category: 'Creative Studio',
+        badgeBg: 'bg-amber-500 text-slate-950',
         description: 'Browser-based 3D modeling, image-to-3D relief & plane import, Laplacian mesh smoothing, articulated robot gait rig, and live JavaScript procedural scripting.',
         highlights: ['Image-to-3D Relief', 'Robot Rig & Gait', 'Live JS IDE'],
         githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Blender_Lite_V2.html'
@@ -824,11 +800,10 @@
         name: 'EasyLearn',
         fileName: 'Easy_Learn.html',
         shortCode: 'EL',
-        category: 'Education',
-        version: 'v2.4 • Blue Edition',
-        palette: 'blue',
-        description: 'Structured English grammar and literature learning across 75+ levels per track with Adult and Child modes, daily dynamic quizzes, coach Q&A, and a signature blue study palette.',
-        highlights: ['Blue Learning Palette', '75+ Grammar & Lit Levels', 'Child & Adult Modes'],
+        category: 'Education & Kids',
+        badgeBg: 'bg-blue-600 text-white',
+        description: 'Structured English grammar and literature learning across 100+ levels with Adult and Child modes, multilingual AI coach, daily quizzes, and a signature blue study palette.',
+        highlights: ['Blue Learning Palette', '100+ Levels', 'Child & Adult Modes'],
         githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Easy_Learn.html'
       },
       {
@@ -836,11 +811,10 @@
         name: 'EasyliyEdit',
         fileName: 'Easyliy_Edit.html',
         shortCode: 'EE',
-        category: 'Video Editing',
-        version: 'v9.8 Ultra',
-        palette: 'indigo',
-        description: 'Multi-track dual-monitor NLE video studio with razor cutting, keyframe motion interpolation, 3-band audio EQ, and WebM canvas export.',
-        highlights: ['Dual Monitor NLE', 'Keyframe Motion', 'WebM Canvas Export'],
+        category: 'Creative Studio',
+        badgeBg: 'bg-indigo-600 text-white',
+        description: 'Multi-track dual-monitor NLE video studio with Premiere-style timeline scrubbing, auto-subtitles, silence & background removal, keyframe motion, and WebM canvas export.',
+        highlights: ['Dual Monitor NLE', 'AI Auto-Subtitles', 'WebM Canvas Export'],
         githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Easyliy_Edit.html'
       },
       {
@@ -848,12 +822,121 @@
         name: 'PixelForge',
         fileName: 'Pixel_Forge.html',
         shortCode: 'PF',
-        category: 'Design & Art',
-        version: 'v1.6 Studio',
-        palette: 'emerald',
-        description: 'Lightweight pixel art, sprite sheet, and visual asset builder tailored for TinyMinyCreative UI icons, badges, and game props.',
-        highlights: ['Sprite & Icon Grid', 'Color Swatches', 'Fast PNG Export'],
+        category: 'Creative Studio',
+        badgeBg: 'bg-emerald-500 text-slate-950',
+        description: 'Lightweight pixel art, sprite sheet, and visual asset builder tailored for TinyMinyCreative UI icons, badges, canvas panning, and game props.',
+        highlights: ['Sprite & Icon Grid', 'Canvas Panning', 'Fast PNG Export'],
         githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Pixel_Forge.html'
+      },
+      {
+        id: 'digilids',
+        name: 'Digilids',
+        fileName: 'Digilids.html',
+        shortCode: 'DL',
+        category: 'Productivity & Docs',
+        badgeBg: 'bg-cyan-500 text-slate-950',
+        description: 'Digital workspace organization hub for grouping bookmarks, visual boards, study links, and creator resources into clean, offline-ready containers.',
+        highlights: ['Workspace Boards', 'Quick Link Vault', 'Zero Backend'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Digilids.html'
+      },
+      {
+        id: 'kidspark',
+        name: 'KidSpark',
+        fileName: 'KidSpark.html',
+        shortCode: 'KS',
+        category: 'Education & Kids',
+        badgeBg: 'bg-pink-500 text-white',
+        description: 'Interactive family rewards, chore stars, screen-time goal tracking, and playful milestone badges designed for kids and parents.',
+        highlights: ['Star & Point Rewards', 'Parent Controls', 'Kid-Safe UI'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/KidSpark.html'
+      },
+      {
+        id: 'morepassword',
+        name: 'MorePassword',
+        fileName: 'morepasswords.html',
+        shortCode: 'MP',
+        category: 'Security & Storage',
+        badgeBg: 'bg-rose-600 text-white',
+        description: 'Client-side cryptographic password generator, entropy strength analyzer, and local encrypted credential organizer with zero cloud sync.',
+        highlights: ['Entropy Analyzer', 'Passphrase Builder', '100% Local Vault'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/morepasswords.html'
+      },
+      {
+        id: 'morestor',
+        name: 'MoreStor',
+        fileName: 'More_Stor.html',
+        shortCode: 'MS',
+        category: 'Security & Storage',
+        badgeBg: 'bg-teal-500 text-slate-950',
+        description: 'Browser-native IndexedDB & local storage file locker for organizing notes, snippets, JSON bundles, and portable project archives.',
+        highlights: ['IndexedDB File Locker', 'JSON Export/Import', 'Instant Search'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/More_Stor.html'
+      },
+      {
+        id: 'proptgiver',
+        name: 'ProptGiver',
+        fileName: 'Propt_Giver.html',
+        shortCode: 'PG',
+        category: 'Developer & AI',
+        badgeBg: 'bg-violet-600 text-white',
+        description: 'Structured AI prompt engineering studio with reusable persona templates, variable slots, and one-click prompt chaining for coding, writing, and art.',
+        highlights: ['Prompt Templates', 'Variable Slots', 'One-Click Copy'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Propt_Giver.html'
+      },
+      {
+        id: 'quickcoder',
+        name: 'QuickCoder',
+        fileName: 'Quick_Coder.html',
+        shortCode: 'QC',
+        category: 'Developer & AI',
+        badgeBg: 'bg-sky-500 text-slate-950',
+        description: 'Instant single-file HTML, CSS, and JavaScript live sandbox with split-pane preview, console inspector, and one-click standalone HTML export.',
+        highlights: ['Live HTML/CSS/JS', 'Console Inspector', 'Single-File Export'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Quick_Coder.html'
+      },
+      {
+        id: 'quicktask',
+        name: 'QuickTask',
+        fileName: 'Quicktask.html',
+        shortCode: 'QT',
+        category: 'Productivity & Docs',
+        badgeBg: 'bg-orange-500 text-slate-950',
+        description: 'Fast keyboard-driven task planner, priority kanban board, and daily focus timer built for distraction-free execution.',
+        highlights: ['Kanban & Lists', 'Focus Timer', 'Instant Local Save'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Quicktask.html'
+      },
+      {
+        id: 'teacherspark',
+        name: 'TeacherSpark',
+        fileName: 'TeacherSpark.html',
+        shortCode: 'TS',
+        category: 'Education & Kids',
+        badgeBg: 'bg-lime-500 text-slate-950',
+        description: 'Educator toolkit for lesson planning, classroom participation trackers, rubric builders, and printable quiz worksheets.',
+        highlights: ['Lesson Planner', 'Classroom Roster', 'Rubric & Quiz Tools'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/TeacherSpark.html'
+      },
+      {
+        id: 'tinypdf',
+        name: 'TinyPDF',
+        fileName: 'Tiny_PDF.html',
+        shortCode: 'TP',
+        category: 'Productivity & Docs',
+        badgeBg: 'bg-red-500 text-white',
+        description: 'Client-side PDF utility for merging, splitting, reordering pages, and converting notes into clean printable PDF documents right in your browser.',
+        highlights: ['Merge & Split PDFs', 'Page Reordering', '100% Private Local'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/Tiny_PDF.html'
+      },
+      {
+        id: 'tinytrack',
+        name: 'TinyTrack',
+        fileName: 'TinyTrack.html',
+        shortCode: 'TT',
+        category: 'Productivity & Docs',
+        badgeBg: 'bg-fuchsia-600 text-white',
+        description: 'Visual habit streak tracker, daily goal analytics, and personal milestone heatmap to keep creative and study routines on schedule.',
+        highlights: ['Streak Heatmaps', 'Daily Check-Ins', 'Progress Analytics'],
+        githubUrl: 'https://github.com/TinyTactix/TinyMinyCreative/blob/main/TinyTrack.html'
       }
     ];
 
@@ -879,15 +962,15 @@
         projects: [
           { id: 'p-1', appName: 'EasyLearn', title: 'Blue Palette Grammar Pack — Tenses', updatedAt: 'Today' },
           { id: 'p-2', appName: 'Blender Lite', title: 'Articulated Robot Gait Scene', updatedAt: 'Today' },
-          { id: 'p-3', appName: 'EasyliyEdit', title: 'Studio Launch Reel (16:9)', updatedAt: 'Today' },
-          { id: 'p-4', appName: 'PixelForge', title: 'Circular Hub Emblems v1', updatedAt: 'Today' }
+          { id: 'p-3', appName: 'QuickCoder', title: 'Single-File Studio Widget Prototype', updatedAt: 'Today' },
+          { id: 'p-4', appName: 'TinyPDF', title: 'Merged Studio Portfolio Pack', updatedAt: 'Today' }
         ]
       };
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tinyminycreative_hub_v1');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tinyminycreative_hub_v2') || localStorage.getItem('tinyminycreative_hub_v1');
         if (!raw) return getDefaultState();
         const parsed = JSON.parse(raw);
         const fallback = getDefaultState();
@@ -983,14 +1066,14 @@
         regPanel.classList.remove('hidden');
         signPanel.classList.add('hidden');
         document.getElementById('auth-gate-title').textContent = 'Create Your Studio Account';
-        document.getElementById('auth-gate-subtitle').textContent = 'Complete the 4-step studio onboarding and 6-digit email OTP verification to unlock Blender Lite, EasyLearn, EasyliyEdit, and PixelForge.';
+        document.getElementById('auth-gate-subtitle').textContent = 'Complete the 4-step studio onboarding and 6-digit email OTP verification to unlock all 14 standalone TinyMinyCreative apps.';
       } else {
         signTab.className = 'rounded-lg bg-indigo-600 text-white py-2 text-xs sm:text-sm font-bold shadow transition';
         regTab.className = 'rounded-lg text-slate-400 hover:text-white py-2 text-xs sm:text-sm font-semibold transition';
         signPanel.classList.remove('hidden');
         regPanel.classList.add('hidden');
         document.getElementById('auth-gate-title').textContent = 'Sign In to TinyMinyCreative';
-        document.getElementById('auth-gate-subtitle').textContent = 'Sign in with your verified Studio Email or @Handle to unlock the app launcher.';
+        document.getElementById('auth-gate-subtitle').textContent = 'Sign in with your verified Studio Email or @Handle to unlock the 14-app launcher.';
         renderSavedAccountsQuickList();
       }
     }
@@ -1499,10 +1582,34 @@
         </div>
       `;
 
+      populateProjectAppSelect();
+      renderCreditsLineup();
       applyEasyLearnPaletteUI();
       renderAppsGrid();
       renderProjectsList();
       renderGitHubLinksForm();
+    }
+
+    function populateProjectAppSelect() {
+      const sel = document.getElementById('proj-app-select');
+      if (!sel) return;
+      sel.innerHTML = DEFAULT_APPS.map(app =>
+        `<option value="${escapeAttr(app.name)}">${escapeHtml(app.name)} (${escapeHtml(app.fileName)})</option>`
+      ).join('');
+    }
+
+    function renderCreditsLineup() {
+      const grid = document.getElementById('credits-lineup-grid');
+      if (!grid) return;
+      grid.innerHTML = DEFAULT_APPS.map(app => `
+        <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-white">${escapeHtml(app.name)}</p>
+            <span class="font-mono text-[10px] text-blue-300">${escapeHtml(app.fileName)}</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${escapeHtml(app.description)}</p>
+        </div>
+      `).join('');
     }
 
     /* ===================================================================== */
@@ -1623,11 +1730,7 @@
 
         const badgeClasses = isEasyLearn
           ? (isCobalt ? 'bg-blue-600 text-white' : 'bg-sky-400 text-slate-950')
-          : app.id === 'blender-lite'
-            ? 'bg-amber-500 text-slate-950'
-            : app.id === 'easyliyedit'
-              ? 'bg-indigo-600 text-white'
-              : 'bg-emerald-500 text-slate-950';
+          : app.badgeBg;
 
         const launchBtnClasses = isEasyLearn
           ? (isCobalt ? 'bg-blue-600 hover:bg-blue-500 text-white' : 'bg-sky-400 hover:bg-sky-300 text-slate-950')
@@ -1792,7 +1895,7 @@
 
       container.innerHTML = DEFAULT_APPS.map(app => `
         <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
-          <label for="gh-input-${app.id}" class="sm:w-28 shrink-0 text-xs font-semibold text-slate-300">${escapeHtml(app.name)}</label>
+          <label for="gh-input-${app.id}" class="sm:w-32 shrink-0 text-xs font-semibold text-slate-300">${escapeHtml(app.name)}</label>
           <input id="gh-input-${app.id}" type="url" value="${escapeAttr(getAppDownloadUrl(app.id))}"
             placeholder="https://github.com/TinyTactix/TinyMinyCreative/..."
             class="flex-1 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none" />
@@ -1811,7 +1914,7 @@
       });
       saveState();
       renderAppsGrid();
-      showToast('GitHub download links updated.');
+      showToast('All 14 GitHub download links updated.');
     }
 
     function resetOfficialGitHubLinks() {
@@ -1821,12 +1924,12 @@
       saveState();
       renderGitHubLinksForm();
       renderAppsGrid();
-      showToast('Restored all four official TinyTactix GitHub download links.');
+      showToast('Restored all 14 official TinyTactix GitHub download links.');
     }
 
     function exportHubManifest() {
       const payload = {
-        hub: 'TinyMinyCreative Studio & App Hub',
+        hub: 'TinyMinyCreative Studio & App Hub (14-App Edition)',
         activeUser: getActiveUser(),
         easyLearnPalette: state.easyLearnPalette,
         githubLinks: state.githubLinks,
